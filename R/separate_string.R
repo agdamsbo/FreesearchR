@@ -50,13 +50,15 @@ string_split_ui <- function(id) {
     ),
     actionButton(
       inputId = ns("create"),
-      label = tagList(phosphoricons::ph("pencil",weight = "bold"), i18n$t("Apply split")),
+      label = tagList(
+        phosphoricons::ph("pencil", weight = "bold"),
+        i18n$t("Apply split")
+      ),
       class = "btn-outline-primary float-end"
     ),
     tags$div(class = "clearfix")
   )
 }
-
 
 
 #' @param data_r reactive data
@@ -70,7 +72,7 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
   moduleServer(
     id,
     function(input, output, session) {
-      rv <- reactiveValues(data = NULL, target=NULL, temp = NULL, out=NULL)
+      rv <- reactiveValues(data = NULL, target = NULL, temp = NULL, out = NULL)
 
       ns <- session$ns
 
@@ -91,12 +93,16 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
         data <- data_r()
         rv$data <- data
 
-        vars_num <- vapply(data, \(.x){
-          is_splittable(.x)
-        }, logical(1))
+        vars_num <- vapply(
+          data,
+          \(.x) {
+            is_splittable(.x)
+          },
+          logical(1)
+        )
         vars_num <- names(vars_num)[vars_num]
 
-        req(length(vars_num)>0)
+        req(length(vars_num) > 0)
 
         output$variable <- shiny::renderUI(
           columnSelectInput(
@@ -105,7 +111,11 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
             label = i18n$t("Variable to split:"),
             width = "100%",
             col_subset = vars_num,
-            selected = if (isTruthy(input$variable)) input$variable else vars_num[1]
+            selected = if (isTruthy(input$variable)) {
+              input$variable
+            } else {
+              vars_num[1]
+            }
           )
         )
         # }
@@ -133,15 +143,16 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
 
         # shiny::textInput(inputId = ns("delim"), label = i18n$t("Text or character to split string by"))
         shiny::selectInput(
-          inputId = ns("delim"), label = i18n$t("Select delimiter"),
+          inputId = ns("delim"),
+          label = i18n$t("Select delimiter"),
           choices = setNames(
             delimiters,
             glue::glue("'{delimiters}'")
-          ), selected = 1
+          ),
+          selected = 1
         )
         # }
       })
-
 
       output$direction <- shiny::renderUI({
         # req({
@@ -159,7 +170,9 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
             ),
             c(
               i18n$t("Split string to multiple columns. Keep number of rows."),
-              i18n$t("Split string to multiple observations (rows) in the same column. Also ads id and instance columns")
+              i18n$t(
+                "Split string to multiple observations (rows) in the same column. Also ads id and instance columns"
+              )
             )
           ),
           selected = "wide",
@@ -217,8 +230,8 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
         data <- data_r() |>
           dplyr::select(tidyselect::all_of(input$variable)) |>
           head(30) |>
-          dplyr::mutate(row=dplyr::row_number()) |>
-          dplyr::select(row,tidyselect::everything())
+          dplyr::mutate(row = dplyr::row_number()) |>
+          dplyr::select(row, tidyselect::everything())
         # browser()
         toastui::datagrid(
           data = data,
@@ -226,7 +239,8 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
           colwidths = "guess",
           theme = "default",
           bodyHeight = "auto",
-          pagination = 10)
+          pagination = 10
+        )
       })
 
       output$new_data <- toastui::renderDatagrid2({
@@ -237,7 +251,8 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
           rowHeight = 40,
           colwidths = "guess",
           theme = "default",
-          bodyHeight = "auto", pagination = 10
+          bodyHeight = "auto",
+          pagination = 10
         )
       })
 
@@ -253,12 +268,15 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
         )
 
         out <- tryCatch({
-          rlang::exec(separate_string, !!!modifyList(
-            parameters,
-            list(
-              data = data
+          rlang::exec(
+            separate_string,
+            !!!modifyList(
+              parameters,
+              list(
+                data = data
+              )
             )
-          ))
+          )
         })
         # browser()
 
@@ -273,7 +291,8 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
           .ns = "FreesearchR"
         )
         attr(out, "code") <- code
-      out})
+        out
+      })
 
       data_returned_r <- observeEvent(input$create, {
         rv$out <- data_split_r()
@@ -294,18 +313,24 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
 #' @export
 #'
 #' @name split-string
-modal_string_split <- function(id,
-                               title = i18n$t("Split character string"),
-                               easyClose = TRUE,
-                               size = "xl",
-                               footer = NULL) {
+modal_string_split <- function(
+  id,
+  title = i18n$t("Split character string"),
+  easyClose = TRUE,
+  size = "xl",
+  footer = NULL
+) {
   ns <- NS(id)
   showModal(modalDialog(
     title = tagList(title, datamods:::button_close_modal()),
     string_split_ui(id),
     tags$div(
       style = "display: none;",
-      textInput(inputId = ns("hidden"), label = NULL, value = datamods:::genId())
+      textInput(
+        inputId = ns("hidden"),
+        label = NULL,
+        value = datamods:::genId()
+      )
     ),
     easyClose = easyClose,
     size = size,
@@ -333,7 +358,10 @@ separate_string <- function(data, col, delim, direction = c("wide", "long")) {
     out <- data |>
       dplyr::mutate(id_str_split = dplyr::row_number()) |>
       dplyr::group_by_at("id_str_split") |>
-      tidyr::separate_longer_delim(cols = tidyselect::all_of(col), delim = delim) |>
+      tidyr::separate_longer_delim(
+        cols = tidyselect::all_of(col),
+        delim = delim
+      ) |>
       dplyr::mutate(instance_str_split = dplyr::row_number()) |>
       # add_instance(by="id")
       dplyr::ungroup() |>
@@ -355,7 +383,6 @@ separate_string <- function(data, col, delim, direction = c("wide", "long")) {
 }
 
 
-
 #' Detect delimiters in string based on allowed delimiters
 #'
 #' @description
@@ -375,7 +402,7 @@ detect_delimiter <- function(data, delimiters = c("_", "-", ";", "\n", ",")) {
   patterns <- paste0("\\s*\\", delimiters, "+\\s*")
 
   # Check each pattern
-  out <- sapply(patterns, \(.x){
+  out <- sapply(patterns, \(.x) {
     if (grepl(.x, data)) {
       # Extract the actual matched delimiter with whitespace
       regmatches(data, regexpr(.x, data))
@@ -396,11 +423,11 @@ detect_delimiter <- function(data, delimiters = c("_", "-", ";", "\n", ",")) {
 #' @examples
 #' any(apply(mtcars, 2, is_splittable))
 #' is_splittable(mtcars)
+#' data.frame(id=1:6,dt=readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20"))) |> is_splittable()
 is_splittable <- function(data) {
   if (is.data.frame(data)) {
-    return(apply(data, 2, is_splittable))
+    return(sapply(data, is_splittable))
   }
-
   if (is.character(data)) {
     if (length(Reduce(c, unique(sapply(data, detect_delimiter)))) > 0) {
       TRUE
@@ -413,7 +440,7 @@ is_splittable <- function(data) {
 }
 
 # mtcars |> simple_dt()
-simple_dt <- function(data,...){
+simple_dt <- function(data, ...) {
   headerCallbackRemoveHeaderFooter <- c(
     "function(thead, data, start, end, display){",
     "  $('th', thead).css('display', 'none');",
@@ -435,7 +462,10 @@ simple_dt <- function(data,...){
             "function(data, type, row, meta) {",
             "return type === 'display' && data.length > 10 ?",
             "'<span title=\"' + data + '\">' + data.substr(0, 10) + '...</span>' : data;",
-            "}")))
+            "}"
+          )
+        )
+      )
     ),
     selection = 'none',
     callback = DT::JS(
