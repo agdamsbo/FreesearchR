@@ -11,7 +11,7 @@ launch_FreesearchR(
   data_limit_default = 1000,
   data_limit_upper = 1e+05,
   data_limit_lower = 1,
-  check_app_version = FALSE,
+  check_app_version = TRUE,
   ...
 )
 ```
@@ -53,6 +53,6 @@ shiny app
 ``` r
 if (FALSE) { # \dontrun{
 data(mtcars)
-launch_FreesearchR(launch.browser = TRUE)
+launch_FreesearchR(launch.browser = TRUE, check_app_version=TRUE)
 } # }
 ```

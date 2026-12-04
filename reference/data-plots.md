@@ -164,24 +164,13 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #> [1] "ggplot2::ggplot" "ggplot"          "ggplot2::gg"     "S7_object"      
 #> [5] "gg"             
 #> 
-#> $S7_class
-#> <ggplot2::ggplot> class
-#> @ parent     : <ggplot2::gg>
-#> @ constructor: function(data, ..., layers, scales, guides, mapping, theme, coordinates, facet, layout, labels, meta, plot_env) {...}
-#> @ validator  : <NULL>
-#> @ properties :
-#>  $ data       : <ANY>             
-#>  $ layers     : <list>            
-#>  $ scales     : S3<ScalesList>    
-#>  $ guides     : S3<Guides>        
-#>  $ mapping    : <ggplot2::mapping>
-#>  $ theme      : <ggplot2::theme>  
-#>  $ coordinates: S3<Coord>         
-#>  $ facet      : S3<Facet>         
-#>  $ layout     : S3<Layout>        
-#>  $ labels     : <ggplot2::labels> 
-#>  $ meta       : <list>            
-#>  $ plot_env   : <environment>     
+#> $`_S7_version`
+#> [1] 1
+#> 
+#> $`_S7_class`
+#> <environment: 0x5ee834c45780>
+#> attr(,"class")
+#> [1] "S7_class_ref"
 #> 
 #> $data
 #>                      mpg cyl  disp  hp drat    wt  qsec vs am gear carb
@@ -269,7 +258,7 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #> * `fill` -> `.data[["cyl"]]`
 #> 
 #> $theme
-#> <theme> List of 144
+#> <theme>List of 144
 #>  $ line                            : <ggplot2::element_line>
 #>   ..@ colour       : chr "black"
 #>   ..@ linewidth    : num 1.09
@@ -298,7 +287,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : num 0.5
 #>   ..@ angle        : num 0
 #>   ..@ lineheight   : num 0.9
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 0 0 0 0
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 0points 0points 0points 0points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : logi FALSE
 #>   ..@ inherit.blank: logi TRUE
 #>  $ title                           : <ggplot2::element_text>
@@ -346,7 +336,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ fill       : NULL
 #>  $ spacing                         : 'simpleUnit' num 12points
 #>   ..- attr(*, "unit")= int 8
-#>  $ margins                         : <ggplot2::margin> num [1:4] 12 12 12 12
+#>  $ margins                         : <ggplot2::margin> 'simpleUnit' num [1:4] 12points 12points 12points 12points
+#>  .. - attr(*, "unit")= int 8
 #>  $ aspect.ratio                    : NULL
 #>  $ axis.title                      : NULL
 #>  $ axis.title.x                    : <ggplot2::element_text>
@@ -361,7 +352,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : num 1
 #>   ..@ angle        : NULL
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 6 0 0 0
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 6points 0points 0points 0points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi TRUE
 #>  $ axis.title.x.top                : <ggplot2::element_text>
@@ -376,7 +368,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : num 0
 #>   ..@ angle        : NULL
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 0 0 6 0
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 0points 0points 6points 0points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi TRUE
 #>  $ axis.title.x.bottom             : NULL
@@ -392,7 +385,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : num 1
 #>   ..@ angle        : num 90
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 0 6 0 0
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 0points 6points 0points 0points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi TRUE
 #>  $ axis.title.y.left               : NULL
@@ -408,7 +402,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : num 1
 #>   ..@ angle        : num -90
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 0 0 0 6
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 0points 0points 0points 6points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi TRUE
 #>  $ axis.text                       : <ggplot2::element_text>
@@ -438,7 +433,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : num 1
 #>   ..@ angle        : NULL
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 4.8 0 0 0
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 4.8points 0points 0points 0points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi FALSE
 #>  $ axis.text.x.top                 : <ggplot2::element_text>
@@ -453,7 +449,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : num 0
 #>   ..@ angle        : NULL
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 0 0 4.8 0
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 0points 0points 4.8points 0points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi TRUE
 #>  $ axis.text.x.bottom              : NULL
@@ -469,7 +466,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : NULL
 #>   ..@ angle        : NULL
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 0 4.8 0 0
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 0points 4.8points 0points 0points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi FALSE
 #>  $ axis.text.y.left                : NULL
@@ -485,7 +483,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : NULL
 #>   ..@ angle        : NULL
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 0 0 0 4.8
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 0points 0points 0points 4.8points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi TRUE
 #>  $ axis.text.theta                 : NULL
@@ -501,7 +500,8 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>   ..@ vjust        : NULL
 #>   ..@ angle        : NULL
 #>   ..@ lineheight   : NULL
-#>   ..@ margin       : <ggplot2::margin> num [1:4] 0 4.8 0 4.8
+#>   ..@ margin       : <ggplot2::margin> 'simpleUnit' num [1:4] 0points 4.8points 0points 4.8points
+#>  .. .. - attr(*, "unit")= int 8
 #>   ..@ debug        : NULL
 #>   ..@ inherit.blank: logi TRUE
 #>  $ axis.ticks                      : <ggplot2::element_line>
@@ -629,6 +629,7 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>  $ legend.justification.right      : NULL
 #>  $ legend.justification.inside     : NULL
 #>   [list output truncated]
+#>  - attr(*, "class")= chr "gg"
 #>  @ complete: logi TRUE
 #>  @ validate: logi TRUE
 #> 
@@ -711,15 +712,16 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #>     super:  <ggproto object: Class Layout, gg>
 #> 
 #> $labels
-#> <ggplot2::labels> List of 2
+#> <ggplot2::labels>List of 2
 #>  $ x: chr "cyl"
 #>  $ y: chr "mpg"
+#>  - attr(*, "class")= chr "gg"
 #> 
 #> $meta
 #> list()
 #> 
 #> $plot_env
-#> <environment: 0x55d079092990>
+#> <environment: 0x5ee83c7decc8>
 #> 
 #> $code
 #> FreesearchR::plot_violin(pri = "mpg", sec = "cyl", ter = NULL, 

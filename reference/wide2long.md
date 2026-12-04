@@ -37,6 +37,8 @@ wide2long(
 
 - instance.name:
 
+  name of the instance. Default is "instance".
+
 ## Value
 
 data.frame

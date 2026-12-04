@@ -82,7 +82,7 @@ shiny server
 shiny modal
 
 An
-[`apexcharter::apexchart()`](https://dreamrs.github.io/apexcharter/reference/apexchart.html)
+[`apexchart()`](https://dreamrs.github.io/apexcharter/reference/apexchart.html)
 `htmlwidget` object.
 
 ggplot2 object

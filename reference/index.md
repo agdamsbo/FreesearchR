@@ -137,7 +137,7 @@
   : Data summary module
 
 - [`data_description()`](https://agdamsbo.github.io/FreesearchR/reference/data_description.md)
-  : Ultra short data dascription
+  : Ultra short data description
 
 - [`data_summary_gather()`](https://agdamsbo.github.io/FreesearchR/reference/data_summary_gather.md)
   : Data summary for printing visual summary

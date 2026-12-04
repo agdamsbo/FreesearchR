@@ -72,6 +72,14 @@ data_types()
 #> [1] "numeric, integer or double"
 #> 
 #> 
+#> $sequential
+#> $sequential$descr
+#> [1] "An increasing sequence (like IDs)"
+#> 
+#> $sequential$classes
+#> [1] "numeric, integer or double"
+#> 
+#> 
 #> $unknown
 #> $unknown$descr
 #> [1] "Anything not falling within the previous"

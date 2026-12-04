@@ -1,6 +1,6 @@
-# Ultra short data dascription
+# Ultra short data description
 
-Ultra short data dascription
+Ultra short data description
 
 ## Usage
 
@@ -11,6 +11,8 @@ data_description(data, data_text = "Data")
 ## Arguments
 
 - data:
+
+  input data.
 
 ## Value
 

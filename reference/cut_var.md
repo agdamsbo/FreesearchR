@@ -59,6 +59,8 @@ cut_var(x, breaks = NULL, type = c("characters", "words"), ...)
 
 - type:
 
+  choose "top" or "bottom". Default is "top".
+
 ## Value
 
 factor
@@ -115,23 +117,40 @@ readr::parse_time(c("01:00:20", "03:00:20", "01:20:20", "03:02:20", NA)) |> cut_
 #> Levels: 01:00:20 02:10:20
 readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(2)
 #> [1] 1992-02-01 01:00:20 1992-02-01 01:00:20 1992-02-01 01:00:20
-#> [4] 1992-02-01 01:00:20 1999-02-01 21:20:20 1992-02-01 01:00:20
-#> Levels: 1992-02-01 01:00:20 1999-02-01 21:20:20
+#> [4] 1992-07-01 16:50:20 <NA>                1992-07-01 16:50:20
+#> attr(,"brks")
+#>                      0%                     50%                    100% 
+#> 1992-02-01 01:00:20 UTC 1992-07-01 16:50:20 UTC 1999-02-01 21:20:20 UTC 
+#> Levels: 1992-02-01 01:00:20 1992-07-01 16:50:20
 readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "weekday")
-#> Error in cut.POSIXt(x, ...): invalid specification of 'breaks'
+#> [1] Saturday Thursday Friday   Tuesday  Monday   Tuesday 
+#> attr(,"brks")
+#> [1] Saturday Monday   Tuesday  Thursday Friday  
+#> Levels: Saturday Monday Tuesday Thursday Friday
 readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "month_only")
-#> Error in cut.POSIXt(x, ...): invalid specification of 'breaks'
+#> [1] February  February  May       September February  December 
+#> attr(,"brks")
+#> [1] February  May       September December 
+#> Levels: February May September December
 readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format = "%A-%H")
-#> Error in cut.POSIXt(x, ...): invalid specification of 'breaks'
+#> [1] Saturday-01 Thursday-03 Friday-01   Tuesday-08  Monday-21   Tuesday-03 
+#> attr(,"brks")
+#> [1] Saturday-01 Thursday-03 Friday-01   Tuesday-08  Monday-21   Tuesday-03 
+#> 6 Levels: Saturday-01 Thursday-03 Friday-01 Tuesday-08 ... Tuesday-03
 readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format = "%W")
-#> Error in cut.POSIXt(x, ...): invalid specification of 'breaks'
+#> [1] 04 05 17 35 05 48
+#> attr(,"brks")
+#> [1] 04 05 17 35 48
+#> Levels: 04 05 17 35 48
 as.Date(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(2)
 #> [1] 1992-02-01 1992-02-01 1992-02-01 1992-02-01 1999-02-01 1992-02-01
 #> Levels: 1992-02-01 1999-02-01
 as.Date(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "weekday")
-#> Error in cut.Date(x, ...): invalid specification of 'breaks'
+#> [1] Saturday Thursday Friday   Tuesday  Monday   Tuesday 
+#> Levels: Saturday Monday Tuesday Thursday Friday
 as.Date(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(format = "%W")
-#> Error in cut.Date(x, ...): argument "breaks" is missing, with no default
+#> [1] 04 05 17 35 05 48
+#> Levels: 04 05 17 35 48
 mtcars$carb |>
   as.factor() |>
   cut_var(2) |>
