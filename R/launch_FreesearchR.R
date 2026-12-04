@@ -18,13 +18,13 @@
 #' @examples
 #' \dontrun{
 #' data(mtcars)
-#' launch_FreesearchR(launch.browser = TRUE)
+#' launch_FreesearchR(launch.browser = TRUE, check_app_version=TRUE)
 #' }
 launch_FreesearchR <- function(include_globalenv = TRUE,
                                data_limit_default = 1000,
                                data_limit_upper = 100000,
                                data_limit_lower = 1,
-                               check_app_version = FALSE,
+                               check_app_version = TRUE,
                                ...) {
   Sys.setenv(
     INCLUDE_GLOBALENV = include_globalenv,
