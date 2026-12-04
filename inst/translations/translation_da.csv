@@ -30,7 +30,6 @@
 "Group calculation by:","Grupper udregningen efter:"
 "Enter an expression to define new column:","Indtast udregningen til at definere en ny variabel:"
 "Click on a column name to add it to the expression:","Tryk på et variabel navn for at tilføje det til udregningen:"
-"Create column","Opret variabel"
 "New column name cannot be empty","Det nye variabelnavn kan ikke være tomt"
 "Create a new column","Opret ny variabel"
 "Some operations are not allowed","Nogle beregninger er ikke tilladte"
@@ -324,3 +323,4 @@
 "Choose your favourite output file format for further work, and download, when the analyses are done.","Choose your favourite output file format for further work, and download, when the analyses are done."
 "There is a significant difference in data missingness in {n_nonmcar} {ifelse(n_nonmcar==1,'variable','variables')} grouped by the selected outcome/grouping variable {outcome}.","There is a significant difference in data missingness in {n_nonmcar} {ifelse(n_nonmcar==1,'variable','variables')} grouped by the selected outcome/grouping variable {outcome}."
 "Data includes {n_pairs} pairs of highly correlated variables.","Data includes {n_pairs} pairs of highly correlated variables."
+"Create variable","Opret variabel"
