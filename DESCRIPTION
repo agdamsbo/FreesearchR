@@ -70,7 +70,9 @@ Imports:
     stRoke,
     data.table,
     viridis,
-    smd
+    smd,
+    RColorBrewer,
+    viridisLite
 Suggests: 
     styler,
     devtools,

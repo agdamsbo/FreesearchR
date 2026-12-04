@@ -1,7 +1,7 @@
 
 
 ########
-#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//RtmpAe8F1F/file150d92b07c28b.R 
+#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//Rtmps8J2E3/filedccd7866d9e4.R 
 ########
 
 i18n_path <- here::here("translations")
@@ -64,7 +64,7 @@ i18n$set_translation_language("en")
 #### Current file: /Users/au301842/FreesearchR/R//app_version.R 
 ########
 
-app_version <- function()'26.6.1'
+app_version <- function()'26.12.1'
 
 
 ########
@@ -512,7 +512,7 @@ create_column_ui <- function(id) {
       actionButton(
         inputId = ns("compute"),
         label = tagList(
-          phosphoricons::ph("pencil",weight = "bold"), i18n$t("Create column")
+          phosphoricons::ph("pencil",weight = "bold"), i18n$t("Create variable")
         ),
         class = "btn-outline-primary",
         width = "100%"
@@ -548,7 +548,8 @@ create_column_server <- function(id,
       info_alert <- shinyWidgets::alert(
         status = "info",
         phosphoricons::ph("question"),
-        i18n$t("Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything.")
+        i18n$t("Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything."),
+        i18n$t("Creating a new variable based on an existing variable without applying any code will just copy the existing variable.")
       )
 
       rv <- reactiveValues(
@@ -1259,6 +1260,7 @@ cut_var.hms <- function(x, breaks, ...) {
 #' @name cut_var
 #' @param x an object inheriting from class "POSIXt" or "Date"
 #'
+#' @export
 #' @examples
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(2)
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "weekday")
@@ -1327,11 +1329,13 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
 
 #' @name cut_var
 #' @param x an object inheriting from class "POSIXct"
+#' @export
 cut_var.POSIXct <- cut_var.POSIXt
 
 #' @name cut_var
 #' @param x an object inheriting from class "POSIXct"
 #'
+#' @export
 #' @examples
 #' as.Date(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(2)
 #' as.Date(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "weekday")
@@ -1369,7 +1373,7 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
 
 #' Simplify a factor to only the top or bottom n levels
 #'
-#' @param type
+#' @param type choose "top" or "bottom". Default is "top".
 #'
 #' @name cut_var
 #'
@@ -1700,12 +1704,14 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           # "quantile"
         )
 
-        if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
+        if (any(c("hms") %in% class(data[[variable]]))) {
           choices <- c(choices, "hour")
-        } else if (any(c("POSIXt", "Date") %in% class(data[[variable]]))) {
+        } else if (any(c("POSIXct") %in% class(data[[variable]]))) {
+          choices <- c(choices, "hour", "day")
+        } else if (any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))) {
           choices <- c(
             choices,
-            "day",
+            # "day",
             "weekday",
             "week",
             # "week_only",
@@ -2937,7 +2943,7 @@ type_icons <- function(x) {
     } else if (identical(x,"datetime")) {
       phosphoricons::ph("calendar")
       # shiny::icon("calendar-days")
-    } else if (identical(x,"id")) {
+    } else if (identical(x,"sequential")) {
       phosphoricons::ph("identification-badge")
       # shiny::icon("id-card")
     } else {
@@ -3735,8 +3741,10 @@ read_input <- function(file, consider.na = c("NA", '""', "")) {
   } else if (ext == "rds") {
     df <- readr::read_rds(file = file)
   } else {
-    stop("Input file format has to be on of:
-             '.csv', '.xls', '.xlsx', '.dta', '.ods' or '.rds'")
+    stop(
+      "Input file format has to be on of:
+             '.csv', '.xls', '.xlsx', '.dta', '.ods' or '.rds'"
+    )
   }
 
   df
@@ -3806,23 +3814,30 @@ dummy_Imports <- function() {
 #' @returns data
 #' @export
 #'
-file_export <- function(data,
-                        output.format = c("df", "teal", "list"),
-                        filename,
-                        ...) {
+file_export <- function(
+  data,
+  output.format = c("df", "teal", "list"),
+  filename,
+  ...
+) {
   output.format <- match.arg(output.format)
 
   filename <- gsub("-", "_", filename)
 
   if (output.format == "teal") {
-    out <- within(teal_data(), {
-      assign(
-        name,
-        value |>
-          dplyr::bind_cols(.name_repair = "unique_quiet") |>
-          default_parsing()
-      )
-    }, value = data, name = filename)
+    out <- within(
+      teal_data(),
+      {
+        assign(
+          name,
+          value |>
+            dplyr::bind_cols(.name_repair = "unique_quiet") |>
+            default_parsing()
+        )
+      },
+      value = data,
+      name = filename
+    )
 
     datanames(out) <- filename
   } else if (output.format == "df") {
@@ -3858,17 +3873,19 @@ file_export <- function(data,
 default_parsing <- function(data) {
   # name_labels <- lapply(data, \(.x) REDCapCAST::get_attr(.x, attr = "label"))
   # browser()
-  with_labels(data,{
+  with_labels(data, {
     data |>
       setNames(make.names(names(data), unique = TRUE)) |>
       ## Temporary step to avoid nested list and crashing
       remove_nested_list() |>
       REDCapCAST::parse_data() |>
       REDCapCAST::as_factor() |>
-      REDCapCAST::numchar2fct(numeric.threshold = 8,
-                              character.throshold = 10) |>
+      REDCapCAST::numchar2fct(
+        numeric.threshold = 8,
+        character.throshold = 10
+      ) |>
       REDCapCAST::as_logical() #|>
-      # REDCapCAST::fct_drop()
+    # REDCapCAST::fct_drop()
   })
   # out <-
   #
@@ -3932,11 +3949,10 @@ remove_empty_attr <- function(data) {
 #' @examples
 #' data.frame(a = 1:10, b = NA, c = c(2, NA)) |> remove_empty_cols(cutoff = .5)
 remove_empty_cols <- function(data, cutoff = .7) {
-  filter <- apply(X = data,
-                  MARGIN = 2,
-                  FUN = \(.x) {
-                    sum(as.numeric(!is.na(.x))) / length(.x)
-                  }) >= cutoff
+  filter <- apply(X = data, MARGIN = 2, FUN = \(.x) {
+    sum(as.numeric(!is.na(.x))) / length(.x)
+  }) >=
+    cutoff
   data[filter]
 }
 
@@ -3982,10 +3998,9 @@ missing_fraction <- function(data) {
 }
 
 
-
-#' Ultra short data dascription
+#' Ultra short data description
 #'
-#' @param data
+#' @param data input data.
 #'
 #' @returns character vector
 #' @export
@@ -3997,15 +4012,21 @@ missing_fraction <- function(data) {
 #' ) |> data_description()
 data_description <- function(data, data_text = "Data") {
   # Resolve reactive once
-  if (shiny::is.reactive(data)) data <- data()
+  if (shiny::is.reactive(data)) {
+    data <- data()
+  }
 
   # Early return if null
-  if (is.null(data)) return(i18n$t("No data present."))
+  if (is.null(data)) {
+    return(i18n$t("No data present."))
+  }
 
   n <- nrow(data)
 
   # Early return if empty
-  if (n == 0L) return(i18n$t("No data present."))
+  if (n == 0L) {
+    return(i18n$t("No data present."))
+  }
 
   n_var <- ncol(data)
 
@@ -4045,7 +4066,11 @@ data_type_filter <- function(data, type) {
 
   if (!is.null(type)) {
     out <- data[data_type(data) %in% type]
-    code <- rlang::call2("data_type_filter", !!!list(type = type), .ns = "FreesearchR")
+    code <- rlang::call2(
+      "data_type_filter",
+      !!!list(type = type),
+      .ns = "FreesearchR"
+    )
     attr(out, "code") <- code
   } else {
     out <- data
@@ -4118,8 +4143,9 @@ if_not_missing <- function(data, default = NULL) {
 #' ) |> merge_expression()
 merge_expression <- function(data) {
   Reduce(
-    f = function(x, y)
-      rlang::expr(!!x %>% !!y),
+    f = function(x, y) {
+      rlang::expr(!!x %>% !!y)
+    },
     x = data
   )
 }
@@ -4143,8 +4169,9 @@ merge_expression <- function(data) {
 pipe_string <- function(data, collapse = "|>\n") {
   if (is.list(data)) {
     Reduce(
-      f = function(x, y)
-        glue::glue("{x}{collapse}{y}"),
+      f = function(x, y) {
+        glue::glue("{x}{collapse}{y}")
+      },
       x = data
     )
   } else {
@@ -4168,14 +4195,27 @@ pipe_string <- function(data, collapse = "|>\n") {
 #'   merge_expression() |>
 #'   expression_string()
 expression_string <- function(data, assign.str = "") {
-  exp.str <- if (is.call(data))
+  exp.str <- if (is.call(data)) {
     deparse(data)
-  else
+  } else {
     data
+  }
 
-  out <- paste0(assign.str, gsub("%>%", "|>\n", paste(gsub(
-    '"', "'", paste(exp.str, collapse = "")
-  ), collapse = "")))
+  out <- paste0(
+    assign.str,
+    gsub(
+      "%>%",
+      "|>\n",
+      paste(
+        gsub(
+          '"',
+          "'",
+          paste(exp.str, collapse = "")
+        ),
+        collapse = ""
+      )
+    )
+  )
   out <- collapse_spaces(out, preserve_newlines = FALSE)
   gsub("`", "", out)
 }
@@ -4259,8 +4299,6 @@ remove_nested_list <- function(data) {
 }
 
 
-
-
 #' (Re)label columns in data.frame
 #'
 #' @param data data.frame to be labelled
@@ -4280,21 +4318,25 @@ remove_nested_list <- function(data) {
 #' rlang::expr(FreesearchR::set_column_label(label = !!ls3)) |> expression_string()
 set_column_label <- function(data, label, overwrite = TRUE) {
   purrr::imap(data, function(.data, .name) {
-    ls <- if (is.list(label))
+    ls <- if (is.list(label)) {
       unlist(label)
-    else
+    } else {
       label
+    }
     ls[ls == ""] <- NA
     if (.name %in% names(ls)) {
-      out <- REDCapCAST::set_attr(.data,
-                                  unname(ls[.name]),
-                                  attr = "label",
-                                  overwrite = overwrite)
+      out <- REDCapCAST::set_attr(
+        .data,
+        unname(ls[.name]),
+        attr = "label",
+        overwrite = overwrite
+      )
       remove_empty_attr(out)
     } else {
       .data
     }
-  }) |> dplyr::bind_cols(.name_repair = "unique_quiet")
+  }) |>
+    dplyr::bind_cols(.name_repair = "unique_quiet")
 }
 
 
@@ -4340,11 +4382,15 @@ append_column <- function(data, column, name, index = "right") {
   }
   new_df <- setNames(data.frame(column), name)
 
-  list(data[seq_len(index - 1)], new_df, if (!index > ncol(data))
-    data[index:ncol(data)]) |>
+  list(
+    data[seq_len(index - 1)],
+    new_df,
+    if (!index > ncol(data)) {
+      data[index:ncol(data)]
+    }
+  ) |>
     dplyr::bind_cols()
 }
-
 
 
 #' Test if element is identical to the previous
@@ -4366,13 +4412,17 @@ is_identical_to_previous <- function(data, no.name = TRUE) {
     lagged <- c(FALSE, data[seq_len(length(data) - 1)])
   }
 
-  vapply(seq_len(length(data)), \(.x) {
-    if (isTRUE(no.name)) {
-      identical(unname(lagged[.x]), unname(data[.x]))
-    } else {
-      identical(lagged[.x], data[.x])
-    }
-  }, FUN.VALUE = logical(1))
+  vapply(
+    seq_len(length(data)),
+    \(.x) {
+      if (isTRUE(no.name)) {
+        identical(unname(lagged[.x]), unname(data[.x]))
+      } else {
+        identical(lagged[.x], data[.x])
+      }
+    },
+    FUN.VALUE = logical(1)
+  )
 }
 
 
@@ -4386,10 +4436,12 @@ is_identical_to_previous <- function(data, no.name = TRUE) {
 #' @examples
 #' c("foo bar", "fooBar21", "!!Foo'B'a-r", "foo_bar", "F  OO bar") |> simple_snake()
 simple_snake <- function(data) {
-  gsub("[\\s+]",
-       "_",
-       gsub("[^\\w\\s:-]", "", tolower(data), perl = TRUE),
-       perl = TRUE)
+  gsub(
+    "[\\s+]",
+    "_",
+    gsub("[^\\w\\s:-]", "", tolower(data), perl = TRUE),
+    perl = TRUE
+  )
 }
 
 #' Data type assessment.
@@ -4426,8 +4478,10 @@ data_type <- function(data) {
       out <- "empty"
     } else if (l_unique < 2) {
       out <- "monotone"
-    } else if (any(c("factor", "logical") %in% cl_d) |
-               l_unique == 2) {
+    } else if (
+      any(c("factor", "logical") %in% cl_d) |
+        l_unique == 2
+    ) {
       if (identical("logical", cl_d) | l_unique == 2) {
         out <- "dichotomous"
       } else {
@@ -4441,6 +4495,10 @@ data_type <- function(data) {
       out <- "text"
     } else if (any(c("hms", "Date", "POSIXct", "POSIXt") %in% cl_d)) {
       out <- "datetime"
+    } else if (
+      any(c("numeric", "integer") %in% cl_d) & is.sequential(data)
+    ) {
+      out <-  "sequential"
     } else if (l_unique > 2) {
       ## Previously had all thinkable classes
       ## Now just assumes the class has not been defined above
@@ -4454,6 +4512,34 @@ data_type <- function(data) {
   }
 }
 
+
+#' Test if variable is increasing sequential order
+#'
+#' @description
+#' Defaults to loose testing, by testing difference to previous
+#' is positive. Set an interval for more strict testing.
+#'
+#' @param x variable
+#' @param interval numeric interval for strict testing. Default is NULL.
+#'
+#' @returns logical
+#' @export
+#'
+#' @examples
+#' 1:10 |> is.sequential()
+#' 20:10 |> is.sequential()
+#' c(1,3,4,5,9)|> is.sequential()
+#' c(1,3,4,5,9)|> is.sequential(interval=2)
+is.sequential <- function(x, interval = NULL) {
+  if (!is.null(interval) & is.numeric(NULL) & length(interval) == 1) {
+    # Strict testing
+    all(diff(x) == interval)
+  } else {
+    # Loose testing
+    all(diff(x) > 0)
+  }
+}
+
 #' Recognised data types from data_type
 #'
 #' @returns vector
@@ -4464,33 +4550,65 @@ data_type <- function(data) {
 data_types <- function() {
   list(
     "empty" = list(descr = "Variable of all NAs", classes = "Any class"),
-    "monotone" = list(descr = "Variable with only one unique value", classes =
-                        "Any class"),
-    "dichotomous" = list(descr = "Variable with only two unique values", classes =
-                           "Any class"),
-    "categorical" = list(descr = "Factor variable", classes = "factor (ordered or unordered)"),
+    "monotone" = list(
+      descr = "Variable with only one unique value",
+      classes = "Any class"
+    ),
+    "dichotomous" = list(
+      descr = "Variable with only two unique values",
+      classes = "Any class"
+    ),
+    "categorical" = list(
+      descr = "Factor variable",
+      classes = "factor (ordered or unordered)"
+    ),
     "text" = list(descr = "Character variable", classes = "character"),
-    "datetime" = list(descr = "Variable of time, date or datetime values", classes =
-                        "hms, Date, POSIXct and POSIXt"),
-    "continuous" = list(descr = "Numeric variable", classes = "numeric, integer or double"),
-    "unknown" = list(descr = "Anything not falling within the previous", classes =
-                       "Any other class")
+    "datetime" = list(
+      descr = "Variable of time, date or datetime values",
+      classes = "hms, Date, POSIXct and POSIXt"
+    ),
+    "continuous" = list(
+      descr = "Numeric variable",
+      classes = "numeric, integer or double"
+    ),
+    "sequential" = list(
+      descr = "An increasing sequence (like IDs)",
+      classes = "numeric, integer or double"
+    ),
+    "unknown" = list(
+      descr = "Anything not falling within the previous",
+      classes = "Any other class"
+    )
   )
 }
 
 non_character_cols <- function(df) {
-  if (shiny::is.reactive(df)) df <- df()
+  if (shiny::is.reactive(df)) {
+    df <- df()
+  }
   df[, !sapply(df, is.character), drop = FALSE]
 }
 
-apply_idea_filter <- function(filtered_reactive, df_target, env = parent.frame()) {
+apply_idea_filter <- function(
+  filtered_reactive,
+  df_target,
+  env = parent.frame()
+) {
   # If this ever brakes, the solution will have to be to modify the original filter function
-  if (shiny::is.reactive(df_target)) df_target <- df_target()
+  if (shiny::is.reactive(df_target)) {
+    df_target <- df_target()
+  }
 
-  result      <- if (shiny::is.reactive(filtered_reactive)) filtered_reactive() else filtered_reactive
+  result <- if (shiny::is.reactive(filtered_reactive)) {
+    filtered_reactive()
+  } else {
+    filtered_reactive
+  }
   filter_code <- attr(result, "code")
 
-  if (is.null(filter_code)) return(df_target)
+  if (is.null(filter_code)) {
+    return(df_target)
+  }
 
   deparsed <- paste(deparse(filter_code), collapse = "")
 
@@ -4513,20 +4631,22 @@ apply_idea_filter <- function(filtered_reactive, df_target, env = parent.frame()
     filters
   }
 
-  tryCatch({
-    out <- df_target
-    for (f in extract_filters(filter_code)) {
-      args <- lapply(rlang::call_args(f), function(arg) {
-        rlang::new_quosure(arg, env = env)
-      })
-      out <- dplyr::filter(out, !!!args)
+  tryCatch(
+    {
+      out <- df_target
+      for (f in extract_filters(filter_code)) {
+        args <- lapply(rlang::call_args(f), function(arg) {
+          rlang::new_quosure(arg, env = env)
+        })
+        out <- dplyr::filter(out, !!!args)
+      }
+      out
+    },
+    error = function(e) {
+      warning("Could not apply filter: ", conditionMessage(e))
+      df_target
     }
-    out
-  },
-  error = function(e) {
-    warning("Could not apply filter: ", conditionMessage(e))
-    df_target
-  })
+  )
 }
 
 
@@ -4534,7 +4654,7 @@ apply_idea_filter <- function(filtered_reactive, df_target, env = parent.frame()
 #### Current file: /Users/au301842/FreesearchR/R//hosted_version.R 
 ########
 
-hosted_version <- function()'v26.6.1'
+hosted_version <- function()'v26.12.1'
 
 
 ########
@@ -5983,13 +6103,13 @@ landing_page_ui <- function(i18n) {
 #' @examples
 #' \dontrun{
 #' data(mtcars)
-#' launch_FreesearchR(launch.browser = TRUE)
+#' launch_FreesearchR(launch.browser = TRUE, check_app_version=TRUE)
 #' }
 launch_FreesearchR <- function(include_globalenv = TRUE,
                                data_limit_default = 1000,
                                data_limit_upper = 100000,
                                data_limit_lower = 1,
-                               check_app_version = FALSE,
+                               check_app_version = TRUE,
                                ...) {
   Sys.setenv(
     INCLUDE_GLOBALENV = include_globalenv,
@@ -7046,7 +7166,8 @@ plot_likert <- function(data,
     plot_likert_single(
       data = .x,
       include = tidyselect::any_of(c(pri, sec)),
-      color.palette = color.palette
+      color.palette = color.palette,
+      ...
     )
   })
 
@@ -7056,10 +7177,11 @@ plot_likert <- function(data,
 
 plot_likert_single <- function(data,
                                include = dplyr::everything(),
-                               color.palette = "viridis") {
+                               color.palette = "viridis",
+                               ...) {
   data |>
     dplyr::as_tibble() |>
-    ggstats::gglikert(include = include) +
+    ggstats::gglikert(include = include,...) +
     scale_fill_generate(palette = color.palette) +
     ggplot2::theme(
       # legend.position = "none",
@@ -11461,13 +11583,15 @@ string_split_ui <- function(id) {
     ),
     actionButton(
       inputId = ns("create"),
-      label = tagList(phosphoricons::ph("pencil",weight = "bold"), i18n$t("Apply split")),
+      label = tagList(
+        phosphoricons::ph("pencil", weight = "bold"),
+        i18n$t("Apply split")
+      ),
       class = "btn-outline-primary float-end"
     ),
     tags$div(class = "clearfix")
   )
 }
-
 
 
 #' @param data_r reactive data
@@ -11481,7 +11605,7 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
   moduleServer(
     id,
     function(input, output, session) {
-      rv <- reactiveValues(data = NULL, target=NULL, temp = NULL, out=NULL)
+      rv <- reactiveValues(data = NULL, target = NULL, temp = NULL, out = NULL)
 
       ns <- session$ns
 
@@ -11502,12 +11626,16 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
         data <- data_r()
         rv$data <- data
 
-        vars_num <- vapply(data, \(.x){
-          is_splittable(.x)
-        }, logical(1))
+        vars_num <- vapply(
+          data,
+          \(.x) {
+            is_splittable(.x)
+          },
+          logical(1)
+        )
         vars_num <- names(vars_num)[vars_num]
 
-        req(length(vars_num)>0)
+        req(length(vars_num) > 0)
 
         output$variable <- shiny::renderUI(
           columnSelectInput(
@@ -11516,7 +11644,11 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
             label = i18n$t("Variable to split:"),
             width = "100%",
             col_subset = vars_num,
-            selected = if (isTruthy(input$variable)) input$variable else vars_num[1]
+            selected = if (isTruthy(input$variable)) {
+              input$variable
+            } else {
+              vars_num[1]
+            }
           )
         )
         # }
@@ -11544,15 +11676,16 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
 
         # shiny::textInput(inputId = ns("delim"), label = i18n$t("Text or character to split string by"))
         shiny::selectInput(
-          inputId = ns("delim"), label = i18n$t("Select delimiter"),
+          inputId = ns("delim"),
+          label = i18n$t("Select delimiter"),
           choices = setNames(
             delimiters,
             glue::glue("'{delimiters}'")
-          ), selected = 1
+          ),
+          selected = 1
         )
         # }
       })
-
 
       output$direction <- shiny::renderUI({
         # req({
@@ -11570,7 +11703,9 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
             ),
             c(
               i18n$t("Split string to multiple columns. Keep number of rows."),
-              i18n$t("Split string to multiple observations (rows) in the same column. Also ads id and instance columns")
+              i18n$t(
+                "Split string to multiple observations (rows) in the same column. Also ads id and instance columns"
+              )
             )
           ),
           selected = "wide",
@@ -11628,8 +11763,8 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
         data <- data_r() |>
           dplyr::select(tidyselect::all_of(input$variable)) |>
           head(30) |>
-          dplyr::mutate(row=dplyr::row_number()) |>
-          dplyr::select(row,tidyselect::everything())
+          dplyr::mutate(row = dplyr::row_number()) |>
+          dplyr::select(row, tidyselect::everything())
         # browser()
         toastui::datagrid(
           data = data,
@@ -11637,7 +11772,8 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
           colwidths = "guess",
           theme = "default",
           bodyHeight = "auto",
-          pagination = 10)
+          pagination = 10
+        )
       })
 
       output$new_data <- toastui::renderDatagrid2({
@@ -11648,7 +11784,8 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
           rowHeight = 40,
           colwidths = "guess",
           theme = "default",
-          bodyHeight = "auto", pagination = 10
+          bodyHeight = "auto",
+          pagination = 10
         )
       })
 
@@ -11664,12 +11801,15 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
         )
 
         out <- tryCatch({
-          rlang::exec(separate_string, !!!modifyList(
-            parameters,
-            list(
-              data = data
+          rlang::exec(
+            separate_string,
+            !!!modifyList(
+              parameters,
+              list(
+                data = data
+              )
             )
-          ))
+          )
         })
         # browser()
 
@@ -11684,7 +11824,8 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
           .ns = "FreesearchR"
         )
         attr(out, "code") <- code
-      out})
+        out
+      })
 
       data_returned_r <- observeEvent(input$create, {
         rv$out <- data_split_r()
@@ -11705,18 +11846,24 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
 #' @export
 #'
 #' @name split-string
-modal_string_split <- function(id,
-                               title = i18n$t("Split character string"),
-                               easyClose = TRUE,
-                               size = "xl",
-                               footer = NULL) {
+modal_string_split <- function(
+  id,
+  title = i18n$t("Split character string"),
+  easyClose = TRUE,
+  size = "xl",
+  footer = NULL
+) {
   ns <- NS(id)
   showModal(modalDialog(
     title = tagList(title, datamods:::button_close_modal()),
     string_split_ui(id),
     tags$div(
       style = "display: none;",
-      textInput(inputId = ns("hidden"), label = NULL, value = datamods:::genId())
+      textInput(
+        inputId = ns("hidden"),
+        label = NULL,
+        value = datamods:::genId()
+      )
     ),
     easyClose = easyClose,
     size = size,
@@ -11744,7 +11891,10 @@ separate_string <- function(data, col, delim, direction = c("wide", "long")) {
     out <- data |>
       dplyr::mutate(id_str_split = dplyr::row_number()) |>
       dplyr::group_by_at("id_str_split") |>
-      tidyr::separate_longer_delim(cols = tidyselect::all_of(col), delim = delim) |>
+      tidyr::separate_longer_delim(
+        cols = tidyselect::all_of(col),
+        delim = delim
+      ) |>
       dplyr::mutate(instance_str_split = dplyr::row_number()) |>
       # add_instance(by="id")
       dplyr::ungroup() |>
@@ -11766,7 +11916,6 @@ separate_string <- function(data, col, delim, direction = c("wide", "long")) {
 }
 
 
-
 #' Detect delimiters in string based on allowed delimiters
 #'
 #' @description
@@ -11786,7 +11935,7 @@ detect_delimiter <- function(data, delimiters = c("_", "-", ";", "\n", ",")) {
   patterns <- paste0("\\s*\\", delimiters, "+\\s*")
 
   # Check each pattern
-  out <- sapply(patterns, \(.x){
+  out <- sapply(patterns, \(.x) {
     if (grepl(.x, data)) {
       # Extract the actual matched delimiter with whitespace
       regmatches(data, regexpr(.x, data))
@@ -11807,11 +11956,11 @@ detect_delimiter <- function(data, delimiters = c("_", "-", ";", "\n", ",")) {
 #' @examples
 #' any(apply(mtcars, 2, is_splittable))
 #' is_splittable(mtcars)
+#' data.frame(id=1:6,dt=readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20"))) |> is_splittable()
 is_splittable <- function(data) {
   if (is.data.frame(data)) {
-    return(apply(data, 2, is_splittable))
+    return(sapply(data, is_splittable))
   }
-
   if (is.character(data)) {
     if (length(Reduce(c, unique(sapply(data, detect_delimiter)))) > 0) {
       TRUE
@@ -11824,7 +11973,7 @@ is_splittable <- function(data) {
 }
 
 # mtcars |> simple_dt()
-simple_dt <- function(data,...){
+simple_dt <- function(data, ...) {
   headerCallbackRemoveHeaderFooter <- c(
     "function(thead, data, start, end, display){",
     "  $('th', thead).css('display', 'none');",
@@ -11846,7 +11995,10 @@ simple_dt <- function(data,...){
             "function(data, type, row, meta) {",
             "return type === 'display' && data.length > 10 ?",
             "'<span title=\"' + data + '\">' + data.substr(0, 10) + '...</span>' : data;",
-            "}")))
+            "}"
+          )
+        )
+      )
     ),
     selection = 'none',
     callback = DT::JS(
@@ -14708,7 +14860,7 @@ make_validation <- function(ls, ...) {
 
 #' Create alert from validation data.frame
 #'
-#' @param data
+#' @param data input data
 #'
 #' @export
 make_validation_alerts <- function(data) {
@@ -14908,6 +15060,12 @@ make_validation_alerts <- function(data) {
     )
   }
 
+  changelog_link <- a(
+    href = paste0("https://github.com/", github_user, "/", github_repo, "/blob/main/NEWS.md"),
+    target = "_blank",
+    "View recent changes."
+  )
+
   if (update_available) {
     shinyWidgets::alert(
       tags$b("Update available! "),
@@ -14916,7 +15074,9 @@ make_validation_alerts <- function(data) {
         current, latest
       ),
       " ",
-      tags$a(href = repo_url, target = "_blank", "View release"),
+      tags$a(href = repo_url, target = "_blank", "View release."),
+      " ",
+      changelog_link,
       status      = "warning",
       dismissible = TRUE
     )
@@ -14928,6 +15088,8 @@ make_validation_alerts <- function(data) {
         "You are running version %s, which matches the latest release (%s).",
         current, latest
       ),
+      " ",
+      changelog_link,
       status      = "success",
       dismissible = TRUE
     )
@@ -14984,8 +15146,8 @@ make_validation_alerts <- function(data) {
 #'
 #' # Verbose mode for development
 #' version_banner <- check_app_version(
-#'   github_user = "my-org",
-#'   github_repo = "my-shiny-app",
+#'   github_user = "agdamsbo",
+#'   github_repo = "FreesearchR",
 #'   app_version = app_version(),
 #'   verbose     = TRUE
 #' )
@@ -15060,14 +15222,18 @@ check_app_version <- function(github_user,
   # An update was found       -> always return a warning banner
   # Up to date + verbose      -> return a success banner
   # Up to date + not verbose  -> return NULL (Shiny ignores NULL in the UI)
+  # -- 5. Return banner with changelog link ------------------------------------
   if (update_available || verbose) {
-    .build_version_alert(
+    # Build the base banner
+    banner <- .build_version_alert(
       current          = local_version,
       latest           = latest_version,
       update_available = update_available,
       github_user      = github_user,
       github_repo      = github_repo
     )
+
+    return(banner)
   } else {
     NULL
   }
@@ -15374,7 +15540,7 @@ unique_short <- function(data, max = 15) {
 #' @param type type of match. can be one of "prefix","infix" or "suffix".
 #' @param id.col ID column. Will fill ID for all. Column name or numeric index.
 #' Default is "1", first column.
-#' @param instance.name
+#' @param instance.name name of the instance. Default is "instance".
 #'
 #' @returns data.frame
 #' @export
@@ -15995,6 +16161,21 @@ server <- function(input, output, session) {
     }
   })
 
+  ### Activate edit buttons
+
+  ## Modify factor
+  shiny::observeEvent(list(rv$data_original, rv$data), {
+    if (is.null(rv$data_original) |
+        NROW(rv$data_original) == 0 |
+        is.null(rv$data) |
+        !any(sapply(rv$data, is.factor))) {
+      shiny::updateActionButton(inputId = "modal_update", disabled = TRUE)
+    } else if (!is.null(rv$data) && any(sapply(rv$data, is.factor))) {
+      shiny::updateActionButton(inputId = "modal_update", disabled = FALSE)
+    }
+  })
+
+  ## Split string
   shiny::observeEvent(list(rv$data_original, rv$data), {
     if (is.null(rv$data_original) |
         NROW(rv$data_original) == 0 |
@@ -16252,6 +16433,7 @@ server <- function(input, output, session) {
       shiny::reactive(rv$data_variables),
       shiny::reactive(rv$data_original),
       data_filter_raw(),
+      # data_filter(),
       # regression_vars(),
       input$complete_cutoff
     ),
