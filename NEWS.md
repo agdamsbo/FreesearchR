@@ -1,3 +1,9 @@
+# FreesearchR 26.12.1
+
+*FIX* Updated cut function to better handle datetime objects. Updated week cut to return week numbers.
+*NEW* Banner with latest version always showing, including link to latest changes.
+*FIX* Fixed filter function to correctly pipe data through on new factors or edited data.
+
 # FreesearchR 26.6.1
 
 *NEW* The visuals module has been restructured to allow for more advanced inputs, which will be added in the future. Basically a more future proof design allowing for more adjustments, while striving to keep the simplicity. Have fun!
