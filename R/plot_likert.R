@@ -26,7 +26,8 @@ plot_likert <- function(data,
     plot_likert_single(
       data = .x,
       include = tidyselect::any_of(c(pri, sec)),
-      color.palette = color.palette
+      color.palette = color.palette,
+      ...
     )
   })
 
@@ -36,10 +37,11 @@ plot_likert <- function(data,
 
 plot_likert_single <- function(data,
                                include = dplyr::everything(),
-                               color.palette = "viridis") {
+                               color.palette = "viridis",
+                               ...) {
   data |>
     dplyr::as_tibble() |>
-    ggstats::gglikert(include = include) +
+    ggstats::gglikert(include = include,...) +
     scale_fill_generate(palette = color.palette) +
     ggplot2::theme(
       # legend.position = "none",
