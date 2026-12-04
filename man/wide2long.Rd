@@ -22,7 +22,7 @@ wide2long(
 \item{id.col}{ID column. Will fill ID for all. Column name or numeric index.
 Default is "1", first column.}
 
-\item{instance.name}{}
+\item{instance.name}{name of the instance. Default is "instance".}
 }
 \value{
 data.frame

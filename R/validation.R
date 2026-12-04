@@ -413,7 +413,7 @@ make_validation <- function(ls, ...) {
 
 #' Create alert from validation data.frame
 #'
-#' @param data
+#' @param data input data
 #'
 #' @export
 make_validation_alerts <- function(data) {

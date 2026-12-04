@@ -46,7 +46,7 @@ cut_var(x, ...)
 
 \item{...}{passed on}
 
-\item{type}{}
+\item{type}{choose "top" or "bottom". Default is "top".}
 }
 \value{
 factor

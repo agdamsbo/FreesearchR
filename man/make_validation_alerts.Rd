@@ -7,7 +7,7 @@
 make_validation_alerts(data)
 }
 \arguments{
-\item{data}{}
+\item{data}{input data}
 }
 \description{
 Create alert from validation data.frame

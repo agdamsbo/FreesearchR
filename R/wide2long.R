@@ -11,7 +11,7 @@
 #' @param type type of match. can be one of "prefix","infix" or "suffix".
 #' @param id.col ID column. Will fill ID for all. Column name or numeric index.
 #' Default is "1", first column.
-#' @param instance.name
+#' @param instance.name name of the instance. Default is "instance".
 #'
 #' @returns data.frame
 #' @export

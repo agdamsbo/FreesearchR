@@ -2,18 +2,18 @@
 % Please edit documentation in R/helpers.R
 \name{data_description}
 \alias{data_description}
-\title{Ultra short data dascription}
+\title{Ultra short data description}
 \usage{
 data_description(data, data_text = "Data")
 }
 \arguments{
-\item{data}{}
+\item{data}{input data.}
 }
 \value{
 character vector
 }
 \description{
-Ultra short data dascription
+Ultra short data description
 }
 \examples{
 data.frame(

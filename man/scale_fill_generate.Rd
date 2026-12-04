@@ -16,11 +16,11 @@ or a function.}
 \item{discrete}{\code{logical}. If \code{TRUE} (default), a discrete scale
 is returned. If \code{FALSE}, a continuous scale is returned.}
 
-\item{...}{Additional arguments passed to \code{\link[ggplot2:scale_manual]{ggplot2::scale_fill_manual()}}
-(discrete) or \code{\link[ggplot2:scale_gradient]{ggplot2::scale_fill_gradientn()}} (continuous).}
+\item{...}{Additional arguments passed to \code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}
+(discrete) or \code{\link[ggplot2:scale_fill_gradientn]{ggplot2::scale_fill_gradientn()}} (continuous).}
 }
 \description{
-Drop-in replacement for \code{\link[viridis:scale_viridis]{viridis::scale_fill_viridis()}} that works with
+Drop-in replacement for \code{\link[viridis:scale_fill_viridis]{viridis::scale_fill_viridis()}} that works with
 any palette supported by \code{\link[=generate_colors]{generate_colors()}}.
 }
 \examples{

@@ -63,8 +63,8 @@ fluidPage(
 
 # Verbose mode for development
 version_banner <- check_app_version(
-  github_user = "my-org",
-  github_repo = "my-shiny-app",
+  github_user = "agdamsbo",
+  github_repo = "FreesearchR",
   app_version = app_version(),
   verbose     = TRUE
 )
