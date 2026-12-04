@@ -196,12 +196,14 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           # "quantile"
         )
 
-        if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
+        if (any(c("hms") %in% class(data[[variable]]))) {
           choices <- c(choices, "hour")
-        } else if (any(c("POSIXt", "Date") %in% class(data[[variable]]))) {
+        } else if (any(c("POSIXct") %in% class(data[[variable]]))) {
+          choices <- c(choices, "hour", "day")
+        } else if (any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))) {
           choices <- c(
             choices,
-            "day",
+            # "day",
             "weekday",
             "week",
             # "week_only",
