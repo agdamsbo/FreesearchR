@@ -265,6 +265,9 @@
 - [`index_embed()`](https://agdamsbo.github.io/FreesearchR/reference/index_embed.md)
   : Split vector by an index and embed addition
 
+- [`is.sequential()`](https://agdamsbo.github.io/FreesearchR/reference/is.sequential.md)
+  : Test if variable is increasing sequential order
+
 - [`is_any_class()`](https://agdamsbo.github.io/FreesearchR/reference/is_any_class.md)
   : Test class
 

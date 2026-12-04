@@ -71,6 +71,9 @@
 <span class="r-in"><span><span class="fu">is_splittable</span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   mpg   cyl  disp    hp  drat    wt  qsec    vs    am  gear  carb </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>,dt<span class="op">=</span><span class="fu">readr</span><span class="fu">::</span><span class="fu"><a href="https://readr.tidyverse.org/reference/parse_datetime.html" class="external-link">parse_datetime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1992-02-01 01:00:20"</span>, <span class="st">"1992-02-06 03:00:20"</span>, <span class="st">"1992-05-01 01:20:20"</span>, <span class="st">"1992-09-01 08:20:20"</span>, <span class="st">"1999-02-01 21:20:20"</span>, <span class="st">"1992-12-01 03:02:20"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">is_splittable</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    id    dt </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> FALSE FALSE </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
