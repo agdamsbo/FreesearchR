@@ -112,7 +112,8 @@ create_column_server <- function(id,
       info_alert <- shinyWidgets::alert(
         status = "info",
         phosphoricons::ph("question"),
-        i18n$t("Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything.")
+        i18n$t("Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything."),
+        i18n$t("Creating a new variable based on an existing variable without applying any code will just copy the existing variable.")
       )
 
       rv <- reactiveValues(
