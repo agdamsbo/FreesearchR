@@ -98,8 +98,10 @@ read_input <- function(file, consider.na = c("NA", '""', "")) {
   } else if (ext == "rds") {
     df <- readr::read_rds(file = file)
   } else {
-    stop("Input file format has to be on of:
-             '.csv', '.xls', '.xlsx', '.dta', '.ods' or '.rds'")
+    stop(
+      "Input file format has to be on of:
+             '.csv', '.xls', '.xlsx', '.dta', '.ods' or '.rds'"
+    )
   }
 
   df
@@ -169,23 +171,30 @@ dummy_Imports <- function() {
 #' @returns data
 #' @export
 #'
-file_export <- function(data,
-                        output.format = c("df", "teal", "list"),
-                        filename,
-                        ...) {
+file_export <- function(
+  data,
+  output.format = c("df", "teal", "list"),
+  filename,
+  ...
+) {
   output.format <- match.arg(output.format)
 
   filename <- gsub("-", "_", filename)
 
   if (output.format == "teal") {
-    out <- within(teal_data(), {
-      assign(
-        name,
-        value |>
-          dplyr::bind_cols(.name_repair = "unique_quiet") |>
-          default_parsing()
-      )
-    }, value = data, name = filename)
+    out <- within(
+      teal_data(),
+      {
+        assign(
+          name,
+          value |>
+            dplyr::bind_cols(.name_repair = "unique_quiet") |>
+            default_parsing()
+        )
+      },
+      value = data,
+      name = filename
+    )
 
     datanames(out) <- filename
   } else if (output.format == "df") {
@@ -221,17 +230,19 @@ file_export <- function(data,
 default_parsing <- function(data) {
   # name_labels <- lapply(data, \(.x) REDCapCAST::get_attr(.x, attr = "label"))
   # browser()
-  with_labels(data,{
+  with_labels(data, {
     data |>
       setNames(make.names(names(data), unique = TRUE)) |>
       ## Temporary step to avoid nested list and crashing
       remove_nested_list() |>
       REDCapCAST::parse_data() |>
       REDCapCAST::as_factor() |>
-      REDCapCAST::numchar2fct(numeric.threshold = 8,
-                              character.throshold = 10) |>
+      REDCapCAST::numchar2fct(
+        numeric.threshold = 8,
+        character.throshold = 10
+      ) |>
       REDCapCAST::as_logical() #|>
-      # REDCapCAST::fct_drop()
+    # REDCapCAST::fct_drop()
   })
   # out <-
   #
@@ -295,11 +306,10 @@ remove_empty_attr <- function(data) {
 #' @examples
 #' data.frame(a = 1:10, b = NA, c = c(2, NA)) |> remove_empty_cols(cutoff = .5)
 remove_empty_cols <- function(data, cutoff = .7) {
-  filter <- apply(X = data,
-                  MARGIN = 2,
-                  FUN = \(.x) {
-                    sum(as.numeric(!is.na(.x))) / length(.x)
-                  }) >= cutoff
+  filter <- apply(X = data, MARGIN = 2, FUN = \(.x) {
+    sum(as.numeric(!is.na(.x))) / length(.x)
+  }) >=
+    cutoff
   data[filter]
 }
 
@@ -345,10 +355,9 @@ missing_fraction <- function(data) {
 }
 
 
-
-#' Ultra short data dascription
+#' Ultra short data description
 #'
-#' @param data
+#' @param data input data.
 #'
 #' @returns character vector
 #' @export
@@ -360,15 +369,21 @@ missing_fraction <- function(data) {
 #' ) |> data_description()
 data_description <- function(data, data_text = "Data") {
   # Resolve reactive once
-  if (shiny::is.reactive(data)) data <- data()
+  if (shiny::is.reactive(data)) {
+    data <- data()
+  }
 
   # Early return if null
-  if (is.null(data)) return(i18n$t("No data present."))
+  if (is.null(data)) {
+    return(i18n$t("No data present."))
+  }
 
   n <- nrow(data)
 
   # Early return if empty
-  if (n == 0L) return(i18n$t("No data present."))
+  if (n == 0L) {
+    return(i18n$t("No data present."))
+  }
 
   n_var <- ncol(data)
 
@@ -408,7 +423,11 @@ data_type_filter <- function(data, type) {
 
   if (!is.null(type)) {
     out <- data[data_type(data) %in% type]
-    code <- rlang::call2("data_type_filter", !!!list(type = type), .ns = "FreesearchR")
+    code <- rlang::call2(
+      "data_type_filter",
+      !!!list(type = type),
+      .ns = "FreesearchR"
+    )
     attr(out, "code") <- code
   } else {
     out <- data
@@ -481,8 +500,9 @@ if_not_missing <- function(data, default = NULL) {
 #' ) |> merge_expression()
 merge_expression <- function(data) {
   Reduce(
-    f = function(x, y)
-      rlang::expr(!!x %>% !!y),
+    f = function(x, y) {
+      rlang::expr(!!x %>% !!y)
+    },
     x = data
   )
 }
@@ -506,8 +526,9 @@ merge_expression <- function(data) {
 pipe_string <- function(data, collapse = "|>\n") {
   if (is.list(data)) {
     Reduce(
-      f = function(x, y)
-        glue::glue("{x}{collapse}{y}"),
+      f = function(x, y) {
+        glue::glue("{x}{collapse}{y}")
+      },
       x = data
     )
   } else {
@@ -531,14 +552,27 @@ pipe_string <- function(data, collapse = "|>\n") {
 #'   merge_expression() |>
 #'   expression_string()
 expression_string <- function(data, assign.str = "") {
-  exp.str <- if (is.call(data))
+  exp.str <- if (is.call(data)) {
     deparse(data)
-  else
+  } else {
     data
+  }
 
-  out <- paste0(assign.str, gsub("%>%", "|>\n", paste(gsub(
-    '"', "'", paste(exp.str, collapse = "")
-  ), collapse = "")))
+  out <- paste0(
+    assign.str,
+    gsub(
+      "%>%",
+      "|>\n",
+      paste(
+        gsub(
+          '"',
+          "'",
+          paste(exp.str, collapse = "")
+        ),
+        collapse = ""
+      )
+    )
+  )
   out <- collapse_spaces(out, preserve_newlines = FALSE)
   gsub("`", "", out)
 }
@@ -622,8 +656,6 @@ remove_nested_list <- function(data) {
 }
 
 
-
-
 #' (Re)label columns in data.frame
 #'
 #' @param data data.frame to be labelled
@@ -643,21 +675,25 @@ remove_nested_list <- function(data) {
 #' rlang::expr(FreesearchR::set_column_label(label = !!ls3)) |> expression_string()
 set_column_label <- function(data, label, overwrite = TRUE) {
   purrr::imap(data, function(.data, .name) {
-    ls <- if (is.list(label))
+    ls <- if (is.list(label)) {
       unlist(label)
-    else
+    } else {
       label
+    }
     ls[ls == ""] <- NA
     if (.name %in% names(ls)) {
-      out <- REDCapCAST::set_attr(.data,
-                                  unname(ls[.name]),
-                                  attr = "label",
-                                  overwrite = overwrite)
+      out <- REDCapCAST::set_attr(
+        .data,
+        unname(ls[.name]),
+        attr = "label",
+        overwrite = overwrite
+      )
       remove_empty_attr(out)
     } else {
       .data
     }
-  }) |> dplyr::bind_cols(.name_repair = "unique_quiet")
+  }) |>
+    dplyr::bind_cols(.name_repair = "unique_quiet")
 }
 
 
@@ -703,11 +739,15 @@ append_column <- function(data, column, name, index = "right") {
   }
   new_df <- setNames(data.frame(column), name)
 
-  list(data[seq_len(index - 1)], new_df, if (!index > ncol(data))
-    data[index:ncol(data)]) |>
+  list(
+    data[seq_len(index - 1)],
+    new_df,
+    if (!index > ncol(data)) {
+      data[index:ncol(data)]
+    }
+  ) |>
     dplyr::bind_cols()
 }
-
 
 
 #' Test if element is identical to the previous
@@ -729,13 +769,17 @@ is_identical_to_previous <- function(data, no.name = TRUE) {
     lagged <- c(FALSE, data[seq_len(length(data) - 1)])
   }
 
-  vapply(seq_len(length(data)), \(.x) {
-    if (isTRUE(no.name)) {
-      identical(unname(lagged[.x]), unname(data[.x]))
-    } else {
-      identical(lagged[.x], data[.x])
-    }
-  }, FUN.VALUE = logical(1))
+  vapply(
+    seq_len(length(data)),
+    \(.x) {
+      if (isTRUE(no.name)) {
+        identical(unname(lagged[.x]), unname(data[.x]))
+      } else {
+        identical(lagged[.x], data[.x])
+      }
+    },
+    FUN.VALUE = logical(1)
+  )
 }
 
 
@@ -749,10 +793,12 @@ is_identical_to_previous <- function(data, no.name = TRUE) {
 #' @examples
 #' c("foo bar", "fooBar21", "!!Foo'B'a-r", "foo_bar", "F  OO bar") |> simple_snake()
 simple_snake <- function(data) {
-  gsub("[\\s+]",
-       "_",
-       gsub("[^\\w\\s:-]", "", tolower(data), perl = TRUE),
-       perl = TRUE)
+  gsub(
+    "[\\s+]",
+    "_",
+    gsub("[^\\w\\s:-]", "", tolower(data), perl = TRUE),
+    perl = TRUE
+  )
 }
 
 #' Data type assessment.
@@ -789,8 +835,10 @@ data_type <- function(data) {
       out <- "empty"
     } else if (l_unique < 2) {
       out <- "monotone"
-    } else if (any(c("factor", "logical") %in% cl_d) |
-               l_unique == 2) {
+    } else if (
+      any(c("factor", "logical") %in% cl_d) |
+        l_unique == 2
+    ) {
       if (identical("logical", cl_d) | l_unique == 2) {
         out <- "dichotomous"
       } else {
@@ -804,6 +852,10 @@ data_type <- function(data) {
       out <- "text"
     } else if (any(c("hms", "Date", "POSIXct", "POSIXt") %in% cl_d)) {
       out <- "datetime"
+    } else if (
+      any(c("numeric", "integer") %in% cl_d) & is.sequential(data)
+    ) {
+      out <-  "sequential"
     } else if (l_unique > 2) {
       ## Previously had all thinkable classes
       ## Now just assumes the class has not been defined above
@@ -817,6 +869,34 @@ data_type <- function(data) {
   }
 }
 
+
+#' Test if variable is increasing sequential order
+#'
+#' @description
+#' Defaults to loose testing, by testing difference to previous
+#' is positive. Set an interval for more strict testing.
+#'
+#' @param x variable
+#' @param interval numeric interval for strict testing. Default is NULL.
+#'
+#' @returns logical
+#' @export
+#'
+#' @examples
+#' 1:10 |> is.sequential()
+#' 20:10 |> is.sequential()
+#' c(1,3,4,5,9)|> is.sequential()
+#' c(1,3,4,5,9)|> is.sequential(interval=2)
+is.sequential <- function(x, interval = NULL) {
+  if (!is.null(interval) & is.numeric(NULL) & length(interval) == 1) {
+    # Strict testing
+    all(diff(x) == interval)
+  } else {
+    # Loose testing
+    all(diff(x) > 0)
+  }
+}
+
 #' Recognised data types from data_type
 #'
 #' @returns vector
@@ -827,33 +907,65 @@ data_type <- function(data) {
 data_types <- function() {
   list(
     "empty" = list(descr = "Variable of all NAs", classes = "Any class"),
-    "monotone" = list(descr = "Variable with only one unique value", classes =
-                        "Any class"),
-    "dichotomous" = list(descr = "Variable with only two unique values", classes =
-                           "Any class"),
-    "categorical" = list(descr = "Factor variable", classes = "factor (ordered or unordered)"),
+    "monotone" = list(
+      descr = "Variable with only one unique value",
+      classes = "Any class"
+    ),
+    "dichotomous" = list(
+      descr = "Variable with only two unique values",
+      classes = "Any class"
+    ),
+    "categorical" = list(
+      descr = "Factor variable",
+      classes = "factor (ordered or unordered)"
+    ),
     "text" = list(descr = "Character variable", classes = "character"),
-    "datetime" = list(descr = "Variable of time, date or datetime values", classes =
-                        "hms, Date, POSIXct and POSIXt"),
-    "continuous" = list(descr = "Numeric variable", classes = "numeric, integer or double"),
-    "unknown" = list(descr = "Anything not falling within the previous", classes =
-                       "Any other class")
+    "datetime" = list(
+      descr = "Variable of time, date or datetime values",
+      classes = "hms, Date, POSIXct and POSIXt"
+    ),
+    "continuous" = list(
+      descr = "Numeric variable",
+      classes = "numeric, integer or double"
+    ),
+    "sequential" = list(
+      descr = "An increasing sequence (like IDs)",
+      classes = "numeric, integer or double"
+    ),
+    "unknown" = list(
+      descr = "Anything not falling within the previous",
+      classes = "Any other class"
+    )
   )
 }
 
 non_character_cols <- function(df) {
-  if (shiny::is.reactive(df)) df <- df()
+  if (shiny::is.reactive(df)) {
+    df <- df()
+  }
   df[, !sapply(df, is.character), drop = FALSE]
 }
 
-apply_idea_filter <- function(filtered_reactive, df_target, env = parent.frame()) {
+apply_idea_filter <- function(
+  filtered_reactive,
+  df_target,
+  env = parent.frame()
+) {
   # If this ever brakes, the solution will have to be to modify the original filter function
-  if (shiny::is.reactive(df_target)) df_target <- df_target()
+  if (shiny::is.reactive(df_target)) {
+    df_target <- df_target()
+  }
 
-  result      <- if (shiny::is.reactive(filtered_reactive)) filtered_reactive() else filtered_reactive
+  result <- if (shiny::is.reactive(filtered_reactive)) {
+    filtered_reactive()
+  } else {
+    filtered_reactive
+  }
   filter_code <- attr(result, "code")
 
-  if (is.null(filter_code)) return(df_target)
+  if (is.null(filter_code)) {
+    return(df_target)
+  }
 
   deparsed <- paste(deparse(filter_code), collapse = "")
 
@@ -876,18 +988,20 @@ apply_idea_filter <- function(filtered_reactive, df_target, env = parent.frame()
     filters
   }
 
-  tryCatch({
-    out <- df_target
-    for (f in extract_filters(filter_code)) {
-      args <- lapply(rlang::call_args(f), function(arg) {
-        rlang::new_quosure(arg, env = env)
-      })
-      out <- dplyr::filter(out, !!!args)
+  tryCatch(
+    {
+      out <- df_target
+      for (f in extract_filters(filter_code)) {
+        args <- lapply(rlang::call_args(f), function(arg) {
+          rlang::new_quosure(arg, env = env)
+        })
+        out <- dplyr::filter(out, !!!args)
+      }
+      out
+    },
+    error = function(e) {
+      warning("Could not apply filter: ", conditionMessage(e))
+      df_target
     }
-    out
-  },
-  error = function(e) {
-    warning("Could not apply filter: ", conditionMessage(e))
-    df_target
-  })
+  )
 }

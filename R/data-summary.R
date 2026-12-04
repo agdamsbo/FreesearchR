@@ -367,7 +367,7 @@ type_icons <- function(x) {
     } else if (identical(x,"datetime")) {
       phosphoricons::ph("calendar")
       # shiny::icon("calendar-days")
-    } else if (identical(x,"id")) {
+    } else if (identical(x,"sequential")) {
       phosphoricons::ph("identification-badge")
       # shiny::icon("id-card")
     } else {
