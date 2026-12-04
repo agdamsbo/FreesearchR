@@ -45,6 +45,7 @@ cut_var.hms <- function(x, breaks, ...) {
 #' @name cut_var
 #' @param x an object inheriting from class "POSIXt" or "Date"
 #'
+#' @export
 #' @examples
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(2)
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "weekday")
@@ -113,11 +114,13 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
 
 #' @name cut_var
 #' @param x an object inheriting from class "POSIXct"
+#' @export
 cut_var.POSIXct <- cut_var.POSIXt
 
 #' @name cut_var
 #' @param x an object inheriting from class "POSIXct"
 #'
+#' @export
 #' @examples
 #' as.Date(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(2)
 #' as.Date(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "weekday")
@@ -155,7 +158,7 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
 
 #' Simplify a factor to only the top or bottom n levels
 #'
-#' @param type
+#' @param type choose "top" or "bottom". Default is "top".
 #'
 #' @name cut_var
 #'
