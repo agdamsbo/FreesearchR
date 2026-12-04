@@ -159,6 +159,12 @@
     )
   }
 
+  changelog_link <- a(
+    href = paste0("https://github.com/", github_user, "/", github_repo, "/blob/main/NEWS.md"),
+    target = "_blank",
+    "View recent changes."
+  )
+
   if (update_available) {
     shinyWidgets::alert(
       tags$b("Update available! "),
@@ -167,7 +173,9 @@
         current, latest
       ),
       " ",
-      tags$a(href = repo_url, target = "_blank", "View release"),
+      tags$a(href = repo_url, target = "_blank", "View release."),
+      " ",
+      changelog_link,
       status      = "warning",
       dismissible = TRUE
     )
@@ -179,6 +187,8 @@
         "You are running version %s, which matches the latest release (%s).",
         current, latest
       ),
+      " ",
+      changelog_link,
       status      = "success",
       dismissible = TRUE
     )
@@ -235,8 +245,8 @@
 #'
 #' # Verbose mode for development
 #' version_banner <- check_app_version(
-#'   github_user = "my-org",
-#'   github_repo = "my-shiny-app",
+#'   github_user = "agdamsbo",
+#'   github_repo = "FreesearchR",
 #'   app_version = app_version(),
 #'   verbose     = TRUE
 #' )
@@ -311,14 +321,18 @@ check_app_version <- function(github_user,
   # An update was found       -> always return a warning banner
   # Up to date + verbose      -> return a success banner
   # Up to date + not verbose  -> return NULL (Shiny ignores NULL in the UI)
+  # -- 5. Return banner with changelog link ------------------------------------
   if (update_available || verbose) {
-    .build_version_alert(
+    # Build the base banner
+    banner <- .build_version_alert(
       current          = local_version,
       latest           = latest_version,
       update_available = update_available,
       github_user      = github_user,
       github_repo      = github_repo
     )
+
+    return(banner)
   } else {
     NULL
   }
