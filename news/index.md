@@ -3,9 +3,10 @@
 ## FreesearchR 26.12.1
 
 *FIX* Updated cut function to better handle datetime objects. Updated
-week cut to return week numbers. *NEW* Banner with latest version always
-showing, including link to latest changes. *FIX* Fixed filter function
-to correctly pipe data through on new factors or edited data.
+week cut to return week numbers. Overall overhaul to the New factor
+function. *NEW* Banner with latest version always showing, including
+link to latest changes. *FIX* Fixed filter function to correctly pipe
+data through on new factors or edited data.
 
 ## FreesearchR 26.6.1
 
