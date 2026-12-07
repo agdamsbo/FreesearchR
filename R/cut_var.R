@@ -52,6 +52,8 @@ cut_var.hms <- function(x, breaks, ...) {
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "month_only")
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format = "%A-%H")
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format = "%W")
+#' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "week")
+#' readr::parse_datetime(c("1992-02-01 01:00:20","1991-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format ="%V")
 cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, start.on.monday = TRUE, ...) {
   breaks_o <- breaks
   args <- list(...)
@@ -88,11 +90,22 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
       months()
 
     out <- factor(months(x), levels = ms) |> forcats::fct_drop()
+  } else if (identical(breaks, "week_only")) {
+    ##
+    out <- factor(format(x,format="%V"))|> forcats::fct_drop()
+    browser()
+    week_levels <- levels(out)
   } else {
     ## Doesn't really work very well for breaks other than the special character cases as right border is excluded
     out <- base::cut.POSIXt(x, breaks = breaks, right = right, ...) |> forcats::fct_drop()
     # browser()
   }
+
+  if (identical(breaks,"week")){
+    week_levels <- levels(out)
+    levels(out) <- format(as.Date(week_levels),format="%Y-%V")
+  }
+
   l <- levels(out)
   if (is.numeric(breaks_o)) {
     l <- breaks
@@ -141,6 +154,10 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
       ds <- ds[c(7, 1:6)]
     }
     out <- factor(weekdays(x), levels = ds) |> forcats::fct_drop()
+  } else if (identical(breaks, "week_only")) {
+    ##
+    out <- factor(format(x,format="%V"))|> forcats::fct_drop()
+    # browser()
   } else if (identical(breaks, "month_only")) {
     ms <- paste0("1970-", 1:12, "-01") |>
       as.Date() |>
@@ -152,6 +169,12 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
     out <- base::cut.Date(x, breaks = breaks, ...) |> forcats::fct_drop()
     # browser()
   }
+
+  if (identical(breaks,"week")){
+    week_levels <- levels(out)
+    levels(out) <- format(as.Date(week_levels),format="%Y-%V")
+  }
+
   out
 }
 
