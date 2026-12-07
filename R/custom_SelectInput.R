@@ -52,7 +52,8 @@ columnSelectInput <- function(inputId,
       ),
       col,
       attr(datar()[[col]], "label") %||% "",
-      IDEAFilter:::get_dataFilter_class(datar()[[col]]),
+      short_class(datar()[[col]]),
+      # IDEAFilter:::get_dataFilter_class(datar()[[col]]),
       data_type(datar()[[col]])
     )
   }, col = names(datar()))
@@ -346,4 +347,25 @@ colorSelectInput <- function(inputId,
       )
     )
   )
+}
+
+
+#' Return the class used for dispatch to shiny_vector_filter formatted using
+#' pillar
+#'
+#' @param obj the object whose class for dispatch should be derived
+#'
+#' @return a pillar formatted class name
+#'
+#' @importFrom pillar type_sum
+#' @keywords internal
+#'
+#' @examples
+#' sapply(datasets::iris,short_class)
+#' mtcars |> sapply(short_class)
+#' readr::parse_time(c("01:00:20", "03:00:20", "01:20:20", "08:20:20", "21:20:20", "03:02:20")) |> short_class()
+#'
+short_class <- function(obj) {
+  type <- pillar::type_sum(obj)
+  if (length(type) == 0L) "unk" else type
 }
