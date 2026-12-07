@@ -35,13 +35,21 @@ cut_variable_ui <- function(id) {
       ),
       column(
         width = 3,
-        shiny::uiOutput(ns("n_breaks"))
+        conditionalPanel(
+          condition = "input.method == 'fixed' || input.method == 'quantile' || input.method == 'top' || input.method == 'bottom' || input.method == 'words' || input.method == 'characters' ",
+          ns = ns,
+          shiny::uiOutput(ns("n_breaks"))
+        )
       ),
       column(
         width = 3,
-        shiny::conditionalPanel(
-          condition = "input.method != 'top' && input.method != 'bottom' && input.method != 'words' && input.method != 'characters'",
+        conditionalPanel(
+          condition = "input.method == 'fixed' || input.method == 'quantile' ",
           ns = ns,
+
+          # shiny::conditionalPanel(
+          #   condition = "input.method != 'top' && input.method != 'bottom' && input.method != 'words' && input.method != 'characters'",
+          #   ns = ns,
           checkboxInput(
             inputId = ns("right"),
             label = i18n$t("Close intervals on the right"),
@@ -52,6 +60,7 @@ cut_variable_ui <- function(id) {
             label = i18n$t("Include lowest value"),
             value = TRUE
           )
+          # )
         )
       )
     ),
@@ -60,11 +69,18 @@ cut_variable_ui <- function(id) {
       ns = ns,
       uiOutput(outputId = ns("slider_fixed"))
     ),
-    plotOutput(outputId = ns("plot"), width = "100%", height = "270px"),
+    conditionalPanel(
+      condition = "input.method == 'fixed' || input.method == 'quantile' ",
+      ns = ns,
+      plotOutput(outputId = ns("plot"), width = "100%", height = "270px"),
+    ),
     toastui::datagridOutput2(outputId = ns("count")),
     actionButton(
       inputId = ns("create"),
-      label = tagList(phosphoricons::ph("scissors",weight = "bold"), i18n$t("Create factor variable")),
+      label = tagList(
+        phosphoricons::ph("scissors", weight = "bold"),
+        i18n$t("Create factor variable")
+      ),
       class = "btn-outline-primary float-end"
     ),
     tags$div(class = "clearfix")
@@ -90,60 +106,79 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
 
       ns <- session$ns
 
-      bindEvent(observe({
-        data <- data_r()
-        rv$data <- data
-        vars_num <- vapply(data, \(.x){
-          is.numeric(.x) || is_datetime(.x) || (is.factor(.x) && length(levels(.x)) > 2) || is.character(.x)
-        }, logical(1))
-        vars_num <- names(vars_num)[vars_num]
-
-        output$variable <- shiny::renderUI(
-          columnSelectInput(
-            inputId = ns("variable"),
-            data = data,
-            label = i18n$t("Variable to cut:"),
-            width = "100%",
-            col_subset = vars_num,
-            selected = if (isTruthy(input$variable)) input$variable else vars_num[1]
+      bindEvent(
+        observe({
+          data <- data_r()
+          rv$data <- data
+          vars_num <- vapply(
+            data,
+            \(.x) {
+              is.numeric(.x) ||
+                is_datetime(.x) ||
+                (is.factor(.x) && length(levels(.x)) > 2) ||
+                is.character(.x)
+            },
+            logical(1)
           )
-        )
+          vars_num <- names(vars_num)[vars_num]
 
-        # shinyWidgets::updateVirtualSelect(
-        #   inputId = "variable",
-        #   choices = vars_num,
-        #   selected = if (isTruthy(input$variable)) input$variable else vars_num[1]
-        # )
-      }), data_r(), input$hidden)
+          output$variable <- shiny::renderUI(
+            columnSelectInput(
+              inputId = ns("variable"),
+              data = data,
+              label = i18n$t("Variable to cut:"),
+              width = "100%",
+              col_subset = vars_num,
+              selected = if (isTruthy(input$variable)) {
+                input$variable
+              } else {
+                vars_num[1]
+              }
+            )
+          )
+
+          # shinyWidgets::updateVirtualSelect(
+          #   inputId = "variable",
+          #   choices = vars_num,
+          #   selected = if (isTruthy(input$variable)) input$variable else vars_num[1]
+          # )
+        }),
+        data_r(),
+        input$hidden
+      )
 
       output$n_breaks <- shiny::renderUI({
-        req(input$method)
-          # req(!is.null(get_list_elements(name = input$cut_method,element = "breaks")))
-          # browser()
+        # req(input$method)
+        req(
+          input$method %in%
+            c("fixed", "quantile", "top", "bottom", "characters", "words")
+        )
+        # req(!is.null(get_list_elements(name = input$cut_method,element = "breaks")))
+        # browser()
 
-          break_text <- get_list_elements(name = input$method, element = "breaks")
+        break_text <- get_list_elements(name = input$method, element = "breaks")
 
-          if (is.null(get_list_elements(name = input$method, element = "min"))) {
-            min <- 2
-          } else {
-            min <- get_list_elements(name = input$method, element = "min")
-          }
+        if (is.null(get_list_elements(name = input$method, element = "min"))) {
+          min <- 2
+        } else {
+          min <- get_list_elements(name = input$method, element = "min")
+        }
 
-          if (is.null(get_list_elements(name = input$method, element = "max"))) {
-            max <- 10
-          } else {
-            max <- get_list_elements(name = input$method, element = "max")
-          }
+        if (is.null(get_list_elements(name = input$method, element = "max"))) {
+          max <- 10
+        } else {
+          max <- get_list_elements(name = input$method, element = "max")
+        }
 
-          numericInput(
-            inputId = ns("n_breaks"),
-            label = break_text,
-            value = 3,
-            min = min,
-            max = max,
-            width = "100%"
-          )
-        })
+        numericInput(
+          inputId = ns("n_breaks"),
+          label = ensure_ends_with(break_text, ":"),
+          value = 3,
+          min = min,
+          max = max,
+          width = "100%"
+        )
+      })
 
       output$slider_fixed <- renderUI({
         data <- req(data_r())
@@ -152,9 +187,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         req(hasName(data, variable))
 
         if (is_datetime(data[[variable]]) || is.factor(data[[variable]])) {
-          brks <- cut_var(data[[variable]],
-            breaks = input$n_breaks
-          )$brks
+          brks <- cut_var(data[[variable]], breaks = input$n_breaks)$brks
         } else {
           brks <- classInt::classIntervals(
             var = data[[variable]],
@@ -175,7 +208,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           upper <- ceiling(max(data[[variable]], na.rm = TRUE))
         }
 
-
         shinyWidgets::noUiSliderInput(
           inputId = session$ns("fixed_brks"),
           label = i18n$t("Fixed breaks:"),
@@ -183,7 +215,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           max = upper,
           value = brks,
           color = datamods:::get_primary_color(),
-          width = "100%"
+          width = "95%"
         )
       })
 
@@ -200,13 +232,15 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           choices <- c(choices, "hour")
         } else if (any(c("POSIXct") %in% class(data[[variable]]))) {
           choices <- c(choices, "hour", "day")
-        } else if (any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))) {
+        } else if (
+          any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))
+        ) {
           choices <- c(
             choices,
             # "day",
             "weekday",
             "week",
-            # "week_only",
+            "week_only",
             "month",
             "month_only",
             "quarter",
@@ -228,7 +262,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           choices <- c(
             choices,
             "fixed",
-            "quantile" # ,
             # "sd",
             # "equal",
             # "pretty",
@@ -240,6 +273,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
             # "headtails" # ,
             # "maximum",
             # "box"
+            "quantile"
           )
         }
 
@@ -248,18 +282,31 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         vectorSelectInput(
           inputId = ns("method"),
           label = i18n$t("Method:"),
-          choices = names2val(get_list_elements(choices, "descr", dict = cut_methods())),
+          choices = names2val(get_list_elements(
+            choices,
+            "descr",
+            dict = cut_methods()
+          )),
           selected = NULL,
           width = "100%"
         )
       })
 
+      observeEvent(
+        input$method,
+        {
+          breaks_r <- reactive({
+            NULL
+          })
+        }
+      )
 
       breaks_r <- reactive({
         data <- req(data_r())
         variable <- req(input$variable)
         req(hasName(data, variable))
-        req(input$n_breaks, input$method)
+        req(input$method)
+        # req(input$n_breaks)
         if (input$method == "fixed") {
           req(input$fixed_brks)
           if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
@@ -287,25 +334,32 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
               style = "quantile"
             )
           }
-        } else if (input$method %in% c(
-          "day",
-          "weekday",
-          "week",
-          "month",
-          "month_only",
-          "quarter",
-          "year"
-        )) {
+        } else if (
+          input$method %in%
+            c(
+              "day",
+              "weekday",
+              "week",
+              "week_only",
+              "month",
+              "month_only",
+              "quarter",
+              "year"
+            )
+        ) {
           # To enable datetime cutting
           # cut.POSIXct <- cut.POSIXt
           f <- cut_var(data[[variable]], breaks = input$method)
           list(var = f, brks = levels(f))
-        } else if (input$method %in% c(
-          "top",
-          "bottom",
-          "characters",
-          "words"
-        )) {
+        } else if (
+          input$method %in%
+            c(
+              "top",
+              "bottom",
+              "characters",
+              "words"
+            )
+        ) {
           # This allows factor simplification to get the top or bottom count
           f <- cut_var(data[[variable]], breaks = input$n_breaks)
           list(var = f, brks = input$n_breaks, type = input$method)
@@ -317,7 +371,11 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           # } else if (input$method %in% c("week_only")) {
           #   # As a proof of concept a single option to use "format" parameter
           #   # https://www.stat.berkeley.edu/~s133/dates.html
-          #   f <- cut_var(data[[variable]], format = "%W")
+          #   # I would love this to work, but I believe it requires a rewrite
+          #   # of the pipeline for plotting and code export.
+          #   # Instead the funtionality is implemented with the rest.
+          #   f <- cut_var(data[[variable]], format = "%V")
+          #   browser()
           #   list(var = f, brks = levels(f))
         } else {
           classInt::classIntervals(
@@ -329,33 +387,44 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
       })
 
       output$plot <- renderPlot({
+        req(
+          input$method %in%
+            c("fixed", "quantile", "top", "bottom", "characters", "words")
+        )
         data <- req(data_r())
         variable <- req(input$variable)
-        plot_histogram(data, variable, breaks = breaks_r()$brks, color = datamods:::get_primary_color())
+        plot_histogram(
+          data,
+          variable,
+          breaks = breaks_r()$brks,
+          color = datamods:::get_primary_color()
+        )
         # plot_histogram(data = breaks_r()$var, breaks = breaks_r()$brks, color = datamods:::get_primary_color())
       })
-
 
       data_cutted_r <- reactive({
         req(input$method)
         data <- req(data_r())
         variable <- req(input$variable)
+        req(breaks_r())
 
-
-        if (input$method %in% c(
-          "day",
-          "weekday",
-          "week",
-          "month",
-          "month_only",
-          "quarter",
-          "year",
-          "hour"
-        )
+        if (
+          input$method %in%
+            c(
+              "day",
+              "weekday",
+              "week",
+              "week_only",
+              "month",
+              "month_only",
+              "quarter",
+              "year",
+              "hour"
+            )
         ) {
           breaks <- input$method
         } else {
-          breaks <- breaks_r()$brks
+          breaks <- unique(breaks_r()$brks)
         }
 
         parameters <- list(
@@ -380,24 +449,38 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
             rlang::exec(cut_var, !!!parameters)
           },
           error = function(err) {
-            showNotification(paste("We encountered the following error creating the new factor:", err), type = "error")
+            showNotification(
+              paste(
+                "We encountered this error:",
+                err
+              ),
+              duration = 1,
+              closeButton = TRUE,
+              type = "error"
+            )
           }
         )
 
-        data <- append_column(data,
-                              column = new_variable,
-                              name = unique_names(paste0(variable, "_cut"),
-                                                  existing = names(data)),
-                              index = "right")
+        data <- append_column(
+          data,
+          column = new_variable,
+          name = unique_names(paste0(variable, "_cut"), existing = names(data)),
+          index = "right"
+        )
 
         code <- rlang::call2(
           "append_column",
           !!!list(
-            column = rlang::call2("cut_var",
-              !!!modifyList(parameters, list(x = as.symbol(paste0("data$", variable)))),
+            column = rlang::call2(
+              "cut_var",
+              !!!modifyList(
+                parameters,
+                list(x = as.symbol(paste0("data$", variable)))
+              ),
               .ns = "FreesearchR"
             ),
-            name = paste0(variable, "_cut"), index = "right"
+            name = paste0(variable, "_cut"),
+            index = "right"
           ),
           .ns = "FreesearchR"
         )
@@ -418,7 +501,10 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           ),
           responseName = "count"
         )
-        count_data$freq <- paste(signif(count_data$count / nrow(data) * 100, 3), "%")
+        count_data$freq <- paste(
+          signif(count_data$count / nrow(data) * 100, 3),
+          "%"
+        )
         gridTheme <- getOption("datagrid.theme")
         if (length(gridTheme) < 1) {
           datamods:::apply_grid_theme()
@@ -450,7 +536,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
 }
 
 
-
 #' @inheritParams shiny::modalDialog
 #' @export
 #'
@@ -458,18 +543,24 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
 #' @importFrom htmltools tagList
 #'
 #' @rdname cut-variable
-modal_cut_variable <- function(id,
-                               title = i18n$t("Convert Numeric to Factor"),
-                               easyClose = TRUE,
-                               size = "l",
-                               footer = NULL) {
+modal_cut_variable <- function(
+  id,
+  title = i18n$t("Convert Numeric to Factor"),
+  easyClose = TRUE,
+  size = "l",
+  footer = NULL
+) {
   ns <- NS(id)
   showModal(modalDialog(
     title = tagList(title, datamods:::button_close_modal()),
     cut_variable_ui(id),
     tags$div(
       style = "display: none;",
-      textInput(inputId = ns("hidden"), label = NULL, value = datamods:::genId())
+      textInput(
+        inputId = ns("hidden"),
+        label = NULL,
+        value = datamods:::genId()
+      )
     ),
     easyClose = easyClose,
     size = size,
@@ -479,25 +570,49 @@ modal_cut_variable <- function(id,
 
 
 #' @importFrom graphics abline axis hist par plot.new plot.window
-plot_histogram <- function(data, column = NULL, bins = 30, breaks = NULL, color = "#112466") {
+plot_histogram <- function(
+  data,
+  column = NULL,
+  bins = 30,
+  breaks = NULL,
+  color = "#112466"
+) {
   if (is.vector(data)) {
     x <- data
   } else {
     x <- data[[column]]
   }
-  if (is.character(x)){
+  if (is.character(x)) {
     x <- REDCapCAST::as_factor(x)
   }
   x <- as.numeric(x)
   op <- par(mar = rep(1.5, 4))
   on.exit(par(op))
   plot.new()
-  plot.window(xlim = range(pretty(x)), ylim = range(pretty(hist(x, breaks = bins, plot = FALSE)$counts)))
+  plot.window(
+    xlim = range(pretty(x)),
+    ylim = range(pretty(hist(x, breaks = bins, plot = FALSE)$counts))
+  )
   abline(v = pretty(x), col = "#D8D8D8")
-  abline(h = pretty(hist(x, breaks = bins, plot = FALSE)$counts), col = "#D8D8D8")
-  hist(x, breaks = bins, xlim = range(pretty(x)), xaxs = "i", yaxs = "i", col = color, add = TRUE)
+  abline(
+    h = pretty(hist(x, breaks = bins, plot = FALSE)$counts),
+    col = "#D8D8D8"
+  )
+  hist(
+    x,
+    breaks = bins,
+    xlim = range(pretty(x)),
+    xaxs = "i",
+    yaxs = "i",
+    col = color,
+    add = TRUE
+  )
   axis(side = 1, at = pretty(x), pos = 0)
-  axis(side = 2, at = pretty(hist(x, breaks = bins, plot = FALSE)$counts), pos = min(pretty(x)))
+  axis(
+    side = 2,
+    at = pretty(hist(x, breaks = bins, plot = FALSE)$counts),
+    pos = min(pretty(x))
+  )
   abline(v = breaks, col = "#FFFFFF", lty = 1, lwd = 1.5)
   abline(v = breaks, col = "#2E2E2E", lty = 2, lwd = 1.5)
 }
@@ -609,7 +724,7 @@ get_list_elements <- function(name, element, dict = cut_methods()) {
   if (is.null(name)) {
     return(NULL)
   } else {
-    sapply(dict[name], \(.x){
+    sapply(dict[name], \(.x) {
       .x[[element]]
     })
   }
@@ -626,4 +741,12 @@ get_list_elements <- function(name, element, dict = cut_methods()) {
 #' names2val(c("Cylinders" = "cyl", "Transmission" = "am", "Gears" = "gear"))
 names2val <- function(data) {
   setNames(names(data), data)
+}
+
+ensure_ends_with <- function(x, end) {
+  if (isTRUE(endsWith(x, end))) {
+    return(x)
+  } else {
+    return(paste0(x, end))
+  }
 }
