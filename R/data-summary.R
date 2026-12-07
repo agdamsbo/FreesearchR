@@ -177,7 +177,6 @@ overview_vars <- function(data) {
 #'   overview_vars() |>
 #'   create_overview_datagrid()
 create_overview_datagrid <- function(data,...) {
-  # browser()
   gridTheme <- getOption("datagrid.theme")
   if (length(gridTheme) < 1) {
     datamods:::apply_grid_theme()

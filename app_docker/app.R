@@ -1,7 +1,7 @@
 
 
 ########
-#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//Rtmps8J2E3/filedccd7866d9e4.R 
+#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//Rtmp7oDMiT/file75901d9394fa.R 
 ########
 
 i18n_path <- here::here("translations")
@@ -143,8 +143,6 @@ create_baseline <- function(data,
 
   args <- list(...)
 
-  # browser()
-
   if (!any(hasName(args, c("type", "statistic")))) {
     if (detail_level == "extended") {
       args <-
@@ -167,10 +165,7 @@ create_baseline <- function(data,
 
   parameters <- list(data = data, fun.args = purrr::list_flatten(list(by = by.var, args)))
 
-
-  # browser()
   out <- do.call(baseline_table, parameters)
-
 
   if (!is.null(by.var)) {
     if (isTRUE(add.overall)) {
@@ -912,7 +907,8 @@ columnSelectInput <- function(inputId,
       ),
       col,
       attr(datar()[[col]], "label") %||% "",
-      IDEAFilter:::get_dataFilter_class(datar()[[col]]),
+      short_class(datar()[[col]]),
+      # IDEAFilter:::get_dataFilter_class(datar()[[col]]),
       data_type(datar()[[col]])
     )
   }, col = names(datar()))
@@ -1209,6 +1205,27 @@ colorSelectInput <- function(inputId,
 }
 
 
+#' Return the class used for dispatch to shiny_vector_filter formatted using
+#' pillar
+#'
+#' @param obj the object whose class for dispatch should be derived
+#'
+#' @return a pillar formatted class name
+#'
+#' @importFrom pillar type_sum
+#' @keywords internal
+#'
+#' @examples
+#' sapply(datasets::iris,short_class)
+#' mtcars |> sapply(short_class)
+#' readr::parse_time(c("01:00:20", "03:00:20", "01:20:20", "08:20:20", "21:20:20", "03:02:20")) |> short_class()
+#'
+short_class <- function(obj) {
+  type <- pillar::type_sum(obj)
+  if (length(type) == 0L) "unk" else type
+}
+
+
 ########
 #### Current file: /Users/au301842/FreesearchR/R//cut_var.R 
 ########
@@ -1267,10 +1284,12 @@ cut_var.hms <- function(x, breaks, ...) {
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "month_only")
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format = "%A-%H")
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format = "%W")
+#' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "week")
+#' readr::parse_datetime(c("1992-02-01 01:00:20","1991-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format ="%V")
 cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, start.on.monday = TRUE, ...) {
   breaks_o <- breaks
   args <- list(...)
-  # browser()
+
   if (is.numeric(breaks)) {
     breaks <- quantile(
       x,
@@ -1303,11 +1322,21 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
       months()
 
     out <- factor(months(x), levels = ms) |> forcats::fct_drop()
+  } else if (identical(breaks, "week_only")) {
+    ##
+    out <- factor(format(x,format="%V"))|> forcats::fct_drop()
+
+    week_levels <- levels(out)
   } else {
     ## Doesn't really work very well for breaks other than the special character cases as right border is excluded
     out <- base::cut.POSIXt(x, breaks = breaks, right = right, ...) |> forcats::fct_drop()
-    # browser()
   }
+
+  if (identical(breaks,"week")){
+    week_levels <- levels(out)
+    levels(out) <- format(as.Date(week_levels),format="%Y-%V")
+  }
+
   l <- levels(out)
   if (is.numeric(breaks_o)) {
     l <- breaks
@@ -1356,6 +1385,9 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
       ds <- ds[c(7, 1:6)]
     }
     out <- factor(weekdays(x), levels = ds) |> forcats::fct_drop()
+  } else if (identical(breaks, "week_only")) {
+    ##
+    out <- factor(format(x,format="%V"))|> forcats::fct_drop()
   } else if (identical(breaks, "month_only")) {
     ms <- paste0("1970-", 1:12, "-01") |>
       as.Date() |>
@@ -1365,8 +1397,13 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
   } else {
     ## Doesn't really work very well for breaks other than the special character cases as right border is excluded
     out <- base::cut.Date(x, breaks = breaks, ...) |> forcats::fct_drop()
-    # browser()
   }
+
+  if (identical(breaks,"week")){
+    week_levels <- levels(out)
+    levels(out) <- format(as.Date(week_levels),format="%Y-%V")
+  }
+
   out
 }
 
@@ -1543,13 +1580,21 @@ cut_variable_ui <- function(id) {
       ),
       column(
         width = 3,
-        shiny::uiOutput(ns("n_breaks"))
+        conditionalPanel(
+          condition = "input.method == 'fixed' || input.method == 'quantile' || input.method == 'top' || input.method == 'bottom' || input.method == 'words' || input.method == 'characters' ",
+          ns = ns,
+          shiny::uiOutput(ns("n_breaks"))
+        )
       ),
       column(
         width = 3,
-        shiny::conditionalPanel(
-          condition = "input.method != 'top' && input.method != 'bottom' && input.method != 'words' && input.method != 'characters'",
+        conditionalPanel(
+          condition = "input.method == 'fixed' || input.method == 'quantile' ",
           ns = ns,
+
+          # shiny::conditionalPanel(
+          #   condition = "input.method != 'top' && input.method != 'bottom' && input.method != 'words' && input.method != 'characters'",
+          #   ns = ns,
           checkboxInput(
             inputId = ns("right"),
             label = i18n$t("Close intervals on the right"),
@@ -1560,6 +1605,7 @@ cut_variable_ui <- function(id) {
             label = i18n$t("Include lowest value"),
             value = TRUE
           )
+          # )
         )
       )
     ),
@@ -1568,11 +1614,18 @@ cut_variable_ui <- function(id) {
       ns = ns,
       uiOutput(outputId = ns("slider_fixed"))
     ),
-    plotOutput(outputId = ns("plot"), width = "100%", height = "270px"),
+    conditionalPanel(
+      condition = "input.method == 'fixed' || input.method == 'quantile' ",
+      ns = ns,
+      plotOutput(outputId = ns("plot"), width = "100%", height = "270px"),
+    ),
     toastui::datagridOutput2(outputId = ns("count")),
     actionButton(
       inputId = ns("create"),
-      label = tagList(phosphoricons::ph("scissors",weight = "bold"), i18n$t("Create factor variable")),
+      label = tagList(
+        phosphoricons::ph("scissors", weight = "bold"),
+        i18n$t("Create factor variable")
+      ),
       class = "btn-outline-primary float-end"
     ),
     tags$div(class = "clearfix")
@@ -1598,60 +1651,78 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
 
       ns <- session$ns
 
-      bindEvent(observe({
-        data <- data_r()
-        rv$data <- data
-        vars_num <- vapply(data, \(.x){
-          is.numeric(.x) || is_datetime(.x) || (is.factor(.x) && length(levels(.x)) > 2) || is.character(.x)
-        }, logical(1))
-        vars_num <- names(vars_num)[vars_num]
-
-        output$variable <- shiny::renderUI(
-          columnSelectInput(
-            inputId = ns("variable"),
-            data = data,
-            label = i18n$t("Variable to cut:"),
-            width = "100%",
-            col_subset = vars_num,
-            selected = if (isTruthy(input$variable)) input$variable else vars_num[1]
+      bindEvent(
+        observe({
+          data <- data_r()
+          rv$data <- data
+          vars_num <- vapply(
+            data,
+            \(.x) {
+              is.numeric(.x) ||
+                is_datetime(.x) ||
+                (is.factor(.x) && length(levels(.x)) > 2) ||
+                is.character(.x)
+            },
+            logical(1)
           )
-        )
+          vars_num <- names(vars_num)[vars_num]
 
-        # shinyWidgets::updateVirtualSelect(
-        #   inputId = "variable",
-        #   choices = vars_num,
-        #   selected = if (isTruthy(input$variable)) input$variable else vars_num[1]
-        # )
-      }), data_r(), input$hidden)
+          output$variable <- shiny::renderUI(
+            columnSelectInput(
+              inputId = ns("variable"),
+              data = data,
+              label = i18n$t("Variable to cut:"),
+              width = "100%",
+              col_subset = vars_num,
+              selected = if (isTruthy(input$variable)) {
+                input$variable
+              } else {
+                vars_num[1]
+              }
+            )
+          )
+
+          # shinyWidgets::updateVirtualSelect(
+          #   inputId = "variable",
+          #   choices = vars_num,
+          #   selected = if (isTruthy(input$variable)) input$variable else vars_num[1]
+          # )
+        }),
+        data_r(),
+        input$hidden
+      )
 
       output$n_breaks <- shiny::renderUI({
-        req(input$method)
-          # req(!is.null(get_list_elements(name = input$cut_method,element = "breaks")))
-          # browser()
+        # req(input$method)
+        req(
+          input$method %in%
+            c("fixed", "quantile", "top", "bottom", "characters", "words")
+        )
+        # req(!is.null(get_list_elements(name = input$cut_method,element = "breaks")))
 
-          break_text <- get_list_elements(name = input$method, element = "breaks")
+        break_text <- get_list_elements(name = input$method, element = "breaks")
 
-          if (is.null(get_list_elements(name = input$method, element = "min"))) {
-            min <- 2
-          } else {
-            min <- get_list_elements(name = input$method, element = "min")
-          }
+        if (is.null(get_list_elements(name = input$method, element = "min"))) {
+          min <- 2
+        } else {
+          min <- get_list_elements(name = input$method, element = "min")
+        }
 
-          if (is.null(get_list_elements(name = input$method, element = "max"))) {
-            max <- 10
-          } else {
-            max <- get_list_elements(name = input$method, element = "max")
-          }
+        if (is.null(get_list_elements(name = input$method, element = "max"))) {
+          max <- 10
+        } else {
+          max <- get_list_elements(name = input$method, element = "max")
+        }
 
-          numericInput(
-            inputId = ns("n_breaks"),
-            label = break_text,
-            value = 3,
-            min = min,
-            max = max,
-            width = "100%"
-          )
-        })
+        numericInput(
+          inputId = ns("n_breaks"),
+          label = ensure_ends_with(break_text, ":"),
+          value = 3,
+          min = min,
+          max = max,
+          width = "100%"
+        )
+      })
 
       output$slider_fixed <- renderUI({
         data <- req(data_r())
@@ -1660,9 +1731,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         req(hasName(data, variable))
 
         if (is_datetime(data[[variable]]) || is.factor(data[[variable]])) {
-          brks <- cut_var(data[[variable]],
-            breaks = input$n_breaks
-          )$brks
+          brks <- cut_var(data[[variable]], breaks = input$n_breaks)$brks
         } else {
           brks <- classInt::classIntervals(
             var = data[[variable]],
@@ -1683,7 +1752,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           upper <- ceiling(max(data[[variable]], na.rm = TRUE))
         }
 
-
         shinyWidgets::noUiSliderInput(
           inputId = session$ns("fixed_brks"),
           label = i18n$t("Fixed breaks:"),
@@ -1691,7 +1759,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           max = upper,
           value = brks,
           color = datamods:::get_primary_color(),
-          width = "100%"
+          width = "95%"
         )
       })
 
@@ -1704,17 +1772,17 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           # "quantile"
         )
 
-        if (any(c("hms") %in% class(data[[variable]]))) {
+        if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
           choices <- c(choices, "hour")
-        } else if (any(c("POSIXct") %in% class(data[[variable]]))) {
-          choices <- c(choices, "hour", "day")
-        } else if (any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))) {
+        } else if (
+          any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))
+        ) {
           choices <- c(
             choices,
             # "day",
             "weekday",
             "week",
-            # "week_only",
+            "week_only",
             "month",
             "month_only",
             "quarter",
@@ -1736,7 +1804,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           choices <- c(
             choices,
             "fixed",
-            "quantile" # ,
             # "sd",
             # "equal",
             # "pretty",
@@ -1748,6 +1815,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
             # "headtails" # ,
             # "maximum",
             # "box"
+            "quantile"
           )
         }
 
@@ -1756,18 +1824,31 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         vectorSelectInput(
           inputId = ns("method"),
           label = i18n$t("Method:"),
-          choices = names2val(get_list_elements(choices, "descr", dict = cut_methods())),
+          choices = names2val(get_list_elements(
+            choices,
+            "descr",
+            dict = cut_methods()
+          )),
           selected = NULL,
           width = "100%"
         )
       })
 
+      observeEvent(
+        input$method,
+        {
+          breaks_r <- reactive({
+            NULL
+          })
+        }
+      )
 
       breaks_r <- reactive({
         data <- req(data_r())
         variable <- req(input$variable)
         req(hasName(data, variable))
-        req(input$n_breaks, input$method)
+        req(input$method)
+        # req(input$n_breaks)
         if (input$method == "fixed") {
           req(input$fixed_brks)
           if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
@@ -1795,25 +1876,32 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
               style = "quantile"
             )
           }
-        } else if (input$method %in% c(
-          "day",
-          "weekday",
-          "week",
-          "month",
-          "month_only",
-          "quarter",
-          "year"
-        )) {
+        } else if (
+          input$method %in%
+            c(
+              "day",
+              "weekday",
+              "week",
+              "week_only",
+              "month",
+              "month_only",
+              "quarter",
+              "year"
+            )
+        ) {
           # To enable datetime cutting
           # cut.POSIXct <- cut.POSIXt
           f <- cut_var(data[[variable]], breaks = input$method)
           list(var = f, brks = levels(f))
-        } else if (input$method %in% c(
-          "top",
-          "bottom",
-          "characters",
-          "words"
-        )) {
+        } else if (
+          input$method %in%
+            c(
+              "top",
+              "bottom",
+              "characters",
+              "words"
+            )
+        ) {
           # This allows factor simplification to get the top or bottom count
           f <- cut_var(data[[variable]], breaks = input$n_breaks)
           list(var = f, brks = input$n_breaks, type = input$method)
@@ -1825,7 +1913,10 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           # } else if (input$method %in% c("week_only")) {
           #   # As a proof of concept a single option to use "format" parameter
           #   # https://www.stat.berkeley.edu/~s133/dates.html
-          #   f <- cut_var(data[[variable]], format = "%W")
+          #   # I would love this to work, but I believe it requires a rewrite
+          #   # of the pipeline for plotting and code export.
+          #   # Instead the funtionality is implemented with the rest.
+          #   f <- cut_var(data[[variable]], format = "%V")
           #   list(var = f, brks = levels(f))
         } else {
           classInt::classIntervals(
@@ -1837,33 +1928,44 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
       })
 
       output$plot <- renderPlot({
+        req(
+          input$method %in%
+            c("fixed", "quantile", "top", "bottom", "characters", "words")
+        )
         data <- req(data_r())
         variable <- req(input$variable)
-        plot_histogram(data, variable, breaks = breaks_r()$brks, color = datamods:::get_primary_color())
+        plot_histogram(
+          data,
+          variable,
+          breaks = breaks_r()$brks,
+          color = datamods:::get_primary_color()
+        )
         # plot_histogram(data = breaks_r()$var, breaks = breaks_r()$brks, color = datamods:::get_primary_color())
       })
-
 
       data_cutted_r <- reactive({
         req(input$method)
         data <- req(data_r())
         variable <- req(input$variable)
+        req(breaks_r())
 
-
-        if (input$method %in% c(
-          "day",
-          "weekday",
-          "week",
-          "month",
-          "month_only",
-          "quarter",
-          "year",
-          "hour"
-        )
+        if (
+          input$method %in%
+            c(
+              "day",
+              "weekday",
+              "week",
+              "week_only",
+              "month",
+              "month_only",
+              "quarter",
+              "year",
+              "hour"
+            )
         ) {
           breaks <- input$method
         } else {
-          breaks <- breaks_r()$brks
+          breaks <- unique(breaks_r()$brks)
         }
 
         parameters <- list(
@@ -1888,24 +1990,38 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
             rlang::exec(cut_var, !!!parameters)
           },
           error = function(err) {
-            showNotification(paste("We encountered the following error creating the new factor:", err), type = "error")
+            showNotification(
+              paste(
+                "We encountered this error:",
+                err
+              ),
+              duration = 1,
+              closeButton = TRUE,
+              type = "error"
+            )
           }
         )
 
-        data <- append_column(data,
-                              column = new_variable,
-                              name = unique_names(paste0(variable, "_cut"),
-                                                  existing = names(data)),
-                              index = "right")
+        data <- append_column(
+          data,
+          column = new_variable,
+          name = unique_names(paste0(variable, "_cut"), existing = names(data)),
+          index = "right"
+        )
 
         code <- rlang::call2(
           "append_column",
           !!!list(
-            column = rlang::call2("cut_var",
-              !!!modifyList(parameters, list(x = as.symbol(paste0("data$", variable)))),
+            column = rlang::call2(
+              "cut_var",
+              !!!modifyList(
+                parameters,
+                list(x = as.symbol(paste0("data$", variable)))
+              ),
               .ns = "FreesearchR"
             ),
-            name = paste0(variable, "_cut"), index = "right"
+            name = paste0(variable, "_cut"),
+            index = "right"
           ),
           .ns = "FreesearchR"
         )
@@ -1926,7 +2042,10 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           ),
           responseName = "count"
         )
-        count_data$freq <- paste(signif(count_data$count / nrow(data) * 100, 3), "%")
+        count_data$freq <- paste(
+          signif(count_data$count / nrow(data) * 100, 3),
+          "%"
+        )
         gridTheme <- getOption("datagrid.theme")
         if (length(gridTheme) < 1) {
           datamods:::apply_grid_theme()
@@ -1958,7 +2077,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
 }
 
 
-
 #' @inheritParams shiny::modalDialog
 #' @export
 #'
@@ -1966,18 +2084,24 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
 #' @importFrom htmltools tagList
 #'
 #' @rdname cut-variable
-modal_cut_variable <- function(id,
-                               title = i18n$t("Convert Numeric to Factor"),
-                               easyClose = TRUE,
-                               size = "l",
-                               footer = NULL) {
+modal_cut_variable <- function(
+  id,
+  title = i18n$t("Convert Numeric to Factor"),
+  easyClose = TRUE,
+  size = "l",
+  footer = NULL
+) {
   ns <- NS(id)
   showModal(modalDialog(
     title = tagList(title, datamods:::button_close_modal()),
     cut_variable_ui(id),
     tags$div(
       style = "display: none;",
-      textInput(inputId = ns("hidden"), label = NULL, value = datamods:::genId())
+      textInput(
+        inputId = ns("hidden"),
+        label = NULL,
+        value = datamods:::genId()
+      )
     ),
     easyClose = easyClose,
     size = size,
@@ -1987,25 +2111,49 @@ modal_cut_variable <- function(id,
 
 
 #' @importFrom graphics abline axis hist par plot.new plot.window
-plot_histogram <- function(data, column = NULL, bins = 30, breaks = NULL, color = "#112466") {
+plot_histogram <- function(
+  data,
+  column = NULL,
+  bins = 30,
+  breaks = NULL,
+  color = "#112466"
+) {
   if (is.vector(data)) {
     x <- data
   } else {
     x <- data[[column]]
   }
-  if (is.character(x)){
+  if (is.character(x)) {
     x <- REDCapCAST::as_factor(x)
   }
   x <- as.numeric(x)
   op <- par(mar = rep(1.5, 4))
   on.exit(par(op))
   plot.new()
-  plot.window(xlim = range(pretty(x)), ylim = range(pretty(hist(x, breaks = bins, plot = FALSE)$counts)))
+  plot.window(
+    xlim = range(pretty(x)),
+    ylim = range(pretty(hist(x, breaks = bins, plot = FALSE)$counts))
+  )
   abline(v = pretty(x), col = "#D8D8D8")
-  abline(h = pretty(hist(x, breaks = bins, plot = FALSE)$counts), col = "#D8D8D8")
-  hist(x, breaks = bins, xlim = range(pretty(x)), xaxs = "i", yaxs = "i", col = color, add = TRUE)
+  abline(
+    h = pretty(hist(x, breaks = bins, plot = FALSE)$counts),
+    col = "#D8D8D8"
+  )
+  hist(
+    x,
+    breaks = bins,
+    xlim = range(pretty(x)),
+    xaxs = "i",
+    yaxs = "i",
+    col = color,
+    add = TRUE
+  )
   axis(side = 1, at = pretty(x), pos = 0)
-  axis(side = 2, at = pretty(hist(x, breaks = bins, plot = FALSE)$counts), pos = min(pretty(x)))
+  axis(
+    side = 2,
+    at = pretty(hist(x, breaks = bins, plot = FALSE)$counts),
+    pos = min(pretty(x))
+  )
   abline(v = breaks, col = "#FFFFFF", lty = 1, lwd = 1.5)
   abline(v = breaks, col = "#2E2E2E", lty = 2, lwd = 1.5)
 }
@@ -2117,7 +2265,7 @@ get_list_elements <- function(name, element, dict = cut_methods()) {
   if (is.null(name)) {
     return(NULL)
   } else {
-    sapply(dict[name], \(.x){
+    sapply(dict[name], \(.x) {
       .x[[element]]
     })
   }
@@ -2134,6 +2282,14 @@ get_list_elements <- function(name, element, dict = cut_methods()) {
 #' names2val(c("Cylinders" = "cyl", "Transmission" = "am", "Gears" = "gear"))
 names2val <- function(data) {
   setNames(names(data), data)
+}
+
+ensure_ends_with <- function(x, end) {
+  if (isTRUE(endsWith(x, end))) {
+    return(x)
+  } else {
+    return(paste0(x, end))
+  }
 }
 
 
@@ -2314,7 +2470,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
       output$type <- shiny::renderUI({
         shiny::req(input$primary)
         shiny::req(data())
-        # browser()
 
         if (!input$primary %in% names(data())) {
           plot_data <- data()[1]
@@ -2548,7 +2703,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           } else {
             plot <- rv$plot[[1]]
           }
-          # browser()
           shiny::withProgress(message = i18n$t("Drawing the plot. Hold tight for a moment.."), {
             ggplot2::ggsave(
               filename = file,
@@ -2753,7 +2907,6 @@ overview_vars <- function(data) {
 #'   overview_vars() |>
 #'   create_overview_datagrid()
 create_overview_datagrid <- function(data,...) {
-  # browser()
   gridTheme <- getOption("datagrid.theme")
   if (length(gridTheme) < 1) {
     datamods:::apply_grid_theme()
@@ -3872,7 +4025,6 @@ file_export <- function(
 #'   str()
 default_parsing <- function(data) {
   # name_labels <- lapply(data, \(.x) REDCapCAST::get_attr(.x, attr = "label"))
-  # browser()
   with_labels(data, {
     data |>
       setNames(make.names(names(data), unique = TRUE)) |>
@@ -4811,7 +4963,7 @@ import_globalenv_server <- function(id,
     })
 
     observeEvent(input$env, {
-      # browser()
+
       if (identical(input$env, "Global Environment")) {
         choices <- datamods:::search_obj("data.frame")
       } else {
@@ -4822,7 +4974,7 @@ import_globalenv_server <- function(id,
         choicesOpt <- list(disabled = TRUE)
       } else {
         choicesOpt <- list(subtext = get_dimensions(choices,filter_df=TRUE))
-        # browser()
+
         ## choices are corrected if GlobalEnv is not chosen
         if (!identical(input$env, "Global Environment")) {
           choices <- structure(names(choicesOpt$subtext),
@@ -4878,7 +5030,7 @@ import_globalenv_server <- function(id,
                        )
                      )
                    } else {
-                     # browser()
+
                      name_df <- input$data
 
                      if (!is.null(temporary_rv$package)) {
@@ -4997,7 +5149,6 @@ get_data_packages <- function() {
 #' list_pkg_data("ggplot2")
 list_pkg_data <- function(pkg) {
   if (isTRUE(requireNamespace(pkg, quietly = TRUE))) {
-    # browser()
     list_data <- data(package = pkg, envir = environment())$results[, "Item"]
     list_data <- sort(list_data)
     attr(list_data, "package") <- pkg
@@ -6351,7 +6502,7 @@ data_missings_server <- function(id, data, max_level = 20, ...) {
       shiny::observeEvent(list(datar(), input$missings_method, input$missings_var),
                    {
                      # shiny::req(data())
-                     # browser()
+
                      if (!any(is.na(datar()))) {
                        rv$feedback <- info_alert
                        shiny::updateActionButton(inputId = "act_miss", disabled = TRUE)
@@ -6389,7 +6540,7 @@ data_missings_server <- function(id, data, max_level = 20, ...) {
         output$missings_var <- shiny::renderUI({
           shiny::req(datar())
           shiny::req(input$missings_method)
-          # browser()
+
           if (input$missings_method == "predictors") {
             label <- i18n$t("Select a variable for grouped overview")
             df <- data_type_filter(datar(), type = c("categorical", "dichotomous"))
@@ -6413,7 +6564,7 @@ data_missings_server <- function(id, data, max_level = 20, ...) {
       shiny::observeEvent(list(input$act_miss), {
         shiny::req(datar())
         shiny::req(input$missings_var)
-        # browser()
+
         df_tbl <- datar()
         by_var <- input$missings_var
 
@@ -6475,7 +6626,7 @@ data_missings_server <- function(id, data, max_level = 20, ...) {
         output$missings_table <- gt::render_gt({
           shiny::req(rv$data)
           # shiny::req(input$missings_var)
-          # browser()
+
           if ("p.value" %in% names(rv$data()[["table_body"]])) {
             tbl <- rv$data() |>
               gtsummary::bold_p()
@@ -6884,7 +7035,6 @@ ggeulerr <- function(
 
   ## Extracting labels
   labs <- sapply(names(combinations),\(.x){
-    # browser()
     get_label(combinations,.x)
   })
 
@@ -7104,8 +7254,6 @@ vertical_stacked_bars <- function(data,
 
   score_label <- data |> get_label(var = score)
   group_label <- data |> get_label(var = group)
-
-  # browser()
 
   p |>
     (\(.x) {
@@ -7342,8 +7490,6 @@ plot_sankey <- function(data,
   } else {
     ds <- list(data)
   }
-
-  # browser()
 
   out <- lapply(ds, \(.ds) {
     plot_sankey_single(
@@ -7614,7 +7760,6 @@ plot_violin <- function(data, pri, sec, ter = NULL, color.palette="viridis", ...
     ds <- list(data)
   }
 
-  # browser()
   suppressWarnings({
     out <- lapply(ds, \(.ds){
       rempsyc::nice_violin(
@@ -8316,7 +8461,6 @@ supported_plots <- function() {
 #'   dplyr::select("mpg") |>
 #'   possible_plots()
 possible_plots <- function(data, source_list = supported_plots()) {
-  # browser()
   # data <- if (is.reactive(data)) data() else data
   if (is.data.frame(data)) {
     data <- data[[1]]
@@ -8863,7 +9007,6 @@ m_redcap_readServer <- function(id) {
 
         parameters <- list(redcap_uri = data_rv$uri, token = input$api)
 
-        # browser()
         shiny::withProgress({
           imported <- try(rlang::exec(REDCapR::redcap_metadata_read, !!!parameters),
                           silent = TRUE)
@@ -9060,7 +9203,6 @@ m_redcap_readServer <- function(id) {
     shiny::observeEvent(input$data_import, {
       shiny::req(input$fields)
 
-      # browser()
       record_id <- purrr::pluck(data_rv$dd_list, "data")[[1]][1]
 
       if (!is.null(data_rv$filter_valid)) {
@@ -10442,7 +10584,6 @@ plot.tbl_regression <- function(x,
 
   # Removes redundant label
   df_coefs$label[df_coefs$row_type == "label"] <- ""
-  # browser()
   # Add estimate value to reference level
   if (plot_ref == TRUE) {
     df_coefs[df_coefs$var_type %in% c("categorical", "dichotomous") & df_coefs$reference_row & !is.na(df_coefs$reference_row), "estimate"] <- if (x$inputs$exponentiate) 1 else 0
@@ -10673,7 +10814,6 @@ regression_table_create <- function(x, ..., args.list = NULL, fun = "gtsummary::
 
   gtsummary::theme_gtsummary_journal(journal = theme)
   if (inherits(x, "polr")) {
-    # browser()
     out <- do.call(getfun(fun), c(list(x = x), args.list))
     # out <- do.call(getfun(fun), c(list(x = x, tidy_fun = list(residual_type = "normal")), args.list))
     # out <- do.call(what = getfun(fun),
@@ -11171,7 +11311,6 @@ regression_server <- function(id,
           ## To avoid plotting old models on fail/error
           rv$list$regression$tables <- NULL
 
-          # browser()
           tryCatch(
             {
               parameters <- list(
@@ -11407,7 +11546,7 @@ regression_server <- function(id,
                 )
               ls <- c(ls, list(p))
             }
-            # browser()
+
             tryCatch(
               {
                 out <- patchwork::wrap_plots(ls, ncol = if (length(ls) == 1) 1 else 2)
@@ -11662,8 +11801,6 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
       output$delim <- shiny::renderUI({
         req(rv$data)
         req(input$variable)
-        # browser()
-
         req(input$variable %in% names(rv$data))
         # req({
         #   any(apply(data_r(),2,is_splittable))
@@ -11728,7 +11865,7 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
 
           data <- rv$data |>
             dplyr::select(tidyselect::all_of(input$variable))
-          # browser()
+
           rv$temp <- separate_string(
             data = data,
             col = input$variable,
@@ -11750,7 +11887,6 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
       #   req(input$variable)
       #   data <- data_r() |>
       #     dplyr::select(tidyselect::all_of(input$variable))
-      #   # browser()
       #   head(data, 10)
       # })
 
@@ -11765,7 +11901,7 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
           head(30) |>
           dplyr::mutate(row = dplyr::row_number()) |>
           dplyr::select(row, tidyselect::everything())
-        # browser()
+
         toastui::datagrid(
           data = data,
           rowHeight = 40,
@@ -11811,7 +11947,6 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
             )
           )
         })
-        # browser()
 
         # separate_string(
         #   data = data,
@@ -12119,7 +12254,7 @@ table_download_server <- function(id, data, file_name = "table", ...) {
           shiny::withProgress(message = i18n$t("Generating the report. Hold on for a moment.."), {
             tryCatch(
               {
-                # browser()
+
                 if (inherits(table, "gtsummary")) {
                   table <- gtsummary::as_gt(table)
                 }
@@ -13242,7 +13377,7 @@ update_factor_server <- function(id, data_r = reactive(NULL)) {
     observeEvent(rv$data_grid, {
       variable <- req(input$variable)
       if (isTRUE(has_empty_levels(rv$data[[variable]]))) {
-        # browser()
+
         updateActionButton(inputId = "drop_levels", disabled = FALSE)
       } else {
         updateActionButton(inputId = "drop_levels", disabled = TRUE)
@@ -13349,7 +13484,6 @@ update_factor_server <- function(id, data_r = reactive(NULL)) {
         type = "error")
       })
 
-      # browser()
       code <- rlang::call2("factor_new_levels_labels", !!!parameters, .ns = "FreesearchR")
       attr(data, "code") <- code
 
@@ -13545,7 +13679,7 @@ update_variables_ui <- function(id, title = "") {
             placement = "bottom-end",
             shiny::actionButton(
               inputId = ns("settings"),
-              label = phosphoricons::ph("gear",weight = "bold"),
+              label = phosphoricons::ph("gear", weight = "bold"),
               class = "pull-right float-right"
             ),
             shinyWidgets::textInputIcon(
@@ -13590,7 +13724,11 @@ update_variables_ui <- function(id, title = "") {
     shiny::actionButton(
       inputId = ns("validate"),
       label = htmltools::tagList(
-        phosphoricons::ph("arrow-circle-right", title = i18n$t("Apply changes"),weight = "bold"),
+        phosphoricons::ph(
+          "arrow-circle-right",
+          title = i18n$t("Apply changes"),
+          weight = "bold"
+        ),
         i18n$t("Apply changes")
       ),
       width = "100%"
@@ -13608,11 +13746,13 @@ update_variables_ui <- function(id, title = "") {
 #'
 #' @rdname update-variables
 #'
-update_variables_server <- function(id,
-                                    data,
-                                    height = NULL,
-                                    return_data_on_init = FALSE,
-                                    try_silent = FALSE) {
+update_variables_server <- function(
+  id,
+  data,
+  height = NULL,
+  return_data_on_init = FALSE,
+  try_silent = FALSE
+) {
   shiny::moduleServer(
     id = id,
     module = function(input, output, session) {
@@ -13658,7 +13798,8 @@ update_variables_server <- function(id,
         )
       })
 
-      shiny::observeEvent(input$validate,
+      shiny::observeEvent(
+        input$validate,
         {
           updated_data$list_rename <- NULL
           updated_data$list_select <- NULL
@@ -13680,15 +13821,15 @@ update_variables_server <- function(id,
           new_names[is.na(new_names)] <- old_names[is.na(new_names)]
           new_names[new_names == ""] <- old_names[new_names == ""]
 
-          # browser()
-
           old_label <- data_inputs$label
           new_label <- data_inputs$label_toset
 
-          new_label[new_label == "New label"] <- old_label[new_label == "New label"]
+          new_label[new_label == "New label"] <- old_label[
+            new_label == "New label"
+          ]
 
           ## Later, "" will be interpreted as NA/empty and removed
-          new_label[is.na(new_label) | new_label %in% c('""',"''"," ")] <- ""
+          new_label[is.na(new_label) | new_label %in% c('""', "''", " ")] <- ""
 
           # new_label[is.na(new_label)] <- old_label[is.na(new_label)]
           new_label <- setNames(new_label, new_names)
@@ -13697,7 +13838,10 @@ update_variables_server <- function(id,
           new_classes[new_classes == "Select"] <- NA
 
           data_sv <- variables_r()
-          vars_to_change <- get_vars_to_convert(data_sv, setNames(as.list(new_classes), old_names))
+          vars_to_change <- get_vars_to_convert(
+            data_sv,
+            setNames(as.list(new_classes), old_names)
+          )
 
           res_update <- try(
             {
@@ -13719,7 +13863,9 @@ update_variables_server <- function(id,
                 as.list(old_names),
                 unlist(new_names, use.names = FALSE)
               )
-              list_rename <- list_rename[names(list_rename) != unlist(list_rename, use.names = FALSE)]
+              list_rename <- list_rename[
+                names(list_rename) != unlist(list_rename, use.names = FALSE)
+              ]
               names(data) <- unlist(new_names, use.names = FALSE)
 
               # relabel
@@ -13739,7 +13885,10 @@ update_variables_server <- function(id,
             datamods:::insert_alert(
               selector = ns("update"),
               status = "success",
-              tags$b(phosphoricons::ph("check"), i18n$t("Data successfully updated!"))
+              tags$b(
+                phosphoricons::ph("check"),
+                i18n$t("Data successfully updated!")
+              )
             )
             updated_data$x <- data
             updated_data$list_rename <- list_rename
@@ -13756,20 +13905,62 @@ update_variables_server <- function(id,
       #                                         {
       return(shiny::reactive({
         shiny::req(updated_data$x)
-        # browser()
+
         data <- updated_data$x
         code <- list()
-        if (!is.null(data) && shiny::isTruthy(updated_data$list_mutate) && length(updated_data$list_mutate) > 0) {
-          code <- c(code, list(rlang::call2("mutate", !!!updated_data$list_mutate,.ns="dplyr")))
+        if (
+          !is.null(data) &&
+            shiny::isTruthy(updated_data$list_mutate) &&
+            length(updated_data$list_mutate) > 0
+        ) {
+          code <- c(
+            code,
+            list(rlang::call2(
+              "mutate",
+              !!!updated_data$list_mutate,
+              .ns = "dplyr"
+            ))
+          )
         }
-        if (!is.null(data) && shiny::isTruthy(updated_data$list_rename) && length(updated_data$list_rename) > 0) {
-          code <- c(code, list(rlang::call2("rename", !!!updated_data$list_rename,.ns="dplyr")))
+        if (
+          !is.null(data) &&
+            shiny::isTruthy(updated_data$list_rename) &&
+            length(updated_data$list_rename) > 0
+        ) {
+          code <- c(
+            code,
+            list(rlang::call2(
+              "rename",
+              !!!updated_data$list_rename,
+              .ns = "dplyr"
+            ))
+          )
         }
-        if (!is.null(data) && shiny::isTruthy(updated_data$list_select) && length(updated_data$list_select) > 0) {
-          code <- c(code, list(rlang::expr(dplyr::select(-dplyr::any_of(c(!!!updated_data$list_select))))))
+        if (
+          !is.null(data) &&
+            shiny::isTruthy(updated_data$list_select) &&
+            length(updated_data$list_select) > 0
+        ) {
+          code <- c(
+            code,
+            list(rlang::expr(dplyr::select(
+              -dplyr::any_of(c(!!!updated_data$list_select))
+            )))
+          )
         }
-        if (!is.null(data) && shiny::isTruthy(updated_data$list_relabel) && length(updated_data$list_relabel) > 0) {
-          code <- c(code,list(rlang::call2("set_column_label",label=updated_data$list_relabel,.ns="FreesearchR")))
+        if (
+          !is.null(data) &&
+            shiny::isTruthy(updated_data$list_relabel) &&
+            length(updated_data$list_relabel) > 0
+        ) {
+          code <- c(
+            code,
+            list(rlang::call2(
+              "set_column_label",
+              label = updated_data$list_relabel,
+              .ns = "FreesearchR"
+            ))
+          )
         }
         if (length(code) > 0) {
           attr(data, "code") <- Reduce(
@@ -13821,11 +14012,13 @@ update_variables_server <- function(id,
 }
 
 
-modal_update_variables <- function(id,
-                                   title = "Select, rename and reclass variables",
-                                   easyClose = TRUE,
-                                   size = "xl",
-                                   footer = NULL) {
+modal_update_variables <- function(
+  id,
+  title = "Select, rename and reclass variables",
+  easyClose = TRUE,
+  size = "xl",
+  footer = NULL
+) {
   ns <- NS(id)
   showModal(modalDialog(
     title = tagList(title, datamods:::button_close_modal()),
@@ -13841,9 +14034,7 @@ modal_update_variables <- function(id,
 }
 
 
-
 # utils -------------------------------------------------------------------
-
 
 #' Get variables classes from a \code{data.frame}
 #'
@@ -13886,7 +14077,6 @@ get_n_unique <- function(data) {
   })
   unlist(u, use.names = FALSE)
 }
-
 
 
 #' Add padding 0 to a vector
@@ -13956,8 +14146,13 @@ add_var_toset <- function(data, var_name, default = "") {
 #'   summary_vars() |>
 #'   update_variables_datagrid()
 #'
-update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, buttonId = NULL) {
-  # browser()
+update_variables_datagrid <- function(
+  data,
+  height = NULL,
+  selectionId = NULL,
+  buttonId = NULL
+) {
+
   data <- add_var_toset(data, "name", "New name")
   data <- add_var_toset(data, "class", "Select")
   data <- add_var_toset(data, "label", "New label")
@@ -13971,19 +14166,36 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
   col.names <- names(data)
 
   std_names <- c(
-    "name", "name_toset", "label", "label_toset", "class", "class_toset", "n_missing", "p_complete", "n_unique"
+    "name",
+    "name_toset",
+    "label",
+    "label_toset",
+    "class",
+    "class_toset",
+    "n_missing",
+    "p_complete",
+    "n_unique"
   ) |>
     setNames(c(
-      "Name", "New name", "Label", "New label", "Class", "New class", "Missing", "Complete", "Unique"
+      "Name",
+      "New name",
+      "Label",
+      "New label",
+      "Class",
+      "New class",
+      "Missing",
+      "Complete",
+      "Unique"
     ))
 
-  headers <- lapply(col.names, \(.x){
+  headers <- lapply(col.names, \(.x) {
     if (.x %in% std_names) {
       names(std_names)[match(.x, std_names)]
     } else {
       .x
     }
-  }) |> unlist()
+  }) |>
+    unlist()
 
   grid <- toastui::datagrid(
     data = data,
@@ -14000,7 +14212,9 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
   grid <- toastui::grid_format(
     grid = grid,
     "p_complete",
-    formatter = toastui::JS("function(obj) {return (obj.value*100).toFixed(0) + '%';}")
+    formatter = toastui::JS(
+      "function(obj) {return (obj.value*100).toFixed(0) + '%';}"
+    )
   )
   grid <- toastui::grid_style_column(
     grid = grid,
@@ -14073,7 +14287,16 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
     grid = grid,
     column = "class_toset",
     type = "select",
-    choices = c("Select", "character", "factor", "numeric", "integer", "date", "datetime", "hms")
+    choices = c(
+      "Select",
+      "character",
+      "factor",
+      "numeric",
+      "integer",
+      "date",
+      "datetime",
+      "hms"
+    )
   )
   grid <- toastui::grid_editor_opts(
     grid = grid,
@@ -14090,7 +14313,6 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
 
   return(grid)
 }
-
 
 
 #' Convert a variable to specific new class
@@ -14130,10 +14352,20 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
 #'
 #' str(convert_to(dat, c("v1", "v3", "v4"), c("factor", "character", "date"), origin = "1970-01-01"))
 #'
-convert_to <- function(data,
-                       variable,
-                       new_class = c("character", "factor", "numeric", "integer", "date", "datetime", "hms"),
-                       ...) {
+convert_to <- function(
+  data,
+  variable,
+  new_class = c(
+    "character",
+    "factor",
+    "numeric",
+    "integer",
+    "date",
+    "datetime",
+    "hms"
+  ),
+  ...
+) {
   new_class <- match.arg(new_class, several.ok = TRUE)
   stopifnot(length(new_class) == length(variable))
   args <- list(...)
@@ -14176,7 +14408,14 @@ convert_to <- function(data,
     data[[variable]] <- as.Date(x = clean_date(data[[variable]]), ...)
     attr(data, "code_03_convert") <- c(
       attr(data, "code_03_convert"),
-      setNames(list(expr(as.Date(clean_date(!!sym(variable)), origin = !!args$origin, format = clean_sep(!!args$format)))), variable)
+      setNames(
+        list(expr(as.Date(
+          clean_date(!!sym(variable)),
+          origin = !!args$origin,
+          format = clean_sep(!!args$format)
+        ))),
+        variable
+      )
     )
   } else if (identical(new_class, "datetime")) {
     data[[variable]] <- as.POSIXct(x = data[[variable]], ...)
@@ -14193,12 +14432,6 @@ convert_to <- function(data,
   }
   return(data)
 }
-
-
-
-
-
-
 
 
 #' Get variable(s) to convert
@@ -14304,13 +14537,13 @@ clean_sep <- function(data, old.sep = "[-.,/]", new.sep = "-") {
 clean_date <- function(data) {
   data |>
     clean_sep() |>
-    sapply(\(.x){
+    sapply(\(.x) {
       if (is.na(.x)) {
         .x
       } else {
         strsplit(.x, "-") |>
           unlist() |>
-          lapply(\(.y){
+          lapply(\(.y) {
             if (nchar(.y) == 1) paste0("0", .y) else .y
           }) |>
           paste(collapse = "-")
@@ -14515,13 +14748,11 @@ validation_server <- function(id,
       shiny::observeEvent(
         data_r(),
         {
-          # browser()
           to_validate <- data_r()
           if (is.reactivevalues(to_validate)) {
             to_validate <- reactiveValuesToList(to_validate)
           }
           if (!is.data.frame(to_validate)) {
-            # browser()
             out <- lapply(
               to_validate,
               make_validation_alerts
@@ -14558,7 +14789,6 @@ validation_server <- function(id,
 #' @returns data.frame
 #'
 dim_change_call <- function(before, after, fun) {
-  # browser()
   if (!0 %in% c(dim(before), dim(after))) {
     n_before <- fun(before)
     n_after <- fun(after)
@@ -14624,7 +14854,7 @@ obs_filter_validate <- function(before, after) {
 #' missings_validate(df)
 missings_validate <- function(data) {
   if (!0 %in% dim(data)) {
-    # browser()
+
     p_miss <- sum(is.na(data)) / prod(dim(data)) * 100
     data.frame(
       p_miss = p_miss
@@ -14654,7 +14884,7 @@ missings_validate <- function(data) {
 corr_pairs_validate <- function(data) {
   data_s <- if (shiny::is.reactive(data)) data() else data
   if (!0 %in% dim(data_s)) {
-    # browser()
+
     n_pairs <- nrow(data_s)
     data.frame(
       n_pairs = n_pairs
@@ -14676,7 +14906,7 @@ mcar_validate <- function(data, outcome=NULL) {
   data_s <- if (shiny::is.reactive(data)) data() else data
 
   if (is.data.frame(data_s) && "p.value" %in% names(data_s) && !is.null(outcome)) {
-    # browser()
+
     n_nonmcar <- sum(data_s["p.value"][!is.na(data_s["p.value"])] < 0.05)
 
     data.frame(
@@ -14845,7 +15075,7 @@ make_validation <- function(ls, ...) {
       glue::glue(ls$string)
     })
 
-    # browser()
+
     status <- do.call(ls$test.fun, modifyList(ls$test.fun.args, list(x = df)))
 
     data.frame(
@@ -14864,7 +15094,7 @@ make_validation <- function(ls, ...) {
 #'
 #' @export
 make_validation_alerts <- function(data) {
-  # browser()
+
   if (is.data.frame(data)) {
     ls <- list(data)
   } else {
@@ -14874,7 +15104,7 @@ make_validation_alerts <- function(data) {
   lapply(
     X = ls,
     FUN = function(x) {
-      # browser()
+
       if (!is.null(dim(x)) && !any(dim(x) == c(0))) {
         icon <- switch(x$status,
           "succes" = phosphoricons::ph("check", title = "OK"),
@@ -15592,7 +15822,7 @@ wide2long <- function(
     )
     id.col <- 1
   }
-# browser()
+
   ## Relevant columns are determined based on suffixes
   cols <- names(data)[grepl_fix(names(data), pattern = pattern, type = type)]
 
@@ -15943,26 +16173,38 @@ server <- function(input, output, session) {
       ))
     }
 
-    shiny::updateSelectInput(inputId = "source", choices = setNames(c("file", "redcap", "env"), c(
-      i18n$t("File upload"),
-      i18n$t("REDCap server export"),
-      env_label
-      # i18n$t("Local or sample data")
-    )))
+    shiny::updateSelectInput(
+      inputId = "source",
+      choices = setNames(
+        c("file", "redcap", "env"),
+        c(
+          i18n$t("File upload"),
+          i18n$t("REDCap server export"),
+          env_label
+          # i18n$t("Local or sample data")
+        )
+      )
+    )
 
     # output$intro_text <- renderUI(includeHTML(i18n$t("www/intro.html")))
   })
 
   shiny::observeEvent(input$language_select, {
-    bslib::accordion_panel_update(id = "acc_chars",
-                                  title = i18n$t("Settings"),
-                                  target = "acc_pan_chars")
-    bslib::accordion_panel_update(id = "acc_cor",
-                                  title = i18n$t("Settings"),
-                                  target = "acc_pan_cor")
-    bslib::accordion_panel_update(id = "acc_mis",
-                                  title = i18n$t("Settings"),
-                                  target = "acc_pan_mis")
+    bslib::accordion_panel_update(
+      id = "acc_chars",
+      title = i18n$t("Settings"),
+      target = "acc_pan_chars"
+    )
+    bslib::accordion_panel_update(
+      id = "acc_cor",
+      title = i18n$t("Settings"),
+      target = "acc_pan_cor"
+    )
+    bslib::accordion_panel_update(
+      id = "acc_mis",
+      title = i18n$t("Settings"),
+      target = "acc_pan_mis"
+    )
   })
 
   output$redcap_warning <- shiny::renderUI({
@@ -16042,25 +16284,33 @@ server <- function(input, output, session) {
   )
 
   observeEvent(input$modal_initial_view, {
-    tryCatch({
-      modal_visual_summary(
-        id = "initial_summary",
-        footer = NULL,
-        size = "xl",
-        title = i18n$t("Data classes and missing observations")
-      )
-    }, error = function(err) {
-      showNotification(paste(
-        i18n$t("We encountered the following error showing missingness:"),
-        err
-      ), type = "error")
-    })
+    tryCatch(
+      {
+        modal_visual_summary(
+          id = "initial_summary",
+          footer = NULL,
+          size = "xl",
+          title = i18n$t("Data classes and missing observations")
+        )
+      },
+      error = function(err) {
+        showNotification(
+          paste(
+            i18n$t("We encountered the following error showing missingness:"),
+            err
+          ),
+          type = "error"
+        )
+      }
+    )
   })
 
   output$import_var <- shiny::renderUI({
     shiny::req(rv$data_temp)
 
-    preselect <- names(rv$data_temp)[sapply(rv$data_temp, missing_fraction) <= (input$complete_cutoff / 100)]
+    preselect <- names(rv$data_temp)[
+      sapply(rv$data_temp, missing_fraction) <= (input$complete_cutoff / 100)
+    ]
 
     shinyWidgets::virtualSelectInput(
       inputId = "import_var",
@@ -16143,7 +16393,10 @@ server <- function(input, output, session) {
     if (is.null(rv$data_original) | NROW(rv$data_original) == 0) {
       shiny::updateActionButton(inputId = "act_start", disabled = TRUE)
       shiny::updateActionButton(inputId = "modal_browse", disabled = TRUE)
-      shiny::updateActionButton(inputId = "modal_visual_overview", disabled = TRUE)
+      shiny::updateActionButton(
+        inputId = "modal_visual_overview",
+        disabled = TRUE
+      )
       shiny::updateActionButton(inputId = "act_eval", disabled = TRUE)
       # shiny::updateActionButton(inputId = "act_miss", disabled = TRUE)
 
@@ -16152,7 +16405,10 @@ server <- function(input, output, session) {
     } else {
       shiny::updateActionButton(inputId = "act_start", disabled = FALSE)
       shiny::updateActionButton(inputId = "modal_browse", disabled = FALSE)
-      shiny::updateActionButton(inputId = "modal_visual_overview", disabled = FALSE)
+      shiny::updateActionButton(
+        inputId = "modal_visual_overview",
+        disabled = FALSE
+      )
       shiny::updateActionButton(inputId = "act_eval", disabled = FALSE)
       # shiny::updateActionButton(inputId = "act_miss", disabled = FALSE)
 
@@ -16165,10 +16421,12 @@ server <- function(input, output, session) {
 
   ## Modify factor
   shiny::observeEvent(list(rv$data_original, rv$data), {
-    if (is.null(rv$data_original) |
+    if (
+      is.null(rv$data_original) |
         NROW(rv$data_original) == 0 |
         is.null(rv$data) |
-        !any(sapply(rv$data, is.factor))) {
+        !any(sapply(rv$data, is.factor))
+    ) {
       shiny::updateActionButton(inputId = "modal_update", disabled = TRUE)
     } else if (!is.null(rv$data) && any(sapply(rv$data, is.factor))) {
       shiny::updateActionButton(inputId = "modal_update", disabled = FALSE)
@@ -16177,10 +16435,12 @@ server <- function(input, output, session) {
 
   ## Split string
   shiny::observeEvent(list(rv$data_original, rv$data), {
-    if (is.null(rv$data_original) |
+    if (
+      is.null(rv$data_original) |
         NROW(rv$data_original) == 0 |
         is.null(rv$data) |
-        !any(is_splittable(rv$data))) {
+        !any(is_splittable(rv$data))
+    ) {
       shiny::updateActionButton(inputId = "modal_string", disabled = TRUE)
     } else if (!is.null(rv$data) && any(is_splittable(rv$data))) {
       shiny::updateActionButton(inputId = "modal_string", disabled = FALSE)
@@ -16193,23 +16453,26 @@ server <- function(input, output, session) {
   #########
   ##############################################################################
 
-  shiny::observeEvent(eventExpr = list(rv$data_original),
-                      handlerExpr = {
-                        shiny::req(rv$data_original)
+  shiny::observeEvent(eventExpr = list(rv$data_original), handlerExpr = {
+    shiny::req(rv$data_original)
 
-                        rv$data <- rv$data_original
-                      })
+    rv$data <- rv$data_original
+  })
 
   ## For now this solution work, but I would prefer to solve this with the above
-  shiny::observeEvent(input$reset_confirm, {
-    if (isTRUE(input$reset_confirm)) {
-      shiny::req(rv$data_original)
-      rv$data <- rv$data_original
-      rv$code$filter <- NULL
-      rv$code$variables <- NULL
-      rv$code$modify <- NULL
-    }
-  }, ignoreNULL = TRUE)
+  shiny::observeEvent(
+    input$reset_confirm,
+    {
+      if (isTRUE(input$reset_confirm)) {
+        shiny::req(rv$data_original)
+        rv$data <- rv$data_original
+        rv$code$filter <- NULL
+        rv$code$variables <- NULL
+        rv$code$modify <- NULL
+      }
+    },
+    ignoreNULL = TRUE
+  )
 
   shiny::observeEvent(input$data_reset, {
     shinyWidgets::ask_confirmation(
@@ -16237,10 +16500,15 @@ server <- function(input, output, session) {
 
   #########  Create factor
 
-  shiny::observeEvent(input$modal_cut,
-                      modal_cut_variable("modal_cut", title = i18n$t("Create new factor")))
+  shiny::observeEvent(
+    input$modal_cut,
+    modal_cut_variable("modal_cut", title = i18n$t("Create new factor"))
+  )
 
-  data_modal_cut <- cut_variable_server(id = "modal_cut", data_r = shiny::reactive(rv$data))
+  data_modal_cut <- cut_variable_server(
+    id = "modal_cut",
+    data_r = shiny::reactive(rv$data)
+  )
 
   shiny::observeEvent(data_modal_cut(), {
     rv$data <- data_modal_cut()
@@ -16252,11 +16520,17 @@ server <- function(input, output, session) {
   shiny::observeEvent(
     input$modal_update,
     # datamods::modal_update_factor(id = "modal_update", title = i18n$t("Reorder factor levels"))
-    modal_update_factor(id = "modal_update", title = i18n$t("Reorder factor levels"))
+    modal_update_factor(
+      id = "modal_update",
+      title = i18n$t("Reorder factor levels")
+    )
   )
 
   # data_modal_update <- datamods::update_factor_server(
-  data_modal_update <- update_factor_server(id = "modal_update", data_r = reactive(rv$data))
+  data_modal_update <- update_factor_server(
+    id = "modal_update",
+    data_r = reactive(rv$data)
+  )
 
   shiny::observeEvent(data_modal_update(), {
     shiny::removeModal()
@@ -16266,13 +16540,18 @@ server <- function(input, output, session) {
 
   #########  Split string
 
-  shiny::observeEvent(input$modal_string,
-                      modal_string_split(
-                        id = "modal_string",
-                        title = i18n$t("Split a character string by a common delimiter")
-                      ))
+  shiny::observeEvent(
+    input$modal_string,
+    modal_string_split(
+      id = "modal_string",
+      title = i18n$t("Split a character string by a common delimiter")
+    )
+  )
 
-  data_modal_string <- string_split_server(id = "modal_string", data_r = reactive(rv$data))
+  data_modal_string <- string_split_server(
+    id = "modal_string",
+    data_r = reactive(rv$data)
+  )
 
   shiny::observeEvent(data_modal_string(), {
     shiny::removeModal()
@@ -16294,18 +16573,21 @@ server <- function(input, output, session) {
       title = i18n$t("Create new variables")
     )
   )
-  data_modal_r <- create_column_server(id = "modal_column", data_r = reactive(rv$data))
+  data_modal_r <- create_column_server(
+    id = "modal_column",
+    data_r = reactive(rv$data)
+  )
   shiny::observeEvent(data_modal_r(), {
     rv$data <- data_modal_r()
     rv$code$modify[[length(rv$code$modify) + 1]] <- attr(rv$data, "code")
   })
 
-  #########  Subset, rename, reclass
+  #########  Subset, rename, re-class
 
   updated_data <- update_variables_server(
     id = "modal_variables",
     data = shiny::reactive(rv$data),
-    return_data_on_init = FALSE
+    return_data_on_init = TRUE
   )
 
   shiny::observeEvent(updated_data(), {
@@ -16356,21 +16638,32 @@ server <- function(input, output, session) {
     # ),
     {
       if (!is.null(rv$data_filtered)) {
-        rv_validations$obs_filter <- make_validation(ls = validation_lib("obs_filter"), list(x = rv$data, y = rv$data_filtered))
+        rv_validations$obs_filter <- make_validation(
+          ls = validation_lib("obs_filter"),
+          list(x = rv$data, y = rv$data_filtered)
+        )
       }
 
       if (!is.null(rv$data_variables)) {
-        rv_validations$var_filter <- make_validation(ls = validation_lib("var_filter"),
-                                                     list(x = rv$data, y = rv$data_variables))
+        rv_validations$var_filter <- make_validation(
+          ls = validation_lib("var_filter"),
+          list(x = rv$data, y = rv$data_variables)
+        )
       }
 
       if (!is.null(rv$data)) {
-        rv_validations$missings <- make_validation(ls = validation_lib("missings"), list(x = rv$data))
+        rv_validations$missings <- make_validation(
+          ls = validation_lib("missings"),
+          list(x = rv$data)
+        )
       }
 
       if (!is.null(rv$corr_pairs())) {
         req(rv$corr_pairs())
-        rv_validations$corr_pairs <- make_validation(ls = validation_lib("corr_pairs"), list(x = rv$corr_pairs))
+        rv_validations$corr_pairs <- make_validation(
+          ls = validation_lib("corr_pairs"),
+          list(x = rv$corr_pairs)
+        )
       }
 
       # mcar_validate(data=rv$missings()[["_data"]],outcome = input$missings_var)
@@ -16378,10 +16671,13 @@ server <- function(input, output, session) {
         req(rv$missings())
         # req(input$missings_var)
         # browser()
-        rv_validations$mcar <- make_validation(ls = validation_lib("mcar"), list(
-          x = rv$missings()[["_data"]],
-          y = attr(rv$missings(), "strat_var")
-        ))
+        rv_validations$mcar <- make_validation(
+          ls = validation_lib("mcar"),
+          list(
+            x = rv$missings()[["_data"]],
+            y = attr(rv$missings(), "strat_var")
+          )
+        )
       }
     }
   )
@@ -16455,9 +16751,20 @@ server <- function(input, output, session) {
 
       ## This looks messy!! But it works as intended for now
       # browser()
-      out <- gsub("filter", "dplyr::filter", gsub("\\s{2,}", " ", paste0(capture.output(
-        attr(data_filter_raw(), "code")
-      ), collapse = " ")))
+      out <- gsub(
+        "filter",
+        "dplyr::filter",
+        gsub(
+          "\\s{2,}",
+          " ",
+          paste0(
+            capture.output(
+              attr(data_filter_raw(), "code")
+            ),
+            collapse = " "
+          )
+        )
+      )
 
       out <- strsplit(out, "%>%") |>
         unlist() |>
@@ -16465,9 +16772,7 @@ server <- function(input, output, session) {
           paste(c("df <- df", .x[-1]), collapse = "|> \n ")
         })()
 
-      rv$code <- append_list(data = out,
-                             list = rv$code,
-                             index = "filter")
+      rv$code <- append_list(data = out, list = rv$code, index = "filter")
     }
   )
 
@@ -16486,18 +16791,24 @@ server <- function(input, output, session) {
   )
 
   observeEvent(input$modal_browse, {
-    tryCatch({
-      show_data(
-        rv$data_filtered,
-        title = i18n$t("Uploaded data overview"),
-        type = "modal"
-      )
-    }, error = function(err) {
-      showNotification(paste(
-        i18n$t("We encountered the following error browsing your data:"),
-        err
-      ), type = "error")
-    })
+    tryCatch(
+      {
+        show_data(
+          rv$data_filtered,
+          title = i18n$t("Uploaded data overview"),
+          type = "modal"
+        )
+      },
+      error = function(err) {
+        showNotification(
+          paste(
+            i18n$t("We encountered the following error browsing your data:"),
+            err
+          ),
+          type = "error"
+        )
+      }
+    )
   })
 
   visual_summary_server(
@@ -16510,20 +16821,26 @@ server <- function(input, output, session) {
   )
 
   observeEvent(input$modal_visual_overview, {
-    tryCatch({
-      modal_visual_summary(
-        id = "visual_overview",
-        footer = i18n$t(
-          "Here is an overview of how your data is interpreted, and where data is missing. Use this information to consider if data is missing at random or if some observations are missing systematically wich may be caused by an observation bias."
-        ),
-        size = "xl"
-      )
-    }, error = function(err) {
-      showNotification(paste(
-        i18n$t("We encountered the following error showing missingness:"),
-        err
-      ), type = "error")
-    })
+    tryCatch(
+      {
+        modal_visual_summary(
+          id = "visual_overview",
+          footer = i18n$t(
+            "Here is an overview of how your data is interpreted, and where data is missing. Use this information to consider if data is missing at random or if some observations are missing systematically wich may be caused by an observation bias."
+          ),
+          size = "xl"
+        )
+      },
+      error = function(err) {
+        showNotification(
+          paste(
+            i18n$t("We encountered the following error showing missingness:"),
+            err
+          ),
+          type = "error"
+        )
+      }
+    )
   })
 
   output$original_str <- renderPrint({
@@ -16566,7 +16883,12 @@ server <- function(input, output, session) {
 
   output$code_format <- shiny::renderUI({
     shiny::req(rv$code$format)
-    prismCodeBlock(paste0("#", i18n$t("Data import formatting"), "\n", rv$code$format))
+    prismCodeBlock(paste0(
+      "#",
+      i18n$t("Data import formatting"),
+      "\n",
+      rv$code$format
+    ))
   })
 
   output$code_data <- shiny::renderUI({
@@ -16615,7 +16937,10 @@ server <- function(input, output, session) {
     rv$regression()$regression$models |>
       purrr::imap(\(.x, .i) {
         output[[paste0("code_", tolower(.i))]] <- shiny::renderUI({
-          prismCodeBlock(paste0(paste("#", .i, "regression model\n"), .x$code_table))
+          prismCodeBlock(paste0(
+            paste("#", .i, "regression model\n"),
+            .x$code_table
+          ))
         })
       })
   })
@@ -16632,8 +16957,13 @@ server <- function(input, output, session) {
       selected = "none",
       label = i18n$t("Select variable to stratify baseline"),
       data = shiny::reactive(rv$data_filtered)(),
-      col_subset = c("none", names(rv$data_filtered)[unlist(lapply(rv$data_filtered, data_type)) %in%
-                                                       c("dichotomous", "categorical", "ordinal")])
+      col_subset = c(
+        "none",
+        names(rv$data_filtered)[
+          unlist(lapply(rv$data_filtered, data_type)) %in%
+            c("dichotomous", "categorical", "ordinal")
+        ]
+      )
     )
   })
 
@@ -16671,8 +17001,10 @@ server <- function(input, output, session) {
 
   output$data_info_nochar <- shiny::renderUI({
     shiny::req(rv$list$data)
-    data_description(rv$list$data,
-                     data_text = i18n$t("The dataset without text variables"))
+    data_description(
+      rv$list$data,
+      data_text = i18n$t("The dataset without text variables")
+    )
   })
 
   ## Only allow evaluation if the dataset has fewer then 50 variables
@@ -16722,10 +17054,15 @@ server <- function(input, output, session) {
     #       # stop(glue::glue(i18n$t("The data includes {n_col} variables. Please limit to 100.")))
     #       print("Please limit to 100.")
     #     } else {
-    shiny::withProgress(message = i18n$t("Creating the table. Hold on for a moment.."), {
-      rv$list$table1 <- rlang::exec(create_baseline,
-                                    !!!append_list(data, parameters, "data"))
-    })
+    shiny::withProgress(
+      message = i18n$t("Creating the table. Hold on for a moment.."),
+      {
+        rv$list$table1 <- rlang::exec(
+          create_baseline,
+          !!!append_list(data, parameters, "data")
+        )
+      }
+    )
     #     }
     #   },
     #   error = function(err) {
@@ -16733,7 +17070,9 @@ server <- function(input, output, session) {
     #   }
     # )
 
-    rv$code$table1 <- glue::glue("FreesearchR::create_baseline(df,{list2str(parameters)})")
+    rv$code$table1 <- glue::glue(
+      "FreesearchR::create_baseline(df,{list2str(parameters)})"
+    )
   })
 
   output$table1 <- gt::render_gt({
@@ -16762,8 +17101,10 @@ server <- function(input, output, session) {
     data = shiny::reactive({
       shiny::req(rv$list$data)
       out <- rv$list$data
-      if (!is.null(input$outcome_var_cor) &&
-          input$outcome_var_cor != "none") {
+      if (
+        !is.null(input$outcome_var_cor) &&
+          input$outcome_var_cor != "none"
+      ) {
         out <- out[!names(out) %in% input$outcome_var_cor]
       }
       out
@@ -16773,8 +17114,10 @@ server <- function(input, output, session) {
 
   ## Missingness evaluation
 
-  rv$missings <- data_missings_server(id = "missingness",
-                                      data = shiny::reactive(rv$data_filtered))
+  rv$missings <- data_missings_server(
+    id = "missingness",
+    data = shiny::reactive(rv$data_filtered)
+  )
 
   #   shiny::observe({
   # req(rv$missings())
@@ -16790,9 +17133,11 @@ server <- function(input, output, session) {
   #########
   ##############################################################################
 
-  pl <- data_visuals_server("visuals",
-                            data = shiny::reactive(rv$list$data),
-                            palettes = color_choices())
+  pl <- data_visuals_server(
+    "visuals",
+    data = shiny::reactive(rv$list$data),
+    palettes = color_choices()
+  )
 
   ##############################################################################
   #########
@@ -16800,7 +17145,10 @@ server <- function(input, output, session) {
   #########
   ##############################################################################
 
-  rv$regression <- regression_server("regression", data = shiny::reactive(rv$list$data))
+  rv$regression <- regression_server(
+    "regression",
+    data = shiny::reactive(rv$list$data)
+  )
 
   ##############################################################################
   #########
@@ -16864,35 +17212,44 @@ server <- function(input, output, session) {
       rv$list$regression <- rv$regression()
       rv$list$missings <- rv$missings()
 
-      shiny::withProgress(message = i18n$t("Generating the report. Hold on for a moment.."), {
-        tryCatch({
-          out <- rv$list |>
-            write_rmd(
-              params.args = list(
-                regression.p = rv$list$regression$input$add_regression_p
-              ),
-              output_format = format,
-              input = file.path(getwd(), "www/report.rmd")
-            )
-          # This only works locally and was disabled
-          # if (type == "docx") {
-          #   ## This handles the the following MS Word warning:
-          #   ##   >> "This document contains fields that may refer to other files."
-          #   out |> doconv::docx_update()
-          # } else {
-          #   out
-          # }
+      shiny::withProgress(
+        message = i18n$t("Generating the report. Hold on for a moment.."),
+        {
+          tryCatch(
+            {
+              out <- rv$list |>
+                write_rmd(
+                  params.args = list(
+                    regression.p = rv$list$regression$input$add_regression_p
+                  ),
+                  output_format = format,
+                  input = file.path(getwd(), "www/report.rmd")
+                )
+              # This only works locally and was disabled
+              # if (type == "docx") {
+              #   ## This handles the the following MS Word warning:
+              #   ##   >> "This document contains fields that may refer to other files."
+              #   out |> doconv::docx_update()
+              # } else {
+              #   out
+              # }
 
-          out
-        }, error = function(err) {
-          showNotification(paste0(
-            i18n$t(
-              "We encountered the following error creating your report: "
-            ),
-            err
-          ), type = "error")
-        })
-      })
+              out
+            },
+            error = function(err) {
+              showNotification(
+                paste0(
+                  i18n$t(
+                    "We encountered the following error creating your report: "
+                  ),
+                  err
+                ),
+                type = "error"
+              )
+            }
+          )
+        }
+      )
       file.rename(paste0("www/report.", type), file)
     }
   )

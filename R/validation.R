@@ -68,13 +68,11 @@ validation_server <- function(id,
       shiny::observeEvent(
         data_r(),
         {
-          # browser()
           to_validate <- data_r()
           if (is.reactivevalues(to_validate)) {
             to_validate <- reactiveValuesToList(to_validate)
           }
           if (!is.data.frame(to_validate)) {
-            # browser()
             out <- lapply(
               to_validate,
               make_validation_alerts
@@ -111,7 +109,6 @@ validation_server <- function(id,
 #' @returns data.frame
 #'
 dim_change_call <- function(before, after, fun) {
-  # browser()
   if (!0 %in% c(dim(before), dim(after))) {
     n_before <- fun(before)
     n_after <- fun(after)
@@ -177,7 +174,7 @@ obs_filter_validate <- function(before, after) {
 #' missings_validate(df)
 missings_validate <- function(data) {
   if (!0 %in% dim(data)) {
-    # browser()
+
     p_miss <- sum(is.na(data)) / prod(dim(data)) * 100
     data.frame(
       p_miss = p_miss
@@ -207,7 +204,7 @@ missings_validate <- function(data) {
 corr_pairs_validate <- function(data) {
   data_s <- if (shiny::is.reactive(data)) data() else data
   if (!0 %in% dim(data_s)) {
-    # browser()
+
     n_pairs <- nrow(data_s)
     data.frame(
       n_pairs = n_pairs
@@ -229,7 +226,7 @@ mcar_validate <- function(data, outcome=NULL) {
   data_s <- if (shiny::is.reactive(data)) data() else data
 
   if (is.data.frame(data_s) && "p.value" %in% names(data_s) && !is.null(outcome)) {
-    # browser()
+
     n_nonmcar <- sum(data_s["p.value"][!is.na(data_s["p.value"])] < 0.05)
 
     data.frame(
@@ -398,7 +395,7 @@ make_validation <- function(ls, ...) {
       glue::glue(ls$string)
     })
 
-    # browser()
+
     status <- do.call(ls$test.fun, modifyList(ls$test.fun.args, list(x = df)))
 
     data.frame(
@@ -417,7 +414,7 @@ make_validation <- function(ls, ...) {
 #'
 #' @export
 make_validation_alerts <- function(data) {
-  # browser()
+
   if (is.data.frame(data)) {
     ls <- list(data)
   } else {
@@ -427,7 +424,7 @@ make_validation_alerts <- function(data) {
   lapply(
     X = ls,
     FUN = function(x) {
-      # browser()
+
       if (!is.null(dim(x)) && !any(dim(x) == c(0))) {
         icon <- switch(x$status,
           "succes" = phosphoricons::ph("check", title = "OK"),

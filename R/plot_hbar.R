@@ -83,8 +83,6 @@ vertical_stacked_bars <- function(data,
   score_label <- data |> get_label(var = score)
   group_label <- data |> get_label(var = group)
 
-  # browser()
-
   p |>
     (\(.x) {
       .x$plot +

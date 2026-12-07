@@ -229,7 +229,6 @@ file_export <- function(
 #'   str()
 default_parsing <- function(data) {
   # name_labels <- lapply(data, \(.x) REDCapCAST::get_attr(.x, attr = "label"))
-  # browser()
   with_labels(data, {
     data |>
       setNames(make.names(names(data), unique = TRUE)) |>

@@ -57,7 +57,7 @@ cut_var.hms <- function(x, breaks, ...) {
 cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, start.on.monday = TRUE, ...) {
   breaks_o <- breaks
   args <- list(...)
-  # browser()
+
   if (is.numeric(breaks)) {
     breaks <- quantile(
       x,
@@ -93,12 +93,11 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
   } else if (identical(breaks, "week_only")) {
     ##
     out <- factor(format(x,format="%V"))|> forcats::fct_drop()
-    browser()
+
     week_levels <- levels(out)
   } else {
     ## Doesn't really work very well for breaks other than the special character cases as right border is excluded
     out <- base::cut.POSIXt(x, breaks = breaks, right = right, ...) |> forcats::fct_drop()
-    # browser()
   }
 
   if (identical(breaks,"week")){
@@ -157,7 +156,6 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
   } else if (identical(breaks, "week_only")) {
     ##
     out <- factor(format(x,format="%V"))|> forcats::fct_drop()
-    # browser()
   } else if (identical(breaks, "month_only")) {
     ms <- paste0("1970-", 1:12, "-01") |>
       as.Date() |>
@@ -167,7 +165,6 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
   } else {
     ## Doesn't really work very well for breaks other than the special character cases as right border is excluded
     out <- base::cut.Date(x, breaks = breaks, ...) |> forcats::fct_drop()
-    # browser()
   }
 
   if (identical(breaks,"week")){

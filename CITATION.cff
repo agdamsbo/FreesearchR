@@ -170,7 +170,7 @@ references:
     given-names: Evan
   - family-names: Smith
     given-names: Danny
-  year: '2025'
+  year: '2026'
   doi: 10.32614/CRAN.package.haven
 - type: software
   title: 'readODS: Read and Write ODS Files'
@@ -327,7 +327,7 @@ references:
 - type: software
   title: 'cardx: Extra Analysis Results Data Utilities'
   notes: Imports
-  url: https://insightsengineering.github.io/cardx/
+  url: https://pharmaverse.github.io/cardx/
   repository: https://CRAN.R-project.org/package=cardx
   authors:
   - family-names: Sjoberg
@@ -576,7 +576,7 @@ references:
   year: '2024'
   doi: 10.32614/CRAN.package.datamods
 - type: software
-  title: 'toastui: Interactive Tables, Calendars and Charts for the Web'
+  title: 'toastui: Interactive Tables, Calendars, Charts and Editor for the Web'
   notes: Imports
   url: https://dreamrs.github.io/toastui/
   repository: https://CRAN.R-project.org/package=toastui
@@ -586,7 +586,7 @@ references:
     email: victor.perrier@dreamrs.fr
   - family-names: Meyer
     given-names: Fanny
-  year: '2025'
+  year: '2026'
   doi: 10.32614/CRAN.package.toastui
 - type: software
   title: 'lubridate: Make Dealing with Dates a Little Easier'
@@ -917,7 +917,7 @@ references:
     given-names: Thomas Lin
     email: thomasp85@gmail.com
     orcid: https://orcid.org/0000-0002-5147-4711
-  year: '2025'
+  year: '2026'
   doi: 10.32614/CRAN.package.ggforce
 - type: software
   title: 'RcppArmadillo: ''Rcpp'' Integration for the ''Armadillo'' Templated Linear

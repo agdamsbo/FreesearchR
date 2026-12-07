@@ -171,7 +171,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
       output$type <- shiny::renderUI({
         shiny::req(input$primary)
         shiny::req(data())
-        # browser()
 
         if (!input$primary %in% names(data())) {
           plot_data <- data()[1]
@@ -405,7 +404,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           } else {
             plot <- rv$plot[[1]]
           }
-          # browser()
           shiny::withProgress(message = i18n$t("Drawing the plot. Hold tight for a moment.."), {
             ggplot2::ggsave(
               filename = file,

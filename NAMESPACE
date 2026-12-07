@@ -219,6 +219,7 @@ importFrom(htmltools,
   tags,
   validateCssUnit
 )
+importFrom(pillar,type_sum)
 importFrom(rlang,
   "%||%",
   call2,

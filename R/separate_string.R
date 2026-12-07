@@ -129,8 +129,6 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
       output$delim <- shiny::renderUI({
         req(rv$data)
         req(input$variable)
-        # browser()
-
         req(input$variable %in% names(rv$data))
         # req({
         #   any(apply(data_r(),2,is_splittable))
@@ -195,7 +193,7 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
 
           data <- rv$data |>
             dplyr::select(tidyselect::all_of(input$variable))
-          # browser()
+
           rv$temp <- separate_string(
             data = data,
             col = input$variable,
@@ -217,7 +215,6 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
       #   req(input$variable)
       #   data <- data_r() |>
       #     dplyr::select(tidyselect::all_of(input$variable))
-      #   # browser()
       #   head(data, 10)
       # })
 
@@ -232,7 +229,7 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
           head(30) |>
           dplyr::mutate(row = dplyr::row_number()) |>
           dplyr::select(row, tidyselect::everything())
-        # browser()
+
         toastui::datagrid(
           data = data,
           rowHeight = 40,
@@ -278,7 +275,6 @@ string_split_server <- function(id, data_r = reactive(NULL)) {
             )
           )
         })
-        # browser()
 
         # separate_string(
         #   data = data,

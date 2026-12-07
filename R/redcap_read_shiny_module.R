@@ -204,7 +204,6 @@ m_redcap_readServer <- function(id) {
 
         parameters <- list(redcap_uri = data_rv$uri, token = input$api)
 
-        # browser()
         shiny::withProgress({
           imported <- try(rlang::exec(REDCapR::redcap_metadata_read, !!!parameters),
                           silent = TRUE)
@@ -401,7 +400,6 @@ m_redcap_readServer <- function(id) {
     shiny::observeEvent(input$data_import, {
       shiny::req(input$fields)
 
-      # browser()
       record_id <- purrr::pluck(data_rv$dd_list, "data")[[1]][1]
 
       if (!is.null(data_rv$filter_valid)) {

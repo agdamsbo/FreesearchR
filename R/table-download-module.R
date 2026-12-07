@@ -59,7 +59,7 @@ table_download_server <- function(id, data, file_name = "table", ...) {
           shiny::withProgress(message = i18n$t("Generating the report. Hold on for a moment.."), {
             tryCatch(
               {
-                # browser()
+
                 if (inherits(table, "gtsummary")) {
                   table <- gtsummary::as_gt(table)
                 }

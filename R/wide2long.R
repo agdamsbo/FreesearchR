@@ -63,7 +63,7 @@ wide2long <- function(
     )
     id.col <- 1
   }
-# browser()
+
   ## Relevant columns are determined based on suffixes
   cols <- names(data)[grepl_fix(names(data), pattern = pattern, type = type)]
 

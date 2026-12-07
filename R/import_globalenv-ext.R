@@ -132,7 +132,7 @@ import_globalenv_server <- function(id,
     })
 
     observeEvent(input$env, {
-      # browser()
+
       if (identical(input$env, "Global Environment")) {
         choices <- datamods:::search_obj("data.frame")
       } else {
@@ -143,7 +143,7 @@ import_globalenv_server <- function(id,
         choicesOpt <- list(disabled = TRUE)
       } else {
         choicesOpt <- list(subtext = get_dimensions(choices,filter_df=TRUE))
-        # browser()
+
         ## choices are corrected if GlobalEnv is not chosen
         if (!identical(input$env, "Global Environment")) {
           choices <- structure(names(choicesOpt$subtext),
@@ -199,7 +199,7 @@ import_globalenv_server <- function(id,
                        )
                      )
                    } else {
-                     # browser()
+
                      name_df <- input$data
 
                      if (!is.null(temporary_rv$package)) {
@@ -318,7 +318,6 @@ get_data_packages <- function() {
 #' list_pkg_data("ggplot2")
 list_pkg_data <- function(pkg) {
   if (isTRUE(requireNamespace(pkg, quietly = TRUE))) {
-    # browser()
     list_data <- data(package = pkg, envir = environment())$results[, "Item"]
     list_data <- sort(list_data)
     attr(list_data, "package") <- pkg

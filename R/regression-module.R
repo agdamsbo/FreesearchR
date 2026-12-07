@@ -453,7 +453,6 @@ regression_server <- function(id,
           ## To avoid plotting old models on fail/error
           rv$list$regression$tables <- NULL
 
-          # browser()
           tryCatch(
             {
               parameters <- list(
@@ -689,7 +688,7 @@ regression_server <- function(id,
                 )
               ls <- c(ls, list(p))
             }
-            # browser()
+
             tryCatch(
               {
                 out <- patchwork::wrap_plots(ls, ncol = if (length(ls) == 1) 1 else 2)

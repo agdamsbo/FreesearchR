@@ -141,7 +141,7 @@ update_factor_server <- function(id, data_r = reactive(NULL)) {
     observeEvent(rv$data_grid, {
       variable <- req(input$variable)
       if (isTRUE(has_empty_levels(rv$data[[variable]]))) {
-        # browser()
+
         updateActionButton(inputId = "drop_levels", disabled = FALSE)
       } else {
         updateActionButton(inputId = "drop_levels", disabled = TRUE)
@@ -248,7 +248,6 @@ update_factor_server <- function(id, data_r = reactive(NULL)) {
         type = "error")
       })
 
-      # browser()
       code <- rlang::call2("factor_new_levels_labels", !!!parameters, .ns = "FreesearchR")
       attr(data, "code") <- code
 

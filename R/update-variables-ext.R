@@ -30,7 +30,7 @@ update_variables_ui <- function(id, title = "") {
             placement = "bottom-end",
             shiny::actionButton(
               inputId = ns("settings"),
-              label = phosphoricons::ph("gear",weight = "bold"),
+              label = phosphoricons::ph("gear", weight = "bold"),
               class = "pull-right float-right"
             ),
             shinyWidgets::textInputIcon(
@@ -75,7 +75,11 @@ update_variables_ui <- function(id, title = "") {
     shiny::actionButton(
       inputId = ns("validate"),
       label = htmltools::tagList(
-        phosphoricons::ph("arrow-circle-right", title = i18n$t("Apply changes"),weight = "bold"),
+        phosphoricons::ph(
+          "arrow-circle-right",
+          title = i18n$t("Apply changes"),
+          weight = "bold"
+        ),
         i18n$t("Apply changes")
       ),
       width = "100%"
@@ -93,11 +97,13 @@ update_variables_ui <- function(id, title = "") {
 #'
 #' @rdname update-variables
 #'
-update_variables_server <- function(id,
-                                    data,
-                                    height = NULL,
-                                    return_data_on_init = FALSE,
-                                    try_silent = FALSE) {
+update_variables_server <- function(
+  id,
+  data,
+  height = NULL,
+  return_data_on_init = FALSE,
+  try_silent = FALSE
+) {
   shiny::moduleServer(
     id = id,
     module = function(input, output, session) {
@@ -143,7 +149,8 @@ update_variables_server <- function(id,
         )
       })
 
-      shiny::observeEvent(input$validate,
+      shiny::observeEvent(
+        input$validate,
         {
           updated_data$list_rename <- NULL
           updated_data$list_select <- NULL
@@ -165,15 +172,15 @@ update_variables_server <- function(id,
           new_names[is.na(new_names)] <- old_names[is.na(new_names)]
           new_names[new_names == ""] <- old_names[new_names == ""]
 
-          # browser()
-
           old_label <- data_inputs$label
           new_label <- data_inputs$label_toset
 
-          new_label[new_label == "New label"] <- old_label[new_label == "New label"]
+          new_label[new_label == "New label"] <- old_label[
+            new_label == "New label"
+          ]
 
           ## Later, "" will be interpreted as NA/empty and removed
-          new_label[is.na(new_label) | new_label %in% c('""',"''"," ")] <- ""
+          new_label[is.na(new_label) | new_label %in% c('""', "''", " ")] <- ""
 
           # new_label[is.na(new_label)] <- old_label[is.na(new_label)]
           new_label <- setNames(new_label, new_names)
@@ -182,7 +189,10 @@ update_variables_server <- function(id,
           new_classes[new_classes == "Select"] <- NA
 
           data_sv <- variables_r()
-          vars_to_change <- get_vars_to_convert(data_sv, setNames(as.list(new_classes), old_names))
+          vars_to_change <- get_vars_to_convert(
+            data_sv,
+            setNames(as.list(new_classes), old_names)
+          )
 
           res_update <- try(
             {
@@ -204,7 +214,9 @@ update_variables_server <- function(id,
                 as.list(old_names),
                 unlist(new_names, use.names = FALSE)
               )
-              list_rename <- list_rename[names(list_rename) != unlist(list_rename, use.names = FALSE)]
+              list_rename <- list_rename[
+                names(list_rename) != unlist(list_rename, use.names = FALSE)
+              ]
               names(data) <- unlist(new_names, use.names = FALSE)
 
               # relabel
@@ -224,7 +236,10 @@ update_variables_server <- function(id,
             datamods:::insert_alert(
               selector = ns("update"),
               status = "success",
-              tags$b(phosphoricons::ph("check"), i18n$t("Data successfully updated!"))
+              tags$b(
+                phosphoricons::ph("check"),
+                i18n$t("Data successfully updated!")
+              )
             )
             updated_data$x <- data
             updated_data$list_rename <- list_rename
@@ -241,20 +256,62 @@ update_variables_server <- function(id,
       #                                         {
       return(shiny::reactive({
         shiny::req(updated_data$x)
-        # browser()
+
         data <- updated_data$x
         code <- list()
-        if (!is.null(data) && shiny::isTruthy(updated_data$list_mutate) && length(updated_data$list_mutate) > 0) {
-          code <- c(code, list(rlang::call2("mutate", !!!updated_data$list_mutate,.ns="dplyr")))
+        if (
+          !is.null(data) &&
+            shiny::isTruthy(updated_data$list_mutate) &&
+            length(updated_data$list_mutate) > 0
+        ) {
+          code <- c(
+            code,
+            list(rlang::call2(
+              "mutate",
+              !!!updated_data$list_mutate,
+              .ns = "dplyr"
+            ))
+          )
         }
-        if (!is.null(data) && shiny::isTruthy(updated_data$list_rename) && length(updated_data$list_rename) > 0) {
-          code <- c(code, list(rlang::call2("rename", !!!updated_data$list_rename,.ns="dplyr")))
+        if (
+          !is.null(data) &&
+            shiny::isTruthy(updated_data$list_rename) &&
+            length(updated_data$list_rename) > 0
+        ) {
+          code <- c(
+            code,
+            list(rlang::call2(
+              "rename",
+              !!!updated_data$list_rename,
+              .ns = "dplyr"
+            ))
+          )
         }
-        if (!is.null(data) && shiny::isTruthy(updated_data$list_select) && length(updated_data$list_select) > 0) {
-          code <- c(code, list(rlang::expr(dplyr::select(-dplyr::any_of(c(!!!updated_data$list_select))))))
+        if (
+          !is.null(data) &&
+            shiny::isTruthy(updated_data$list_select) &&
+            length(updated_data$list_select) > 0
+        ) {
+          code <- c(
+            code,
+            list(rlang::expr(dplyr::select(
+              -dplyr::any_of(c(!!!updated_data$list_select))
+            )))
+          )
         }
-        if (!is.null(data) && shiny::isTruthy(updated_data$list_relabel) && length(updated_data$list_relabel) > 0) {
-          code <- c(code,list(rlang::call2("set_column_label",label=updated_data$list_relabel,.ns="FreesearchR")))
+        if (
+          !is.null(data) &&
+            shiny::isTruthy(updated_data$list_relabel) &&
+            length(updated_data$list_relabel) > 0
+        ) {
+          code <- c(
+            code,
+            list(rlang::call2(
+              "set_column_label",
+              label = updated_data$list_relabel,
+              .ns = "FreesearchR"
+            ))
+          )
         }
         if (length(code) > 0) {
           attr(data, "code") <- Reduce(
@@ -306,11 +363,13 @@ update_variables_server <- function(id,
 }
 
 
-modal_update_variables <- function(id,
-                                   title = "Select, rename and reclass variables",
-                                   easyClose = TRUE,
-                                   size = "xl",
-                                   footer = NULL) {
+modal_update_variables <- function(
+  id,
+  title = "Select, rename and reclass variables",
+  easyClose = TRUE,
+  size = "xl",
+  footer = NULL
+) {
   ns <- NS(id)
   showModal(modalDialog(
     title = tagList(title, datamods:::button_close_modal()),
@@ -326,9 +385,7 @@ modal_update_variables <- function(id,
 }
 
 
-
 # utils -------------------------------------------------------------------
-
 
 #' Get variables classes from a \code{data.frame}
 #'
@@ -371,7 +428,6 @@ get_n_unique <- function(data) {
   })
   unlist(u, use.names = FALSE)
 }
-
 
 
 #' Add padding 0 to a vector
@@ -441,8 +497,13 @@ add_var_toset <- function(data, var_name, default = "") {
 #'   summary_vars() |>
 #'   update_variables_datagrid()
 #'
-update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, buttonId = NULL) {
-  # browser()
+update_variables_datagrid <- function(
+  data,
+  height = NULL,
+  selectionId = NULL,
+  buttonId = NULL
+) {
+
   data <- add_var_toset(data, "name", "New name")
   data <- add_var_toset(data, "class", "Select")
   data <- add_var_toset(data, "label", "New label")
@@ -456,19 +517,36 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
   col.names <- names(data)
 
   std_names <- c(
-    "name", "name_toset", "label", "label_toset", "class", "class_toset", "n_missing", "p_complete", "n_unique"
+    "name",
+    "name_toset",
+    "label",
+    "label_toset",
+    "class",
+    "class_toset",
+    "n_missing",
+    "p_complete",
+    "n_unique"
   ) |>
     setNames(c(
-      "Name", "New name", "Label", "New label", "Class", "New class", "Missing", "Complete", "Unique"
+      "Name",
+      "New name",
+      "Label",
+      "New label",
+      "Class",
+      "New class",
+      "Missing",
+      "Complete",
+      "Unique"
     ))
 
-  headers <- lapply(col.names, \(.x){
+  headers <- lapply(col.names, \(.x) {
     if (.x %in% std_names) {
       names(std_names)[match(.x, std_names)]
     } else {
       .x
     }
-  }) |> unlist()
+  }) |>
+    unlist()
 
   grid <- toastui::datagrid(
     data = data,
@@ -485,7 +563,9 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
   grid <- toastui::grid_format(
     grid = grid,
     "p_complete",
-    formatter = toastui::JS("function(obj) {return (obj.value*100).toFixed(0) + '%';}")
+    formatter = toastui::JS(
+      "function(obj) {return (obj.value*100).toFixed(0) + '%';}"
+    )
   )
   grid <- toastui::grid_style_column(
     grid = grid,
@@ -558,7 +638,16 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
     grid = grid,
     column = "class_toset",
     type = "select",
-    choices = c("Select", "character", "factor", "numeric", "integer", "date", "datetime", "hms")
+    choices = c(
+      "Select",
+      "character",
+      "factor",
+      "numeric",
+      "integer",
+      "date",
+      "datetime",
+      "hms"
+    )
   )
   grid <- toastui::grid_editor_opts(
     grid = grid,
@@ -575,7 +664,6 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
 
   return(grid)
 }
-
 
 
 #' Convert a variable to specific new class
@@ -615,10 +703,20 @@ update_variables_datagrid <- function(data, height = NULL, selectionId = NULL, b
 #'
 #' str(convert_to(dat, c("v1", "v3", "v4"), c("factor", "character", "date"), origin = "1970-01-01"))
 #'
-convert_to <- function(data,
-                       variable,
-                       new_class = c("character", "factor", "numeric", "integer", "date", "datetime", "hms"),
-                       ...) {
+convert_to <- function(
+  data,
+  variable,
+  new_class = c(
+    "character",
+    "factor",
+    "numeric",
+    "integer",
+    "date",
+    "datetime",
+    "hms"
+  ),
+  ...
+) {
   new_class <- match.arg(new_class, several.ok = TRUE)
   stopifnot(length(new_class) == length(variable))
   args <- list(...)
@@ -661,7 +759,14 @@ convert_to <- function(data,
     data[[variable]] <- as.Date(x = clean_date(data[[variable]]), ...)
     attr(data, "code_03_convert") <- c(
       attr(data, "code_03_convert"),
-      setNames(list(expr(as.Date(clean_date(!!sym(variable)), origin = !!args$origin, format = clean_sep(!!args$format)))), variable)
+      setNames(
+        list(expr(as.Date(
+          clean_date(!!sym(variable)),
+          origin = !!args$origin,
+          format = clean_sep(!!args$format)
+        ))),
+        variable
+      )
     )
   } else if (identical(new_class, "datetime")) {
     data[[variable]] <- as.POSIXct(x = data[[variable]], ...)
@@ -678,12 +783,6 @@ convert_to <- function(data,
   }
   return(data)
 }
-
-
-
-
-
-
 
 
 #' Get variable(s) to convert
@@ -789,13 +888,13 @@ clean_sep <- function(data, old.sep = "[-.,/]", new.sep = "-") {
 clean_date <- function(data) {
   data |>
     clean_sep() |>
-    sapply(\(.x){
+    sapply(\(.x) {
       if (is.na(.x)) {
         .x
       } else {
         strsplit(.x, "-") |>
           unlist() |>
-          lapply(\(.y){
+          lapply(\(.y) {
             if (nchar(.y) == 1) paste0("0", .y) else .y
           }) |>
           paste(collapse = "-")

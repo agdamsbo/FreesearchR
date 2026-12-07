@@ -21,7 +21,6 @@ ggeulerr <- function(
 
   ## Extracting labels
   labs <- sapply(names(combinations),\(.x){
-    # browser()
     get_label(combinations,.x)
   })
 

@@ -154,7 +154,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
             c("fixed", "quantile", "top", "bottom", "characters", "words")
         )
         # req(!is.null(get_list_elements(name = input$cut_method,element = "breaks")))
-        # browser()
 
         break_text <- get_list_elements(name = input$method, element = "breaks")
 
@@ -228,10 +227,8 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           # "quantile"
         )
 
-        if (any(c("hms") %in% class(data[[variable]]))) {
+        if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
           choices <- c(choices, "hour")
-        } else if (any(c("POSIXct") %in% class(data[[variable]]))) {
-          choices <- c(choices, "hour", "day")
         } else if (
           any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))
         ) {
@@ -375,7 +372,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           #   # of the pipeline for plotting and code export.
           #   # Instead the funtionality is implemented with the rest.
           #   f <- cut_var(data[[variable]], format = "%V")
-          #   browser()
           #   list(var = f, brks = levels(f))
         } else {
           classInt::classIntervals(

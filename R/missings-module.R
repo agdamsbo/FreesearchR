@@ -98,7 +98,7 @@ data_missings_server <- function(id, data, max_level = 20, ...) {
       shiny::observeEvent(list(datar(), input$missings_method, input$missings_var),
                    {
                      # shiny::req(data())
-                     # browser()
+
                      if (!any(is.na(datar()))) {
                        rv$feedback <- info_alert
                        shiny::updateActionButton(inputId = "act_miss", disabled = TRUE)
@@ -136,7 +136,7 @@ data_missings_server <- function(id, data, max_level = 20, ...) {
         output$missings_var <- shiny::renderUI({
           shiny::req(datar())
           shiny::req(input$missings_method)
-          # browser()
+
           if (input$missings_method == "predictors") {
             label <- i18n$t("Select a variable for grouped overview")
             df <- data_type_filter(datar(), type = c("categorical", "dichotomous"))
@@ -160,7 +160,7 @@ data_missings_server <- function(id, data, max_level = 20, ...) {
       shiny::observeEvent(list(input$act_miss), {
         shiny::req(datar())
         shiny::req(input$missings_var)
-        # browser()
+
         df_tbl <- datar()
         by_var <- input$missings_var
 
@@ -222,7 +222,7 @@ data_missings_server <- function(id, data, max_level = 20, ...) {
         output$missings_table <- gt::render_gt({
           shiny::req(rv$data)
           # shiny::req(input$missings_var)
-          # browser()
+
           if ("p.value" %in% names(rv$data()[["table_body"]])) {
             tbl <- rv$data() |>
               gtsummary::bold_p()

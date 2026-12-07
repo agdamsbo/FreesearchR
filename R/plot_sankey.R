@@ -103,8 +103,6 @@ plot_sankey <- function(data,
     ds <- list(data)
   }
 
-  # browser()
-
   out <- lapply(ds, \(.ds) {
     plot_sankey_single(
       .ds,

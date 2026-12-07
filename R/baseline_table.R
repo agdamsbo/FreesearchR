@@ -70,8 +70,6 @@ create_baseline <- function(data,
 
   args <- list(...)
 
-  # browser()
-
   if (!any(hasName(args, c("type", "statistic")))) {
     if (detail_level == "extended") {
       args <-
@@ -94,10 +92,7 @@ create_baseline <- function(data,
 
   parameters <- list(data = data, fun.args = purrr::list_flatten(list(by = by.var, args)))
 
-
-  # browser()
   out <- do.call(baseline_table, parameters)
-
 
   if (!is.null(by.var)) {
     if (isTRUE(add.overall)) {

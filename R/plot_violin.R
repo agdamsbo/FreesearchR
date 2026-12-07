@@ -15,7 +15,6 @@ plot_violin <- function(data, pri, sec, ter = NULL, color.palette="viridis", ...
     ds <- list(data)
   }
 
-  # browser()
   suppressWarnings({
     out <- lapply(ds, \(.ds){
       rempsyc::nice_violin(
