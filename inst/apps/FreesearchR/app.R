@@ -1,7 +1,7 @@
 
 
 ########
-#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//RtmpKzzrUi/file500f3c44787c.R 
+#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//RtmpdmHu1C/file1171b1bf56278.R 
 ########
 
 i18n_path <- system.file("translations", package = "FreesearchR")
@@ -64,7 +64,7 @@ i18n$set_translation_language("en")
 #### Current file: /Users/au301842/FreesearchR/R//app_version.R 
 ########
 
-app_version <- function()'26.12.2'
+app_version <- function()'26.12.3'
 
 
 ########
@@ -1829,8 +1829,10 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           max <- get_list_elements(name = input$method, element = "max")
         }
 
+        freezeReactiveValue(input, "n_breaks")
+        # freezeReactiveValue(session, "n_breaks")
         numericInput(
-          inputId = ns("n_breaks"),
+          inputId = session$ns("n_breaks"),
           label = ensure_ends_with(break_text, ":"),
           value = 3,
           min = min,
@@ -1841,11 +1843,17 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
 
       output$slider_fixed <- renderUI({
         data <- req(data_r())
-        req(input$n_breaks)
         variable <- req(input$variable)
+        req(data_type(data[[variable]]) %in% c("continuous", "sequential"))
+        req(input$n_breaks)
         req(hasName(data, variable))
+        req(
+          input$method %in%
+            c("fixed")
+        )
 
-        if (is_datetime(data[[variable]]) || is.factor(data[[variable]])) {
+        # if (is_datetime(data[[variable]]) || is.factor(data[[variable]])) {
+        if (is.factor(data[[variable]])) {
           brks <- cut_var(data[[variable]], breaks = input$n_breaks)$brks
         } else {
           brks <- classInt::classIntervals(
@@ -1855,18 +1863,11 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           )$brks
         }
 
-        if (is_datetime(data[[variable]])) {
-          lower <- min(data[[variable]], na.rm = TRUE)
-        } else {
-          lower <- floor(min(data[[variable]], na.rm = TRUE))
-        }
+        lower <- floor(min(data[[variable]], na.rm = TRUE))
+        upper <- ceiling(max(data[[variable]], na.rm = TRUE))
 
-        if (is_datetime(data[[variable]])) {
-          upper <- max(data[[variable]], na.rm = TRUE)
-        } else {
-          upper <- ceiling(max(data[[variable]], na.rm = TRUE))
-        }
-
+        freezeReactiveValue(input, "fixed_brks")
+        # freezeReactiveValue(session, session$ns("fixed_brks"))
         shinyWidgets::noUiSliderInput(
           inputId = session$ns("fixed_brks"),
           label = i18n$t("Fixed breaks:"),
@@ -1882,60 +1883,61 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         data <- req(data_r())
         variable <- req(input$variable)
 
-        choices <- c(
-          # "fixed",
-          # "quantile"
-        )
+        # choices <- c(
+        #   # "fixed",
+        #   # "quantile"
+        # )
+        #
+        # if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
+        #   choices <- c(choices, "hour")
+        # } else if (
+        #   any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))
+        # ) {
+        #   choices <- c(
+        #     choices,
+        #     # "day",
+        #     "weekday",
+        #     "week",
+        #     "week_only",
+        #     "month",
+        #     "month_only",
+        #     "quarter",
+        #     "year"
+        #   )
+        # } else if ("factor" %in% class(data[[variable]])) {
+        #   choices <- c(
+        #     choices,
+        #     "top",
+        #     "bottom"
+        #   )
+        # } else if ("character" %in% class(data[[variable]])) {
+        #   choices <- c(
+        #     choices,
+        #     "characters",
+        #     "words"
+        #   )
+        # } else {
+        #   choices <- c(
+        #     choices,
+        #     "fixed",
+        #     # "sd",
+        #     # "equal",
+        #     # "pretty",
+        #     # "kmeans",
+        #     # "hclust",
+        #     # "bclust",
+        #     # "fisher",
+        #     # "jenks",
+        #     # "headtails" # ,
+        #     # "maximum",
+        #     # "box"
+        #     "quantile"
+        #   )
+        # }
 
-        if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
-          choices <- c(choices, "hour")
-        } else if (
-          any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))
-        ) {
-          choices <- c(
-            choices,
-            # "day",
-            "weekday",
-            "week",
-            "week_only",
-            "month",
-            "month_only",
-            "quarter",
-            "year"
-          )
-        } else if ("factor" %in% class(data[[variable]])) {
-          choices <- c(
-            choices,
-            "top",
-            "bottom"
-          )
-        } else if ("character" %in% class(data[[variable]])) {
-          choices <- c(
-            choices,
-            "characters",
-            "words"
-          )
-        } else {
-          choices <- c(
-            choices,
-            "fixed",
-            # "sd",
-            # "equal",
-            # "pretty",
-            # "kmeans",
-            # "hclust",
-            # "bclust",
-            # "fisher",
-            # "jenks",
-            # "headtails" # ,
-            # "maximum",
-            # "box"
-            "quantile"
-          )
-        }
+        choices <- method_choices_for(data[[variable]])
 
-        choices <- unique(choices)
-
+        freezeReactiveValue(input, "method")
         vectorSelectInput(
           inputId = ns("method"),
           label = i18n$t("Method:"),
@@ -1947,141 +1949,73 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           selected = NULL,
           width = "100%"
         )
+        #
+        # choices <- unique(choices)
+        # # freezeReactiveValue(session, session$ns("method"))
+        # vectorSelectInput(
+        #   inputId = session$ns("method"),
+        #   label = i18n$t("Method:"),
+        #   choices = names2val(get_list_elements(
+        #     choices,
+        #     "descr",
+        #     dict = cut_methods()
+        #   )),
+        #   selected = NULL,
+        #   width = "100%"
+        # )
       })
-
-      observeEvent(
-        input$method,
-        {
-          breaks_r <- reactive({
-            NULL
-          })
-        }
-      )
 
       breaks_r <- reactive({
         data <- req(data_r())
         variable <- req(input$variable)
         req(hasName(data, variable))
-        req(input$method)
-        # req(input$n_breaks)
-        if (input$method == "fixed") {
+        method <- req(input$method)
+        spec <- cut_methods()[[method]]
+        req(!is.null(spec)) # guards stale/removed methods
+        req(method %in% method_choices_for(data[[variable]]))
+        req(is.function(spec$fun))
+
+        breaks <- if (is.null(spec$breaks)) {
+          method
+        } else if (isTRUE(spec$slider)) {
           req(input$fixed_brks)
-          if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
-            # cut.POSIXct <- cut.POSIXt
-            f <- cut_var(data[[variable]], breaks = input$fixed_brks)
-            list(var = f, brks = levels(f))
-          } else {
-            classInt::classIntervals(
-              var = as.numeric(data[[variable]]),
-              n = input$n_breaks,
-              style = "fixed",
-              fixedBreaks = input$fixed_brks
-            )
-          }
-        } else if (input$method == "quantile") {
-          req(input$fixed_brks)
-          if (any(c("hms", "POSIXt") %in% class(data[[variable]]))) {
-            # cut.POSIXct <- cut.POSIXt
-            f <- cut_var(data[[variable]], breaks = input$n_breaks)
-            list(var = f, brks = levels(f))
-          } else {
-            classInt::classIntervals(
-              var = as.numeric(data[[variable]]),
-              n = input$n_breaks,
-              style = "quantile"
-            )
-          }
-        } else if (
-          input$method %in%
-            c(
-              "day",
-              "weekday",
-              "week",
-              "week_only",
-              "month",
-              "month_only",
-              "quarter",
-              "year"
-            )
-        ) {
-          # To enable datetime cutting
-          # cut.POSIXct <- cut.POSIXt
-          f <- cut_var(data[[variable]], breaks = input$method)
-          list(var = f, brks = levels(f))
-        } else if (
-          input$method %in%
-            c(
-              "top",
-              "bottom",
-              "characters",
-              "words"
-            )
-        ) {
-          # This allows factor simplification to get the top or bottom count
-          f <- cut_var(data[[variable]], breaks = input$n_breaks)
-          list(var = f, brks = input$n_breaks, type = input$method)
-        } else if (input$method %in% c("hour")) {
-          # To enable datetime cutting
-          # cut.POSIXct <- cut.POSIXt
-          f <- cut_var(data[[variable]], breaks = "hour")
-          list(var = f, brks = levels(f))
-          # } else if (input$method %in% c("week_only")) {
-          #   # As a proof of concept a single option to use "format" parameter
-          #   # https://www.stat.berkeley.edu/~s133/dates.html
-          #   # I would love this to work, but I believe it requires a rewrite
-          #   # of the pipeline for plotting and code export.
-          #   # Instead the funtionality is implemented with the rest.
-          #   f <- cut_var(data[[variable]], format = "%V")
-          #   list(var = f, brks = levels(f))
         } else {
-          classInt::classIntervals(
-            var = as.numeric(data[[variable]]),
-            n = input$n_breaks,
-            style = input$method
-          )
+          req(input$n_breaks)
         }
+
+        tryCatch(
+          spec$fun(data[[variable]], breaks = breaks, method = method),
+          error = function(e) {
+            showNotification(conditionMessage(e), type = "error", duration = 5)
+            NULL
+          }
+        )
       })
 
       output$plot <- renderPlot({
-        req(
-          input$method %in%
-            c("fixed", "quantile", "top", "bottom", "characters", "words")
-        )
+        brks <- req(breaks_r())
+        req(input$method %in% c("fixed", "quantile"), is.numeric(brks$brks))
         data <- req(data_r())
         variable <- req(input$variable)
         plot_histogram(
           data,
           variable,
-          breaks = breaks_r()$brks,
+          breaks = brks$brks,
           color = datamods:::get_primary_color()
         )
+
         # plot_histogram(data = breaks_r()$var, breaks = breaks_r()$brks, color = datamods:::get_primary_color())
       })
 
       data_cutted_r <- reactive({
-        req(input$method)
+        brks <- req(breaks_r())
         data <- req(data_r())
         variable <- req(input$variable)
-        req(breaks_r())
+        method <- req(input$method)
+        spec <- cut_methods()[[method]]
+        req(!is.null(spec))
 
-        if (
-          input$method %in%
-            c(
-              "day",
-              "weekday",
-              "week",
-              "week_only",
-              "month",
-              "month_only",
-              "quarter",
-              "year",
-              "hour"
-            )
-        ) {
-          breaks <- input$method
-        } else {
-          breaks <- unique(breaks_r()$brks)
-        }
+        breaks <- if (is.null(spec$breaks)) method else unique(brks$brks)
 
         parameters <- list(
           x = data[[variable]],
@@ -2090,11 +2024,11 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           right = input$right
         )
 
-        if ("type" %in% names(breaks_r())) {
+        if ("type" %in% names(brks)) {
           parameters <- modifyList(
             parameters,
             list(
-              type = breaks_r()$type,
+              type = brks$type,
               other = i18n$t("Other")
             )
           )
@@ -2102,20 +2036,17 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
 
         new_variable <- tryCatch(
           {
-            rlang::exec(cut_var, !!!parameters)
-          },
-          error = function(err) {
-            showNotification(
-              paste(
-                "We encountered this error:",
-                err
-              ),
-              duration = 1,
-              closeButton = TRUE,
-              type = "error"
+            suppressWarnings(
+              rlang::exec(cut_var, !!!parameters)
             )
+          },
+          error = function(e) {
+            showNotification(conditionMessage(e), type = "error", duration = 5)
+            NULL
           }
         )
+
+        req(new_variable)
 
         data <- append_column(
           data,
@@ -2284,97 +2215,162 @@ plot_histogram <- function(
 #' @export
 #'
 cut_methods <- function() {
-  # Classes are specified for documentation purposes, but selecting based on
-  # classes is not implemented yet. It might be during a rewrite at some point...
+  # Datetime methods: the method name is the breaks spec, result is a factor
+  cut_levels <- \(.x, breaks, method) {
+    f <- cut_var(.x, breaks = breaks)
+    list(brks = levels(f))
+  }
+
+  # top/bottom/characters/words: n_breaks is a cutoff, flag for re-cut
+  cut_common <- \(.x, breaks, method) {
+    list(brks = breaks, type = method)
+  }
+
   list(
     "hour" = list(
       descr = i18n$t("Hour of the day"),
       class = c("hms", "POSIXct"),
-      breaks = NULL
+      breaks = NULL,
+      fun = cut_levels
     ),
-    # "day" = list(
-    #   descr = i18n$t("By day of the week"),
-    #   class = c("Date"),
-    #   breaks = NULL
-    # ),
     "weekday" = list(
       descr = i18n$t("By weekday"),
       class = c("Date"),
-      breaks = NULL
+      breaks = NULL,
+      fun = cut_levels
     ),
     "week" = list(
       descr = i18n$t("By week number and year"),
       class = c("Date"),
-      breaks = NULL
+      breaks = NULL,
+      fun = cut_levels
     ),
     "week_only" = list(
       descr = i18n$t("By week number"),
       class = c("Date"),
-      breaks = NULL
+      breaks = NULL,
+      fun = cut_levels
     ),
     "month" = list(
       descr = i18n$t("By month and year"),
       class = c("Date"),
-      breaks = NULL
+      breaks = NULL,
+      fun = cut_levels
     ),
     "month_only" = list(
       descr = i18n$t("By month only"),
       class = c("Date"),
-      breaks = NULL
+      breaks = NULL,
+      fun = cut_levels
     ),
     "quarter" = list(
       descr = i18n$t("By quarter of the year"),
       class = c("Date"),
-      breaks = NULL
+      breaks = NULL,
+      fun = cut_levels
     ),
     "year" = list(
       descr = i18n$t("By year"),
       class = c("Date"),
-      breaks = NULL
+      breaks = NULL,
+      fun = cut_levels
     ),
     "top" = list(
       descr = i18n$t("Keep only most common"),
       class = c("factor"),
       breaks = i18n$t("Number"),
       min = 1,
-      max = 20
+      max = 20,
+      fun = cut_common
     ),
     "bottom" = list(
       descr = i18n$t("Combine below percentage"),
       class = c("factor"),
       breaks = i18n$t("Percentage"),
       min = 1,
-      max = 50
+      max = 50,
+      fun = cut_common
     ),
     "characters" = list(
       descr = i18n$t("Shorten to first letters"),
       class = c("character"),
       breaks = i18n$t("Letters"),
       min = 1,
-      max = 20
+      max = 20,
+      fun = cut_common
     ),
     "words" = list(
       descr = i18n$t("Shorten to first words"),
       class = c("character"),
       breaks = i18n$t("Words"),
       min = 1,
-      max = 50
+      max = 50,
+      fun = cut_common
     ),
     "fixed" = list(
       descr = i18n$t("By specified numbers"),
       class = c("numeric", "double", "integer"),
       breaks = i18n$t("Breaks"),
       min = 2,
-      max = 12
+      max = 12,
+      slider = TRUE,
+      fun = \(.x, breaks, method) {
+        list(
+          brks = classInt::classIntervals(
+            var = as.numeric(.x),
+            style = "fixed",
+            fixedBreaks = breaks
+          )$brks
+        )
+      }
     ),
     "quantile" = list(
       descr = i18n$t("By quantiles (groups of equal size)"),
       class = c("numeric", "double", "integer"),
       breaks = i18n$t("Breaks"),
       min = 2,
-      max = 10
+      max = 10,
+      fun = \(.x, breaks, method) {
+        list(
+          brks = classInt::classIntervals(
+            var = as.numeric(.x),
+            n = breaks,
+            style = "quantile"
+          )$brks
+        )
+      }
     )
   )
+}
+
+
+#' Returns allowed method given a class
+#'
+#' @param x data variable
+#' @param dict dictionary to use. Default is cut_methods().
+#'
+#' @returns logical
+#'
+#' @examples
+#' mtcars[[1]] |> method_choices_for()
+#'
+method_choices_for <- function(x, dict = cut_methods()) {
+  if (is.null(x)) {
+    return(character(0))
+  }
+  classes <- class(x)
+  keep <- vapply(
+    dict,
+    \(.m) {
+      if (is.null(.m$class)) {
+        TRUE
+      } else {
+        any(classes %in% .m$class)
+      }
+    },
+    logical(1)
+  )
+  names(dict)[keep]
 }
 
 #' Subset elements from list of lists
@@ -2422,6 +2418,10 @@ ensure_ends_with <- function(x, end) {
     return(paste0(x, end))
   }
 }
+
+# check_cut_type <- function(variable, method, source = cut_methods()){
+#
+# }
 
 
 ########
@@ -4970,7 +4970,7 @@ apply_idea_filter <- function(
 #### Current file: /Users/au301842/FreesearchR/R//hosted_version.R 
 ########
 
-hosted_version <- function()'v26.12.2'
+hosted_version <- function()'v26.12.3'
 
 
 ########
