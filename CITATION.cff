@@ -7,8 +7,8 @@ cff-version: 1.2.0
 message: 'To cite package "FreesearchR" in publications use:'
 type: software
 license: AGPL-3.0-or-later
-title: 'FreesearchR: Easy data analysis for clinicians'
-version: 26.12.1
+title: 'FreesearchR: Fast data analysis for clinicians'
+version: 26.12.2
 doi: 10.5281/zenodo.14527429
 identifiers:
 - type: url
@@ -896,16 +896,16 @@ references:
   year: '2026'
   doi: 10.32614/CRAN.package.REDCapCAST
 - type: software
-  title: 'eulerr: Area-Proportional Euler and Venn Diagrams'
+  title: 'eulerr: Area-Proportional Euler and Venn Diagrams with Ellipses'
   notes: Imports
   url: https://jolars.github.io/eulerr/
   repository: https://CRAN.R-project.org/package=eulerr
   authors:
   - family-names: Larsson
     given-names: Johan
-    email: johan@jolars.co
+    email: johanlarsson@outlook.com
     orcid: https://orcid.org/0000-0002-4029-5945
-  year: '2026'
+  year: '2025'
   doi: 10.32614/CRAN.package.eulerr
 - type: software
   title: 'ggforce: Accelerating ''ggplot2'''

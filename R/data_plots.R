@@ -133,9 +133,7 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
     module = function(input, output, session) {
       ns <- session$ns
 
-      rv <- shiny::reactiveValues(plot.params = NULL,
-                                  plot = NULL,
-                                  code = NULL)
+      rv <- shiny::reactiveValues(plot.params = NULL, plot = NULL, code = NULL)
 
       shiny::observe({
         bslib::accordion_panel_update(
@@ -143,9 +141,11 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           target = "acc_pan_plot",
           title = i18n$t("Create plot")
         )
-        bslib::accordion_panel_update(id = "acc_plot",
-                                      target = "acc_pan_download",
-                                      title = i18n$t("Download"))
+        bslib::accordion_panel_update(
+          id = "acc_plot",
+          target = "acc_pan_download",
+          title = i18n$t("Download")
+        )
       })
 
       output$primary <- shiny::renderUI({
@@ -178,7 +178,10 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           plot_data <- data()[input$primary]
         }
 
-        plots <- possible_plots(data = plot_data, source_list = available_plots())
+        plots <- possible_plots(
+          data = plot_data,
+          source_list = available_plots()
+        )
 
         plots_named <- get_input_params(plots) |>
           lapply(\(.x) {
@@ -204,7 +207,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
         # get_plot_options(input$type) |> purrr::pluck(1)
       })
 
-
       ### Include two additional variable inputs
       output$secondary <- shiny::renderUI({
         shiny::req(input$type)
@@ -223,7 +225,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           ns = ns,
           params = append_list(data(), filtered_params, "data")
         )
-
       })
 
       output$tertiary <- shiny::renderUI({
@@ -244,7 +245,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
         )
       })
 
-
       ### Generating additional parameter inputs if any specified
       output$basic_parameters <- renderUI({
         req(input$type, rv$plot.params)
@@ -255,7 +255,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
         filtered_params <- base_params[sapply(base_params, function(params) {
           !params$id %in% c("secondary", "tertiary")
         })]
-
 
         # Create UI elements for base parameters
         base_inputs <- lapply(filtered_params, function(params) {
@@ -268,7 +267,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           create_input_element(params, ns, input_id)
         })
         tagList(base_inputs)
-
       })
 
       ### Color option
@@ -282,68 +280,92 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
         )
       })
 
-      shiny::observeEvent(input$act_plot, {
-        if (NROW(data()) > 0) {
-          tryCatch({
-            # Get all input values with prefixes
-            base_inputs <- reactiveValuesToList(input)[grep("^base_", names(reactiveValuesToList(input)))]
-            # advanced_inputs <- reactiveValuesToList(input)[grep("^advanced_", names(reactiveValuesToList(input)))]
+      shiny::observeEvent(
+        input$act_plot,
+        {
+          if (NROW(data()) > 0) {
+            tryCatch(
+              {
+                # Get all input values with prefixes
+                base_inputs <- reactiveValuesToList(input)[grep(
+                  "^base_",
+                  names(reactiveValuesToList(input))
+                )]
+                # advanced_inputs <- reactiveValuesToList(input)[grep("^advanced_", names(reactiveValuesToList(input)))]
 
-            # Remove the prefix from names
-            names(base_inputs) <- gsub("^base_", "", names(base_inputs))
-            # names(advanced_inputs) <- gsub("^advanced_", "", names(advanced_inputs))
+                # Remove the prefix from names
+                names(base_inputs) <- gsub("^base_", "", names(base_inputs))
+                # names(advanced_inputs) <- gsub("^advanced_", "", names(advanced_inputs))
 
-            base_inputs <- c(base_inputs,
-                             list(color.palette = input$color_palette))
+                base_inputs <- c(
+                  base_inputs,
+                  list(color.palette = input$color_palette)
+                )
 
-            # If any of the specified parameters are NULL/missing, the settings
-            # accordion/panel was never opened, and they can be ignored, as
-            # default settings will the be used.
-            if (any(sapply(base_inputs, is.null))) {
-              dynamic_params <- list()
-            } else {
-              dynamic_params <- base_inputs
-            }
+                # If any of the specified parameters are NULL/missing, the settings
+                # accordion/panel was never opened, and they can be ignored, as
+                # default settings will the be used.
+                if (any(sapply(base_inputs, is.null))) {
+                  dynamic_params <- list()
+                } else {
+                  dynamic_params <- base_inputs
+                }
 
-            # Build parameters for plotting function
-            parameters <- list(
-              type = rv$plot.params()[["fun"]],
-              pri = input$primary,
-              sec = input$secondary,
-              ter = input$tertiary
+                # Build parameters for plotting function
+                parameters <- list(
+                  type = rv$plot.params()[["fun"]],
+                  pri = input$primary,
+                  sec = input$secondary,
+                  ter = input$tertiary
+                )
+
+                parameters <- modifyList(parameters, dynamic_params)
+
+                ## If the dictionary holds additional arguments to pass to the
+                ## plotting function, these are included
+                if (!is.null(rv$plot.params()[["fun.args"]])) {
+                  default_params <- rv$plot.params()[["fun.args"]]
+
+                  ## Ensure not to overwrite user defined parameters are overwritten
+                  ## This allows to define default parameters.
+                  ##
+                  ## This will create a strange edge case, where the plot looks in
+                  ## one way, when plotted initially, but may change, when the settings
+                  ## accordion is opened. Problem for future me. Really mostly an edge case.
+                  parameters <- modifyList(
+                    parameters,
+                    default_params[
+                      !names(default_params) %in% names(parameters)
+                    ]
+                  )
+                }
+
+                shiny::withProgress(
+                  message = i18n$t(
+                    "Drawing the plot. Hold tight for a moment.."
+                  ),
+                  {
+                    rv$plot <- rlang::exec(
+                      create_plot,
+                      !!!append_list(data(), parameters, "data")
+                    )
+                  }
+                )
+
+                rv$code <- glue::glue(
+                  "FreesearchR::create_plot(df,{list2str(parameters)})"
+                )
+              }, # warning = function(warn) {
+              #   showNotification(paste0(warn), type = "warning")
+              # },
+              error = function(err) {
+                showNotification(paste0(err), type = "error")
+              }
             )
-
-            parameters <- modifyList(parameters, dynamic_params)
-
-            ## If the dictionary holds additional arguments to pass to the
-            ## plotting function, these are included
-            if (!is.null(rv$plot.params()[["fun.args"]])) {
-              default_params <- rv$plot.params()[["fun.args"]]
-
-              ## Ensure not to overwrite user defined parameters are overwritten
-              ## This allows to define default parameters.
-              ##
-              ## This will create a strange edge case, where the plot looks in
-              ## one way, when plotted initially, but may change, when the settings
-              ## accordion is opened. Problem for future me. Really mostly an edge case.
-              parameters <- modifyList(parameters, default_params[!names(default_params) %in% names(parameters)])
-            }
-
-            shiny::withProgress(message = i18n$t("Drawing the plot. Hold tight for a moment.."),
-                                {
-                                  rv$plot <- rlang::exec(create_plot,
-                                                         !!!append_list(data(), parameters, "data"))
-                                })
-
-            rv$code <- glue::glue("FreesearchR::create_plot(df,{list2str(parameters)})")
-          }, # warning = function(warn) {
-          #   showNotification(paste0(warn), type = "warning")
-          # },
-          error = function(err) {
-            showNotification(paste0(err), type = "error")
-          })
-        }
-      }, ignoreInit = TRUE)
+          }
+        },
+        ignoreInit = TRUE
+      )
 
       output$code_plot <- shiny::renderUI({
         shiny::req(rv$code)
@@ -368,7 +390,9 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
               "text",
               x = 0.5,
               y = 0.5,
-              label = i18n$t("Select variables and plot type,\nthen click 'Plot' to generate visualization"),
+              label = i18n$t(
+                "Select variables and plot type,\nthen click 'Plot' to generate visualization"
+              ),
               size = 5,
               color = "gray50",
               lineheight = 0.8
@@ -391,7 +415,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
       #   shiny::updateNumericInput(session, ns("height_numeric"), value = input$height_slide)
       # }, ignoreInit = TRUE)
 
-
       output$download_plot <- shiny::downloadHandler(
         filename = shiny::reactive({
           paste0("plot.", input$plot_type)
@@ -404,20 +427,22 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           } else {
             plot <- rv$plot[[1]]
           }
-          shiny::withProgress(message = i18n$t("Drawing the plot. Hold tight for a moment.."), {
-            ggplot2::ggsave(
-              filename = file,
-              plot = plot,
-              width = input$width,
-              height = input$height_slide,
-              dpi = 300,
-              units = "mm",
-              scale = 2
-            )
-          })
+          shiny::withProgress(
+            message = i18n$t("Drawing the plot. Hold tight for a moment.."),
+            {
+              ggplot2::ggsave(
+                filename = file,
+                plot = plot,
+                width = input$width,
+                height = input$height_slide,
+                dpi = 300,
+                units = "mm",
+                scale = 2
+              )
+            }
+          )
         }
       )
-
 
       shiny::observe(return(rv$plot))
     }

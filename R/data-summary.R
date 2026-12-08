@@ -21,11 +21,7 @@ data_summary_ui <- function(id) {
 #' @name data-summary
 #' @returns shiny server module
 #' @export
-data_summary_server <- function(id,
-                                data,
-                                color.main,
-                                color.sec,
-                                ...) {
+data_summary_server <- function(id, data, color.main, color.sec, ...) {
   shiny::moduleServer(
     id = id,
     module = function(input, output, session) {
@@ -36,16 +32,15 @@ data_summary_server <- function(id,
           {
             shiny::req(data())
             data() |>
-            overview_vars() |>
-            create_overview_datagrid(...) |>
-            add_sparkline(
-              column = "vals",
-              color.main = color.main,
-              color.sec = color.sec
-            )
+              overview_vars() |>
+              create_overview_datagrid(...) |>
+              add_sparkline(
+                column = "vals",
+                color.main = color.main,
+                color.sec = color.sec
+              )
           }
-            )
-
+        )
     }
   )
 }
@@ -65,13 +60,18 @@ data_summary_server <- function(id,
 #'   toastui::datagrid() |>
 #'   add_sparkline()
 #' grid
-add_sparkline <- function(grid, column = "vals", color.main = "#2a8484", color.sec = "#84EF84") {
+add_sparkline <- function(
+  grid,
+  column = "vals",
+  color.main = "#2a8484",
+  color.sec = "#84EF84"
+) {
   out <- toastui::grid_sparkline(
     grid = grid,
     column = column,
     renderer = function(data) {
       data_cl <- class(data)
-      if (all(sapply(data,is.na))){
+      if (all(sapply(data, is.na))) {
         type <- "line"
         ds <- data.frame(x = NA, y = NA)
         horizontal <- FALSE
@@ -95,7 +95,9 @@ add_sparkline <- function(grid, column = "vals", color.main = "#2a8484", color.s
           ds <- data.frame(x = 1, y = data)
           horizontal <- TRUE
         }
-      } else if (any(c("Date", "POSIXct", "POSIXt", "hms", "difftime") %in% data_cl)) {
+      } else if (
+        any(c("Date", "POSIXct", "POSIXt", "hms", "difftime") %in% data_cl)
+      ) {
         type <- "line"
         ds <- data.frame(x = seq_along(data), y = data)
         horizontal <- FALSE
@@ -112,7 +114,10 @@ add_sparkline <- function(grid, column = "vals", color.main = "#2a8484", color.s
       ) |>
         apexcharter::ax_chart(sparkline = list(enabled = TRUE)) |>
         apexcharter::ax_plotOptions(
-          boxPlot = apexcharter::boxplot_opts(color.upper = color.sec, color.lower = color.main),
+          boxPlot = apexcharter::boxplot_opts(
+            color.upper = color.sec,
+            color.lower = color.main
+          ),
           bar = apexcharter::bar_opts(horizontal = horizontal)
         ) |>
         apexcharter::ax_colors(
@@ -138,8 +143,8 @@ add_sparkline <- function(grid, column = "vals", color.main = "#2a8484", color.s
 #' @examples
 #' 1:10 |> is_consecutive()
 #' sample(1:100,40) |> is_consecutive()
-is_consecutive <- function(data){
-  suppressWarnings(length(unique(diff(as.numeric(data))))==1)
+is_consecutive <- function(data) {
+  suppressWarnings(length(unique(diff(as.numeric(data)))) == 1)
 }
 
 #' Create a data overview data.frame ready for sparklines
@@ -176,7 +181,7 @@ overview_vars <- function(data) {
 #' mtcars |>
 #'   overview_vars() |>
 #'   create_overview_datagrid()
-create_overview_datagrid <- function(data,...) {
+create_overview_datagrid <- function(data, ...) {
   gridTheme <- getOption("datagrid.theme")
   if (length(gridTheme) < 1) {
     datamods:::apply_grid_theme()
@@ -196,13 +201,14 @@ create_overview_datagrid <- function(data,...) {
     "Distribution" = "vals"
   )
 
-  headers <- lapply(col.names, \(.x){
+  headers <- lapply(col.names, \(.x) {
     if (.x %in% std_names) {
       names(std_names)[match(.x, std_names)]
     } else {
       .x
     }
-  }) |> unlist()
+  }) |>
+    unlist()
 
   grid <- toastui::datagrid(
     data = data,
@@ -228,7 +234,8 @@ create_overview_datagrid <- function(data,...) {
     grid = grid,
     columns = "icon",
     header = " ",
-    align = "center",sortable = FALSE,
+    align = "center",
+    sortable = FALSE,
     width = 40
   )
 
@@ -241,7 +248,9 @@ create_overview_datagrid <- function(data,...) {
   grid <- toastui::grid_format(
     grid = grid,
     "p_complete",
-    formatter = toastui::JS("function(obj) {return (obj.value*100).toFixed(0) + '%';}")
+    formatter = toastui::JS(
+      "function(obj) {return (obj.value*100).toFixed(0) + '%';}"
+    )
   )
 
   ## This could obviously be extended, which will added even more complexity.
@@ -254,7 +263,6 @@ create_overview_datagrid <- function(data,...) {
     showClearBtn = TRUE,
     type = "text"
   )
-
 
   return(grid)
 }
@@ -272,7 +280,7 @@ create_overview_datagrid <- function(data,...) {
 #'   overview_vars() |>
 #'   toastui::datagrid() |>
 #'   add_class_icon()
-add_class_icon <- function(grid, column = "class", fun=class_icons) {
+add_class_icon <- function(grid, column = "class", fun = class_icons) {
   out <- toastui::grid_format(
     grid = grid,
     column = column,
@@ -304,34 +312,35 @@ add_class_icon <- function(grid, column = "class", fun=class_icons) {
 #' "numeric" |> class_icons()|> str()
 #' mtcars |> sapply(class) |> class_icons() |> str()
 class_icons <- function(x) {
-  if (length(x)>1){
-    lapply(x,class_icons)
+  if (length(x) > 1) {
+    lapply(x, class_icons)
   } else {
-  if (identical(x, "numeric")) {
-    phosphoricons::ph("calculator")
-    # shiny::icon("calculator")
-  } else if (identical(x, "factor")) {
-    phosphoricons::ph("chart-bar")
-    # shiny::icon("chart-simple")
-  } else if (identical(x, "integer")) {
-    phosphoricons::ph("list-numbers")
-    # shiny::icon("arrow-down-1-9")
-  } else if (identical(x, "character")) {
-    phosphoricons::ph("text-aa")
-    # shiny::icon("arrow-down-a-z")
-  } else if (identical(x, "logical")) {
-    phosphoricons::ph("toggle-left")
-    # shiny::icon("toggle-off")
-  } else if (any(c("Date", "POSIXt") %in% x)) {
-    phosphoricons::ph("calendar")
-    # shiny::icon("calendar-days")
-  } else if (any("POSIXct", "hms") %in% x) {
-    phosphoricons::ph("clock")
-    # shiny::icon("clock")
-  } else {
-    phosphoricons::ph("calendar")
-    # shiny::icon("table")
-  }}
+    if (identical(x, "numeric")) {
+      phosphoricons::ph("calculator")
+      # shiny::icon("calculator")
+    } else if (identical(x, "factor")) {
+      phosphoricons::ph("chart-bar")
+      # shiny::icon("chart-simple")
+    } else if (identical(x, "integer")) {
+      phosphoricons::ph("list-numbers")
+      # shiny::icon("arrow-down-1-9")
+    } else if (identical(x, "character")) {
+      phosphoricons::ph("text-aa")
+      # shiny::icon("arrow-down-a-z")
+    } else if (identical(x, "logical")) {
+      phosphoricons::ph("toggle-left")
+      # shiny::icon("toggle-off")
+    } else if (any("POSIXct", "hms") %in% x) {
+      phosphoricons::ph("clock")
+      # shiny::icon("clock")
+    } else if (any(c("Date", "POSIXt") %in% x)) {
+      phosphoricons::ph("calendar")
+      # shiny::icon("calendar-days")
+    } else {
+      phosphoricons::ph("calendar")
+      # shiny::icon("table")
+    }
+  }
 }
 
 #' Get data type icons
@@ -345,8 +354,8 @@ class_icons <- function(x) {
 #' "ordinal" |> type_icons()
 #' default_parsing(mtcars) |> sapply(data_type) |> type_icons()
 type_icons <- function(x) {
-  if (length(x)>1){
-    lapply(x,class_icons)
+  if (length(x) > 1) {
+    lapply(x, class_icons)
   } else {
     if (identical(x, "continuous")) {
       phosphoricons::ph("calculator")
@@ -363,17 +372,17 @@ type_icons <- function(x) {
     } else if (identical(x, "dichotomous")) {
       phosphoricons::ph("toggle-left")
       # shiny::icon("toggle-off")
-    } else if (identical(x,"datetime")) {
+    } else if (identical(x, "datetime")) {
       phosphoricons::ph("calendar")
       # shiny::icon("calendar-days")
-    } else if (identical(x,"sequential")) {
+    } else if (identical(x, "sequential")) {
       phosphoricons::ph("identification-badge")
       # shiny::icon("id-card")
     } else {
       phosphoricons::ph("table")
       # shiny::icon("table")
     }
-    }
+  }
 }
 
 #' Easily get variable icon based on data type or class
@@ -387,21 +396,20 @@ type_icons <- function(x) {
 #' @examples
 #' mtcars[1] |> get_var_icon("class")
 #' default_parsing(mtcars) |> get_var_icon()
-get_var_icon <- function(data,class.type=c("class","type")){
-  if (is.data.frame(data)){
-    lapply(data,get_var_icon)
+get_var_icon <- function(data, class.type = c("class", "type")) {
+  if (is.data.frame(data)) {
+    lapply(data, get_var_icon)
   } else {
+    class.type <- match.arg(class.type)
 
-  class.type <- match.arg(class.type)
-
-  switch(class.type,
-         type = {
-           type_icons(data_type(data))
-         },
-         class = {
-           class(data)[1] |> class_icons()
-         }
-  )
-}
-
+    switch(
+      class.type,
+      type = {
+        type_icons(data_type(data))
+      },
+      class = {
+        class(data)[1] |> class_icons()
+      }
+    )
+  }
 }

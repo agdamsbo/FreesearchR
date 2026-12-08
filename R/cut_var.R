@@ -36,8 +36,17 @@ cut_var.hms <- function(x, breaks, ...) {
     }
     x <- lubridate::as_datetime(x)
     out <- cut_var.POSIXt(x, breaks = breaks, ...)
-    attr(out, which = "brks") <- hms::as_hms(lubridate::as_datetime(attr(out, which = "brks")))
-    attr(out, which = "levels") <- as.character(hms::as_hms(lubridate::as_datetime(attr(out, which = "levels"))))
+    attr(out, which = "brks") <- hms::as_hms(lubridate::as_datetime(attr(
+      out,
+      which = "brks"
+    )))
+    attr(
+      out,
+      which = "levels"
+    ) <- as.character(hms::as_hms(lubridate::as_datetime(attr(
+      out,
+      which = "levels"
+    ))))
   })
   out
 }
@@ -54,7 +63,14 @@ cut_var.hms <- function(x, breaks, ...) {
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format = "%W")
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "week")
 #' readr::parse_datetime(c("1992-02-01 01:00:20","1991-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format ="%V")
-cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, start.on.monday = TRUE, ...) {
+cut_var.POSIXt <- function(
+  x,
+  breaks,
+  right = FALSE,
+  include.lowest = TRUE,
+  start.on.monday = TRUE,
+  ...
+) {
   breaks_o <- breaks
   args <- list(...)
 
@@ -74,7 +90,7 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
   } else if (identical(breaks, "weekday")) {
     ## This is
     ds <- as.Date(1:7) |>
-      (\(.x){
+      (\(.x) {
         sort_by(format(.x, "%A"), as.numeric(format(.x, "%w")))
       })()
 
@@ -92,23 +108,28 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
     out <- factor(months(x), levels = ms) |> forcats::fct_drop()
   } else if (identical(breaks, "week_only")) {
     ##
-    out <- factor(format(x,format="%V"))|> forcats::fct_drop()
+    out <- factor(format(x, format = "%V")) |> forcats::fct_drop()
 
     week_levels <- levels(out)
   } else {
     ## Doesn't really work very well for breaks other than the special character cases as right border is excluded
-    out <- base::cut.POSIXt(x, breaks = breaks, right = right, ...) |> forcats::fct_drop()
+    out <- base::cut.POSIXt(x, breaks = breaks, right = right, ...) |>
+      forcats::fct_drop()
   }
 
-  if (identical(breaks,"week")){
+  if (identical(breaks, "week")) {
     week_levels <- levels(out)
-    levels(out) <- format(as.Date(week_levels),format="%Y-%V")
+    levels(out) <- format(as.Date(week_levels), format = "%Y-%V")
   }
 
   l <- levels(out)
   if (is.numeric(breaks_o)) {
     l <- breaks
-  } else if (is.character(breaks) && length(breaks) == 1 && !(identical(breaks, "weekday") | identical(breaks, "month_only"))) {
+  } else if (
+    is.character(breaks) &&
+      length(breaks) == 1 &&
+      !(identical(breaks, "weekday") | identical(breaks, "month_only"))
+  ) {
     if (include.lowest) {
       if (right) {
         l <- c(l, min(as.character(x)))
@@ -145,7 +166,7 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
     out <- forcats::as_factor(format(x, format = args$format))
   } else if (identical(breaks, "weekday")) {
     ds <- as.Date(1:7) |>
-      (\(.x){
+      (\(.x) {
         sort_by(format(.x, "%A"), as.numeric(format(.x, "%w")))
       })()
 
@@ -155,7 +176,7 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
     out <- factor(weekdays(x), levels = ds) |> forcats::fct_drop()
   } else if (identical(breaks, "week_only")) {
     ##
-    out <- factor(format(x,format="%V"))|> forcats::fct_drop()
+    out <- factor(format(x, format = "%V")) |> forcats::fct_drop()
   } else if (identical(breaks, "month_only")) {
     ms <- paste0("1970-", 1:12, "-01") |>
       as.Date() |>
@@ -167,9 +188,9 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
     out <- base::cut.Date(x, breaks = breaks, ...) |> forcats::fct_drop()
   }
 
-  if (identical(breaks,"week")){
+  if (identical(breaks, "week")) {
     week_levels <- levels(out)
-    levels(out) <- format(as.Date(week_levels),format="%Y-%V")
+    levels(out) <- format(as.Date(week_levels), format = "%Y-%V")
   }
 
   out
@@ -195,7 +216,13 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
 #'   as.factor() |>
 #'   cut_var(20, "bottom") |>
 #'   table()
-cut_var.factor <- function(x, breaks = NULL, type = c("top", "bottom"), other = "Other", ...) {
+cut_var.factor <- function(
+  x,
+  breaks = NULL,
+  type = c("top", "bottom"),
+  other = "Other",
+  ...
+) {
   args <- list(...)
 
   if (is.null(breaks)) {
@@ -229,7 +256,7 @@ cut_var.factor <- function(x, breaks = NULL, type = c("top", "bottom"), other = 
   ## Relabel and relevel
   out <- forcats::fct_relabel(
     x,
-    \(.x){
+    \(.x) {
       ifelse(.x %in% lvls, .x, other)
     }
   ) |>
@@ -249,7 +276,12 @@ cut_var.factor <- function(x, breaks = NULL, type = c("top", "bottom"), other = 
 #'
 #' @examples
 #' c("Sunday", "This week is short") |> cut_var(breaks = 3)
-cut_var.character <- function(x, breaks = NULL, type = c("characters", "words"), ...) {
+cut_var.character <- function(
+  x,
+  breaks = NULL,
+  type = c("characters", "words"),
+  ...
+) {
   args <- list(...)
 
   if (is.null(breaks)) {
@@ -262,7 +294,7 @@ cut_var.character <- function(x, breaks = NULL, type = c("characters", "words"),
     out <- substr(x, start = 1, stop = breaks)
   } else if (type == "words") {
     out <- strsplit(x, " ") |>
-      sapply(\(.x){
+      sapply(\(.x) {
         if (length(.x) > breaks) {
           paste(.x[seq_len(breaks)], collapse = " ")
         } else {

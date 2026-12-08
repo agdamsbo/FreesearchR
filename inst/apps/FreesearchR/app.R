@@ -1,7 +1,7 @@
 
 
 ########
-#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//Rtmp7oDMiT/file75905379ccb.R 
+#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//RtmpKzzrUi/file500f3c44787c.R 
 ########
 
 i18n_path <- system.file("translations", package = "FreesearchR")
@@ -64,7 +64,7 @@ i18n$set_translation_language("en")
 #### Current file: /Users/au301842/FreesearchR/R//app_version.R 
 ########
 
-app_version <- function()'26.12.1'
+app_version <- function()'26.12.2'
 
 
 ########
@@ -458,7 +458,11 @@ create_column_ui <- function(id) {
     # datamods:::html_dependency_datamods(),
     # html_dependency_FreesearchR(),
     shiny::tags$head(
-      shiny::tags$link(rel = "stylesheet", type = "text/css", href = "FreesearchR/inst/assets/css/FreesearchR.css")
+      shiny::tags$link(
+        rel = "stylesheet",
+        type = "text/css",
+        href = "FreesearchR/inst/assets/css/FreesearchR.css"
+      )
     ),
     fluidRow(
       column(
@@ -507,7 +511,8 @@ create_column_ui <- function(id) {
       actionButton(
         inputId = ns("compute"),
         label = tagList(
-          phosphoricons::ph("pencil",weight = "bold"), i18n$t("Create variable")
+          phosphoricons::ph("pencil", weight = "bold"),
+          i18n$t("Create variable")
         ),
         class = "btn-outline-primary",
         width = "100%"
@@ -515,7 +520,7 @@ create_column_ui <- function(id) {
       actionButton(
         inputId = ns("remove"),
         label = tagList(
-          phosphoricons::ph("x-circle",weight = "bold"),
+          phosphoricons::ph("x-circle", weight = "bold"),
           i18n$t("Cancel")
         ),
         class = "btn-outline-danger",
@@ -532,9 +537,11 @@ create_column_ui <- function(id) {
 #'
 #' @rdname create-column
 #'
-create_column_server <- function(id,
-                                 data_r = reactive(NULL),
-                                 allowed_operations = list_allowed_operations()) {
+create_column_server <- function(
+  id,
+  data_r = reactive(NULL),
+  allowed_operations = list_allowed_operations()
+) {
   moduleServer(
     id,
     function(input, output, session) {
@@ -543,8 +550,12 @@ create_column_server <- function(id,
       info_alert <- shinyWidgets::alert(
         status = "info",
         phosphoricons::ph("question"),
-        i18n$t("Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything."),
-        i18n$t("Creating a new variable based on an existing variable without applying any code will just copy the existing variable.")
+        i18n$t(
+          "Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything."
+        ),
+        i18n$t(
+          "Creating a new variable based on an existing variable without applying any code will just copy the existing variable."
+        )
       )
 
       rv <- reactiveValues(
@@ -554,13 +565,17 @@ create_column_server <- function(id,
 
       observeEvent(input$hidden, rv$feedback <- info_alert)
 
-      bindEvent(observe({
-        data <- data_r()
-        shinyWidgets::updateVirtualSelect(
-          inputId = "group_by",
-          choices = make_choices_with_infos(data)
-        )
-      }), data_r(), input$hidden)
+      bindEvent(
+        observe({
+          data <- data_r()
+          shinyWidgets::updateVirtualSelect(
+            inputId = "group_by",
+            choices = make_choices_with_infos(data)
+          )
+        }),
+        data_r(),
+        input$hidden
+      )
 
       observeEvent(data_r(), rv$data <- data_r())
 
@@ -589,7 +604,8 @@ create_column_server <- function(id,
         if (input$new_column == "") {
           rv$feedback <- shinyWidgets::alert(
             status = "warning",
-            phosphoricons::ph("warning"), i18n$t("New column name cannot be empty")
+            phosphoricons::ph("warning"),
+            i18n$t("New column name cannot be empty")
           )
         }
       })
@@ -618,7 +634,7 @@ create_column_server <- function(id,
 # @importFrom methods getGroupMembers
 allowed_operations <- function() {
   list(
-    "Misc" = c("(", "c",":","~"),
+    "Misc" = c("(", "c", ":", "~"),
     # getGroupMembers("Arith"),
     "Arithmetics" = c("+", "-", "*", "^", "%%", "%/%", "/"),
     # getGroupMembers("Compare"),
@@ -627,32 +643,82 @@ allowed_operations <- function() {
     "Logic" = c("&", "|", "is.na", "ifelse", "any", "all"),
     # getGroupMembers("Math"),
     "Math" = c(
-      "abs", "sign", "sqrt", "ceiling", "floor", "trunc", "cummax",
-      "cummin", "cumprod", "cumsum", "exp", "expm1", "log", "log10",
-      "log2", "log1p", "cos", "cosh", "sin", "sinh", "tan", "tanh",
-      "acos", "acosh", "asin", "asinh", "atan", "atanh", "cospi", "sinpi",
-      "tanpi", "gamma", "lgamma", "digamma", "trigamma", "round", "signif"
+      "abs",
+      "sign",
+      "sqrt",
+      "ceiling",
+      "floor",
+      "trunc",
+      "cummax",
+      "cummin",
+      "cumprod",
+      "cumsum",
+      "exp",
+      "expm1",
+      "log",
+      "log10",
+      "log2",
+      "log1p",
+      "cos",
+      "cosh",
+      "sin",
+      "sinh",
+      "tan",
+      "tanh",
+      "acos",
+      "acosh",
+      "asin",
+      "asinh",
+      "atan",
+      "atanh",
+      "cospi",
+      "sinpi",
+      "tanpi",
+      "gamma",
+      "lgamma",
+      "digamma",
+      "trigamma",
+      "round",
+      "signif"
     ),
     # getGroupMembers("Math2"),
     # c("round", "signif"),
     # getGroupMembers("Summary"),
     "Summary" = c(
-      "max", "min", "range", "prod", "sum", "length",
-      "pmin", "pmax", "mean"
+      "max",
+      "min",
+      "range",
+      "prod",
+      "sum",
+      "length",
+      "pmin",
+      "pmax",
+      "mean"
     ),
     "Text" = c(
-      "paste", "paste0", "substr", "nchar", "trimws",
-      "gsub", "sub", "grepl"
+      "paste",
+      "paste0",
+      "substr",
+      "nchar",
+      "trimws",
+      "gsub",
+      "sub",
+      "grepl"
     ),
     "Class" = c(
-      "as.numeric", "as.character", "as.integer", "as.Date", "as.POSIXct",
-      "as.factor", "factor"
+      "as.numeric",
+      "as.character",
+      "as.integer",
+      "as.Date",
+      "as.POSIXct",
+      "as.factor",
+      "factor"
     )
   )
 }
 
-list_allowed_operations <- function(data=allowed_operations()) {
-  Reduce(c,data)
+list_allowed_operations <- function(data = allowed_operations()) {
+  Reduce(c, data)
 }
 
 
@@ -663,18 +729,24 @@ list_allowed_operations <- function(data=allowed_operations()) {
 #' @importFrom htmltools tagList
 #'
 #' @rdname create-column
-modal_create_column <- function(id,
-                                title = i18n$t("Create a new column"),
-                                easyClose = TRUE,
-                                size = "l",
-                                footer = NULL) {
+modal_create_column <- function(
+  id,
+  title = i18n$t("Create a new column"),
+  easyClose = TRUE,
+  size = "l",
+  footer = NULL
+) {
   ns <- NS(id)
   showModal(modalDialog(
     title = tagList(title, datamods:::button_close_modal()),
     create_column_ui(id),
     tags$div(
       style = "display: none;",
-      textInput(inputId = ns("hidden"), label = NULL, value = datamods:::genId())
+      textInput(
+        inputId = ns("hidden"),
+        label = NULL,
+        value = datamods:::genId()
+      )
     ),
     easyClose = easyClose,
     size = size,
@@ -688,10 +760,12 @@ modal_create_column <- function(id,
 #' @importFrom shinyWidgets WinBox wbOptions wbControls
 #' @importFrom htmltools tagList
 #' @rdname create-column
-winbox_create_column <- function(id,
-                                 title = i18n$t("Create a new column"),
-                                 options = shinyWidgets::wbOptions(),
-                                 controls = shinyWidgets::wbControls()) {
+winbox_create_column <- function(
+  id,
+  title = i18n$t("Create a new column"),
+  options = shinyWidgets::wbOptions(),
+  controls = shinyWidgets::wbControls()
+) {
   ns <- NS(id)
   WinBox(
     title = title,
@@ -699,7 +773,11 @@ winbox_create_column <- function(id,
       create_column_ui(id),
       tags$div(
         style = "display: none;",
-        textInput(inputId = ns("hidden"), label = NULL, value = datamods:::genId())
+        textInput(
+          inputId = ns("hidden"),
+          label = NULL,
+          value = datamods:::genId()
+        )
       )
     ),
     options = modifyList(
@@ -712,16 +790,21 @@ winbox_create_column <- function(id,
 }
 
 
-try_compute_column <- function(expression,
-                               name,
-                               rv,
-                               allowed_operations,
-                               by = NULL) {
+try_compute_column <- function(
+  expression,
+  name,
+  rv,
+  allowed_operations,
+  by = NULL
+) {
   parsed <- try(parse(text = expression, keep.source = FALSE), silent = TRUE)
   if (inherits(parsed, "try-error")) {
     return(datamods:::alert_error(attr(parsed, "condition")$message))
   }
-  funs <- unlist(c(extract_calls(parsed), lapply(parsed, extract_calls)), recursive = TRUE)
+  funs <- unlist(
+    c(extract_calls(parsed), lapply(parsed, extract_calls)),
+    recursive = TRUE
+  )
   if (!are_allowed_operations(funs, allowed_operations)) {
     return(datamods:::alert_error(i18n$t("Some operations are not allowed")))
   }
@@ -735,7 +818,13 @@ try_compute_column <- function(expression,
       {
         dt <- as.data.table(rv$data)
         new_col <- NULL
-        dt[, new_col := rlang::eval_tidy(rlang::parse_expr(expression), data = .SD), by = by]
+        dt[,
+          new_col := rlang::eval_tidy(
+            rlang::parse_expr(expression),
+            data = .SD
+          ),
+          by = by
+        ]
         dt$new_col
       },
       silent = TRUE
@@ -749,7 +838,10 @@ try_compute_column <- function(expression,
     return(alert_error(attr(adding_col, "condition")$message))
   }
   code <- if (!isTruthy(by)) {
-    rlang::call2("mutate", !!!rlang::set_names(list(rlang::parse_expr(expression)), name))
+    rlang::call2(
+      "mutate",
+      !!!rlang::set_names(list(rlang::parse_expr(expression)), name)
+    )
   } else {
     rlang::call2(
       "mutate",
@@ -763,7 +855,8 @@ try_compute_column <- function(expression,
   )
   shinyWidgets::alert(
     status = "success",
-    phosphoricons::ph("check"), i18n$t("Column added!")
+    phosphoricons::ph("check"),
+    i18n$t("Column added!")
   )
 }
 
@@ -786,7 +879,8 @@ extract_calls <- function(exp) {
 alert_error <- function(text) {
   alert(
     status = "danger",
-    phosphoricons::ph("bug"), text
+    phosphoricons::ph("bug"),
+    text
   )
 }
 
@@ -807,7 +901,8 @@ btn_column <- function(label, data, inputId) {
     label,
     onclick = sprintf(
       "Shiny.setInputValue('%s', '%s', {priority: 'event'})",
-      inputId, label
+      inputId,
+      label
     )
   )
 }
@@ -819,19 +914,6 @@ make_choices_with_infos <- function(data) {
       nm <- names(data)[i]
       values <- data[[nm]]
       icon <- get_var_icon(values, "class")
-      # icon <- if (inherits(values, "character")) {
-      #   phosphoricons::ph("text-aa")
-      # } else if (inherits(values, "factor")) {
-      #   phosphoricons::ph("list-bullets")
-      # } else if (inherits(values, c("numeric", "integer"))) {
-      #   phosphoricons::ph("hash")
-      # } else if (inherits(values, c("Date"))) {
-      #   phosphoricons::ph("calendar")
-      # } else if (inherits(values, c("POSIXt"))) {
-      #   phosphoricons::ph("clock")
-      # } else {
-      #   NULL
-      # }
       description <- if (is.atomic(values)) {
         paste(i18n$t("Unique values:"), data.table::uniqueN(values))
       } else {
@@ -839,7 +921,8 @@ make_choices_with_infos <- function(data) {
       }
       list(
         label = htmltools::doRenderTags(tagList(
-          icon, nm
+          icon,
+          nm
         )),
         value = nm,
         description = description
@@ -1268,8 +1351,17 @@ cut_var.hms <- function(x, breaks, ...) {
     }
     x <- lubridate::as_datetime(x)
     out <- cut_var.POSIXt(x, breaks = breaks, ...)
-    attr(out, which = "brks") <- hms::as_hms(lubridate::as_datetime(attr(out, which = "brks")))
-    attr(out, which = "levels") <- as.character(hms::as_hms(lubridate::as_datetime(attr(out, which = "levels"))))
+    attr(out, which = "brks") <- hms::as_hms(lubridate::as_datetime(attr(
+      out,
+      which = "brks"
+    )))
+    attr(
+      out,
+      which = "levels"
+    ) <- as.character(hms::as_hms(lubridate::as_datetime(attr(
+      out,
+      which = "levels"
+    ))))
   })
   out
 }
@@ -1286,7 +1378,14 @@ cut_var.hms <- function(x, breaks, ...) {
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format = "%W")
 #' readr::parse_datetime(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = "week")
 #' readr::parse_datetime(c("1992-02-01 01:00:20","1991-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20")) |> cut_var(breaks = NULL, format ="%V")
-cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, start.on.monday = TRUE, ...) {
+cut_var.POSIXt <- function(
+  x,
+  breaks,
+  right = FALSE,
+  include.lowest = TRUE,
+  start.on.monday = TRUE,
+  ...
+) {
   breaks_o <- breaks
   args <- list(...)
 
@@ -1306,7 +1405,7 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
   } else if (identical(breaks, "weekday")) {
     ## This is
     ds <- as.Date(1:7) |>
-      (\(.x){
+      (\(.x) {
         sort_by(format(.x, "%A"), as.numeric(format(.x, "%w")))
       })()
 
@@ -1324,23 +1423,28 @@ cut_var.POSIXt <- function(x, breaks, right = FALSE, include.lowest = TRUE, star
     out <- factor(months(x), levels = ms) |> forcats::fct_drop()
   } else if (identical(breaks, "week_only")) {
     ##
-    out <- factor(format(x,format="%V"))|> forcats::fct_drop()
+    out <- factor(format(x, format = "%V")) |> forcats::fct_drop()
 
     week_levels <- levels(out)
   } else {
     ## Doesn't really work very well for breaks other than the special character cases as right border is excluded
-    out <- base::cut.POSIXt(x, breaks = breaks, right = right, ...) |> forcats::fct_drop()
+    out <- base::cut.POSIXt(x, breaks = breaks, right = right, ...) |>
+      forcats::fct_drop()
   }
 
-  if (identical(breaks,"week")){
+  if (identical(breaks, "week")) {
     week_levels <- levels(out)
-    levels(out) <- format(as.Date(week_levels),format="%Y-%V")
+    levels(out) <- format(as.Date(week_levels), format = "%Y-%V")
   }
 
   l <- levels(out)
   if (is.numeric(breaks_o)) {
     l <- breaks
-  } else if (is.character(breaks) && length(breaks) == 1 && !(identical(breaks, "weekday") | identical(breaks, "month_only"))) {
+  } else if (
+    is.character(breaks) &&
+      length(breaks) == 1 &&
+      !(identical(breaks, "weekday") | identical(breaks, "month_only"))
+  ) {
     if (include.lowest) {
       if (right) {
         l <- c(l, min(as.character(x)))
@@ -1377,7 +1481,7 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
     out <- forcats::as_factor(format(x, format = args$format))
   } else if (identical(breaks, "weekday")) {
     ds <- as.Date(1:7) |>
-      (\(.x){
+      (\(.x) {
         sort_by(format(.x, "%A"), as.numeric(format(.x, "%w")))
       })()
 
@@ -1387,7 +1491,7 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
     out <- factor(weekdays(x), levels = ds) |> forcats::fct_drop()
   } else if (identical(breaks, "week_only")) {
     ##
-    out <- factor(format(x,format="%V"))|> forcats::fct_drop()
+    out <- factor(format(x, format = "%V")) |> forcats::fct_drop()
   } else if (identical(breaks, "month_only")) {
     ms <- paste0("1970-", 1:12, "-01") |>
       as.Date() |>
@@ -1399,9 +1503,9 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
     out <- base::cut.Date(x, breaks = breaks, ...) |> forcats::fct_drop()
   }
 
-  if (identical(breaks,"week")){
+  if (identical(breaks, "week")) {
     week_levels <- levels(out)
-    levels(out) <- format(as.Date(week_levels),format="%Y-%V")
+    levels(out) <- format(as.Date(week_levels), format = "%Y-%V")
   }
 
   out
@@ -1427,7 +1531,13 @@ cut_var.Date <- function(x, breaks = NULL, start.on.monday = TRUE, ...) {
 #'   as.factor() |>
 #'   cut_var(20, "bottom") |>
 #'   table()
-cut_var.factor <- function(x, breaks = NULL, type = c("top", "bottom"), other = "Other", ...) {
+cut_var.factor <- function(
+  x,
+  breaks = NULL,
+  type = c("top", "bottom"),
+  other = "Other",
+  ...
+) {
   args <- list(...)
 
   if (is.null(breaks)) {
@@ -1461,7 +1571,7 @@ cut_var.factor <- function(x, breaks = NULL, type = c("top", "bottom"), other = 
   ## Relabel and relevel
   out <- forcats::fct_relabel(
     x,
-    \(.x){
+    \(.x) {
       ifelse(.x %in% lvls, .x, other)
     }
   ) |>
@@ -1481,7 +1591,12 @@ cut_var.factor <- function(x, breaks = NULL, type = c("top", "bottom"), other = 
 #'
 #' @examples
 #' c("Sunday", "This week is short") |> cut_var(breaks = 3)
-cut_var.character <- function(x, breaks = NULL, type = c("characters", "words"), ...) {
+cut_var.character <- function(
+  x,
+  breaks = NULL,
+  type = c("characters", "words"),
+  ...
+) {
   args <- list(...)
 
   if (is.null(breaks)) {
@@ -1494,7 +1609,7 @@ cut_var.character <- function(x, breaks = NULL, type = c("characters", "words"),
     out <- substr(x, start = 1, stop = breaks)
   } else if (type == "words") {
     out <- strsplit(x, " ") |>
-      sapply(\(.x){
+      sapply(\(.x) {
         if (length(.x) > breaks) {
           paste(.x[seq_len(breaks)], collapse = " ")
         } else {
@@ -2169,76 +2284,92 @@ plot_histogram <- function(
 #' @export
 #'
 cut_methods <- function() {
+  # Classes are specified for documentation purposes, but selecting based on
+  # classes is not implemented yet. It might be during a rewrite at some point...
   list(
     "hour" = list(
       descr = i18n$t("Hour of the day"),
-      # class = c("hms", "POSIXct"), # Not implemented yet, but will during rewrite at some point...
+      class = c("hms", "POSIXct"),
       breaks = NULL
     ),
-    "day" = list(
-      descr = i18n$t("By day of the week"),
-      breaks = NULL
-    ),
+    # "day" = list(
+    #   descr = i18n$t("By day of the week"),
+    #   class = c("Date"),
+    #   breaks = NULL
+    # ),
     "weekday" = list(
       descr = i18n$t("By weekday"),
+      class = c("Date"),
       breaks = NULL
     ),
     "week" = list(
       descr = i18n$t("By week number and year"),
+      class = c("Date"),
       breaks = NULL
     ),
     "week_only" = list(
       descr = i18n$t("By week number"),
+      class = c("Date"),
       breaks = NULL
     ),
     "month" = list(
       descr = i18n$t("By month and year"),
+      class = c("Date"),
       breaks = NULL
     ),
     "month_only" = list(
       descr = i18n$t("By month only"),
+      class = c("Date"),
       breaks = NULL
     ),
     "quarter" = list(
       descr = i18n$t("By quarter of the year"),
+      class = c("Date"),
       breaks = NULL
     ),
     "year" = list(
       descr = i18n$t("By year"),
+      class = c("Date"),
       breaks = NULL
     ),
     "top" = list(
       descr = i18n$t("Keep only most common"),
+      class = c("factor"),
       breaks = i18n$t("Number"),
       min = 1,
       max = 20
     ),
     "bottom" = list(
       descr = i18n$t("Combine below percentage"),
+      class = c("factor"),
       breaks = i18n$t("Percentage"),
       min = 1,
       max = 50
     ),
     "characters" = list(
       descr = i18n$t("Shorten to first letters"),
+      class = c("character"),
       breaks = i18n$t("Letters"),
       min = 1,
       max = 20
     ),
     "words" = list(
       descr = i18n$t("Shorten to first words"),
+      class = c("character"),
       breaks = i18n$t("Words"),
       min = 1,
       max = 50
     ),
     "fixed" = list(
       descr = i18n$t("By specified numbers"),
+      class = c("numeric", "double", "integer"),
       breaks = i18n$t("Breaks"),
       min = 2,
       max = 12
     ),
     "quantile" = list(
       descr = i18n$t("By quantiles (groups of equal size)"),
+      class = c("numeric", "double", "integer"),
       breaks = i18n$t("Breaks"),
       min = 2,
       max = 10
@@ -2432,9 +2563,7 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
     module = function(input, output, session) {
       ns <- session$ns
 
-      rv <- shiny::reactiveValues(plot.params = NULL,
-                                  plot = NULL,
-                                  code = NULL)
+      rv <- shiny::reactiveValues(plot.params = NULL, plot = NULL, code = NULL)
 
       shiny::observe({
         bslib::accordion_panel_update(
@@ -2442,9 +2571,11 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           target = "acc_pan_plot",
           title = i18n$t("Create plot")
         )
-        bslib::accordion_panel_update(id = "acc_plot",
-                                      target = "acc_pan_download",
-                                      title = i18n$t("Download"))
+        bslib::accordion_panel_update(
+          id = "acc_plot",
+          target = "acc_pan_download",
+          title = i18n$t("Download")
+        )
       })
 
       output$primary <- shiny::renderUI({
@@ -2477,7 +2608,10 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           plot_data <- data()[input$primary]
         }
 
-        plots <- possible_plots(data = plot_data, source_list = available_plots())
+        plots <- possible_plots(
+          data = plot_data,
+          source_list = available_plots()
+        )
 
         plots_named <- get_input_params(plots) |>
           lapply(\(.x) {
@@ -2503,7 +2637,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
         # get_plot_options(input$type) |> purrr::pluck(1)
       })
 
-
       ### Include two additional variable inputs
       output$secondary <- shiny::renderUI({
         shiny::req(input$type)
@@ -2522,7 +2655,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           ns = ns,
           params = append_list(data(), filtered_params, "data")
         )
-
       })
 
       output$tertiary <- shiny::renderUI({
@@ -2543,7 +2675,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
         )
       })
 
-
       ### Generating additional parameter inputs if any specified
       output$basic_parameters <- renderUI({
         req(input$type, rv$plot.params)
@@ -2554,7 +2685,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
         filtered_params <- base_params[sapply(base_params, function(params) {
           !params$id %in% c("secondary", "tertiary")
         })]
-
 
         # Create UI elements for base parameters
         base_inputs <- lapply(filtered_params, function(params) {
@@ -2567,7 +2697,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           create_input_element(params, ns, input_id)
         })
         tagList(base_inputs)
-
       })
 
       ### Color option
@@ -2581,68 +2710,92 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
         )
       })
 
-      shiny::observeEvent(input$act_plot, {
-        if (NROW(data()) > 0) {
-          tryCatch({
-            # Get all input values with prefixes
-            base_inputs <- reactiveValuesToList(input)[grep("^base_", names(reactiveValuesToList(input)))]
-            # advanced_inputs <- reactiveValuesToList(input)[grep("^advanced_", names(reactiveValuesToList(input)))]
+      shiny::observeEvent(
+        input$act_plot,
+        {
+          if (NROW(data()) > 0) {
+            tryCatch(
+              {
+                # Get all input values with prefixes
+                base_inputs <- reactiveValuesToList(input)[grep(
+                  "^base_",
+                  names(reactiveValuesToList(input))
+                )]
+                # advanced_inputs <- reactiveValuesToList(input)[grep("^advanced_", names(reactiveValuesToList(input)))]
 
-            # Remove the prefix from names
-            names(base_inputs) <- gsub("^base_", "", names(base_inputs))
-            # names(advanced_inputs) <- gsub("^advanced_", "", names(advanced_inputs))
+                # Remove the prefix from names
+                names(base_inputs) <- gsub("^base_", "", names(base_inputs))
+                # names(advanced_inputs) <- gsub("^advanced_", "", names(advanced_inputs))
 
-            base_inputs <- c(base_inputs,
-                             list(color.palette = input$color_palette))
+                base_inputs <- c(
+                  base_inputs,
+                  list(color.palette = input$color_palette)
+                )
 
-            # If any of the specified parameters are NULL/missing, the settings
-            # accordion/panel was never opened, and they can be ignored, as
-            # default settings will the be used.
-            if (any(sapply(base_inputs, is.null))) {
-              dynamic_params <- list()
-            } else {
-              dynamic_params <- base_inputs
-            }
+                # If any of the specified parameters are NULL/missing, the settings
+                # accordion/panel was never opened, and they can be ignored, as
+                # default settings will the be used.
+                if (any(sapply(base_inputs, is.null))) {
+                  dynamic_params <- list()
+                } else {
+                  dynamic_params <- base_inputs
+                }
 
-            # Build parameters for plotting function
-            parameters <- list(
-              type = rv$plot.params()[["fun"]],
-              pri = input$primary,
-              sec = input$secondary,
-              ter = input$tertiary
+                # Build parameters for plotting function
+                parameters <- list(
+                  type = rv$plot.params()[["fun"]],
+                  pri = input$primary,
+                  sec = input$secondary,
+                  ter = input$tertiary
+                )
+
+                parameters <- modifyList(parameters, dynamic_params)
+
+                ## If the dictionary holds additional arguments to pass to the
+                ## plotting function, these are included
+                if (!is.null(rv$plot.params()[["fun.args"]])) {
+                  default_params <- rv$plot.params()[["fun.args"]]
+
+                  ## Ensure not to overwrite user defined parameters are overwritten
+                  ## This allows to define default parameters.
+                  ##
+                  ## This will create a strange edge case, where the plot looks in
+                  ## one way, when plotted initially, but may change, when the settings
+                  ## accordion is opened. Problem for future me. Really mostly an edge case.
+                  parameters <- modifyList(
+                    parameters,
+                    default_params[
+                      !names(default_params) %in% names(parameters)
+                    ]
+                  )
+                }
+
+                shiny::withProgress(
+                  message = i18n$t(
+                    "Drawing the plot. Hold tight for a moment.."
+                  ),
+                  {
+                    rv$plot <- rlang::exec(
+                      create_plot,
+                      !!!append_list(data(), parameters, "data")
+                    )
+                  }
+                )
+
+                rv$code <- glue::glue(
+                  "FreesearchR::create_plot(df,{list2str(parameters)})"
+                )
+              }, # warning = function(warn) {
+              #   showNotification(paste0(warn), type = "warning")
+              # },
+              error = function(err) {
+                showNotification(paste0(err), type = "error")
+              }
             )
-
-            parameters <- modifyList(parameters, dynamic_params)
-
-            ## If the dictionary holds additional arguments to pass to the
-            ## plotting function, these are included
-            if (!is.null(rv$plot.params()[["fun.args"]])) {
-              default_params <- rv$plot.params()[["fun.args"]]
-
-              ## Ensure not to overwrite user defined parameters are overwritten
-              ## This allows to define default parameters.
-              ##
-              ## This will create a strange edge case, where the plot looks in
-              ## one way, when plotted initially, but may change, when the settings
-              ## accordion is opened. Problem for future me. Really mostly an edge case.
-              parameters <- modifyList(parameters, default_params[!names(default_params) %in% names(parameters)])
-            }
-
-            shiny::withProgress(message = i18n$t("Drawing the plot. Hold tight for a moment.."),
-                                {
-                                  rv$plot <- rlang::exec(create_plot,
-                                                         !!!append_list(data(), parameters, "data"))
-                                })
-
-            rv$code <- glue::glue("FreesearchR::create_plot(df,{list2str(parameters)})")
-          }, # warning = function(warn) {
-          #   showNotification(paste0(warn), type = "warning")
-          # },
-          error = function(err) {
-            showNotification(paste0(err), type = "error")
-          })
-        }
-      }, ignoreInit = TRUE)
+          }
+        },
+        ignoreInit = TRUE
+      )
 
       output$code_plot <- shiny::renderUI({
         shiny::req(rv$code)
@@ -2667,7 +2820,9 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
               "text",
               x = 0.5,
               y = 0.5,
-              label = i18n$t("Select variables and plot type,\nthen click 'Plot' to generate visualization"),
+              label = i18n$t(
+                "Select variables and plot type,\nthen click 'Plot' to generate visualization"
+              ),
               size = 5,
               color = "gray50",
               lineheight = 0.8
@@ -2690,7 +2845,6 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
       #   shiny::updateNumericInput(session, ns("height_numeric"), value = input$height_slide)
       # }, ignoreInit = TRUE)
 
-
       output$download_plot <- shiny::downloadHandler(
         filename = shiny::reactive({
           paste0("plot.", input$plot_type)
@@ -2703,20 +2857,22 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
           } else {
             plot <- rv$plot[[1]]
           }
-          shiny::withProgress(message = i18n$t("Drawing the plot. Hold tight for a moment.."), {
-            ggplot2::ggsave(
-              filename = file,
-              plot = plot,
-              width = input$width,
-              height = input$height_slide,
-              dpi = 300,
-              units = "mm",
-              scale = 2
-            )
-          })
+          shiny::withProgress(
+            message = i18n$t("Drawing the plot. Hold tight for a moment.."),
+            {
+              ggplot2::ggsave(
+                filename = file,
+                plot = plot,
+                width = input$width,
+                height = input$height_slide,
+                dpi = 300,
+                units = "mm",
+                scale = 2
+              )
+            }
+          )
         }
       )
-
 
       shiny::observe(return(rv$plot))
     }
@@ -2751,11 +2907,7 @@ data_summary_ui <- function(id) {
 #' @name data-summary
 #' @returns shiny server module
 #' @export
-data_summary_server <- function(id,
-                                data,
-                                color.main,
-                                color.sec,
-                                ...) {
+data_summary_server <- function(id, data, color.main, color.sec, ...) {
   shiny::moduleServer(
     id = id,
     module = function(input, output, session) {
@@ -2766,16 +2918,15 @@ data_summary_server <- function(id,
           {
             shiny::req(data())
             data() |>
-            overview_vars() |>
-            create_overview_datagrid(...) |>
-            add_sparkline(
-              column = "vals",
-              color.main = color.main,
-              color.sec = color.sec
-            )
+              overview_vars() |>
+              create_overview_datagrid(...) |>
+              add_sparkline(
+                column = "vals",
+                color.main = color.main,
+                color.sec = color.sec
+              )
           }
-            )
-
+        )
     }
   )
 }
@@ -2795,13 +2946,18 @@ data_summary_server <- function(id,
 #'   toastui::datagrid() |>
 #'   add_sparkline()
 #' grid
-add_sparkline <- function(grid, column = "vals", color.main = "#2a8484", color.sec = "#84EF84") {
+add_sparkline <- function(
+  grid,
+  column = "vals",
+  color.main = "#2a8484",
+  color.sec = "#84EF84"
+) {
   out <- toastui::grid_sparkline(
     grid = grid,
     column = column,
     renderer = function(data) {
       data_cl <- class(data)
-      if (all(sapply(data,is.na))){
+      if (all(sapply(data, is.na))) {
         type <- "line"
         ds <- data.frame(x = NA, y = NA)
         horizontal <- FALSE
@@ -2825,7 +2981,9 @@ add_sparkline <- function(grid, column = "vals", color.main = "#2a8484", color.s
           ds <- data.frame(x = 1, y = data)
           horizontal <- TRUE
         }
-      } else if (any(c("Date", "POSIXct", "POSIXt", "hms", "difftime") %in% data_cl)) {
+      } else if (
+        any(c("Date", "POSIXct", "POSIXt", "hms", "difftime") %in% data_cl)
+      ) {
         type <- "line"
         ds <- data.frame(x = seq_along(data), y = data)
         horizontal <- FALSE
@@ -2842,7 +3000,10 @@ add_sparkline <- function(grid, column = "vals", color.main = "#2a8484", color.s
       ) |>
         apexcharter::ax_chart(sparkline = list(enabled = TRUE)) |>
         apexcharter::ax_plotOptions(
-          boxPlot = apexcharter::boxplot_opts(color.upper = color.sec, color.lower = color.main),
+          boxPlot = apexcharter::boxplot_opts(
+            color.upper = color.sec,
+            color.lower = color.main
+          ),
           bar = apexcharter::bar_opts(horizontal = horizontal)
         ) |>
         apexcharter::ax_colors(
@@ -2868,8 +3029,8 @@ add_sparkline <- function(grid, column = "vals", color.main = "#2a8484", color.s
 #' @examples
 #' 1:10 |> is_consecutive()
 #' sample(1:100,40) |> is_consecutive()
-is_consecutive <- function(data){
-  suppressWarnings(length(unique(diff(as.numeric(data))))==1)
+is_consecutive <- function(data) {
+  suppressWarnings(length(unique(diff(as.numeric(data)))) == 1)
 }
 
 #' Create a data overview data.frame ready for sparklines
@@ -2906,7 +3067,7 @@ overview_vars <- function(data) {
 #' mtcars |>
 #'   overview_vars() |>
 #'   create_overview_datagrid()
-create_overview_datagrid <- function(data,...) {
+create_overview_datagrid <- function(data, ...) {
   gridTheme <- getOption("datagrid.theme")
   if (length(gridTheme) < 1) {
     datamods:::apply_grid_theme()
@@ -2926,13 +3087,14 @@ create_overview_datagrid <- function(data,...) {
     "Distribution" = "vals"
   )
 
-  headers <- lapply(col.names, \(.x){
+  headers <- lapply(col.names, \(.x) {
     if (.x %in% std_names) {
       names(std_names)[match(.x, std_names)]
     } else {
       .x
     }
-  }) |> unlist()
+  }) |>
+    unlist()
 
   grid <- toastui::datagrid(
     data = data,
@@ -2958,7 +3120,8 @@ create_overview_datagrid <- function(data,...) {
     grid = grid,
     columns = "icon",
     header = " ",
-    align = "center",sortable = FALSE,
+    align = "center",
+    sortable = FALSE,
     width = 40
   )
 
@@ -2971,7 +3134,9 @@ create_overview_datagrid <- function(data,...) {
   grid <- toastui::grid_format(
     grid = grid,
     "p_complete",
-    formatter = toastui::JS("function(obj) {return (obj.value*100).toFixed(0) + '%';}")
+    formatter = toastui::JS(
+      "function(obj) {return (obj.value*100).toFixed(0) + '%';}"
+    )
   )
 
   ## This could obviously be extended, which will added even more complexity.
@@ -2984,7 +3149,6 @@ create_overview_datagrid <- function(data,...) {
     showClearBtn = TRUE,
     type = "text"
   )
-
 
   return(grid)
 }
@@ -3002,7 +3166,7 @@ create_overview_datagrid <- function(data,...) {
 #'   overview_vars() |>
 #'   toastui::datagrid() |>
 #'   add_class_icon()
-add_class_icon <- function(grid, column = "class", fun=class_icons) {
+add_class_icon <- function(grid, column = "class", fun = class_icons) {
   out <- toastui::grid_format(
     grid = grid,
     column = column,
@@ -3034,34 +3198,35 @@ add_class_icon <- function(grid, column = "class", fun=class_icons) {
 #' "numeric" |> class_icons()|> str()
 #' mtcars |> sapply(class) |> class_icons() |> str()
 class_icons <- function(x) {
-  if (length(x)>1){
-    lapply(x,class_icons)
+  if (length(x) > 1) {
+    lapply(x, class_icons)
   } else {
-  if (identical(x, "numeric")) {
-    phosphoricons::ph("calculator")
-    # shiny::icon("calculator")
-  } else if (identical(x, "factor")) {
-    phosphoricons::ph("chart-bar")
-    # shiny::icon("chart-simple")
-  } else if (identical(x, "integer")) {
-    phosphoricons::ph("list-numbers")
-    # shiny::icon("arrow-down-1-9")
-  } else if (identical(x, "character")) {
-    phosphoricons::ph("text-aa")
-    # shiny::icon("arrow-down-a-z")
-  } else if (identical(x, "logical")) {
-    phosphoricons::ph("toggle-left")
-    # shiny::icon("toggle-off")
-  } else if (any(c("Date", "POSIXt") %in% x)) {
-    phosphoricons::ph("calendar")
-    # shiny::icon("calendar-days")
-  } else if (any("POSIXct", "hms") %in% x) {
-    phosphoricons::ph("clock")
-    # shiny::icon("clock")
-  } else {
-    phosphoricons::ph("calendar")
-    # shiny::icon("table")
-  }}
+    if (identical(x, "numeric")) {
+      phosphoricons::ph("calculator")
+      # shiny::icon("calculator")
+    } else if (identical(x, "factor")) {
+      phosphoricons::ph("chart-bar")
+      # shiny::icon("chart-simple")
+    } else if (identical(x, "integer")) {
+      phosphoricons::ph("list-numbers")
+      # shiny::icon("arrow-down-1-9")
+    } else if (identical(x, "character")) {
+      phosphoricons::ph("text-aa")
+      # shiny::icon("arrow-down-a-z")
+    } else if (identical(x, "logical")) {
+      phosphoricons::ph("toggle-left")
+      # shiny::icon("toggle-off")
+    } else if (any("POSIXct", "hms") %in% x) {
+      phosphoricons::ph("clock")
+      # shiny::icon("clock")
+    } else if (any(c("Date", "POSIXt") %in% x)) {
+      phosphoricons::ph("calendar")
+      # shiny::icon("calendar-days")
+    } else {
+      phosphoricons::ph("calendar")
+      # shiny::icon("table")
+    }
+  }
 }
 
 #' Get data type icons
@@ -3075,8 +3240,8 @@ class_icons <- function(x) {
 #' "ordinal" |> type_icons()
 #' default_parsing(mtcars) |> sapply(data_type) |> type_icons()
 type_icons <- function(x) {
-  if (length(x)>1){
-    lapply(x,class_icons)
+  if (length(x) > 1) {
+    lapply(x, class_icons)
   } else {
     if (identical(x, "continuous")) {
       phosphoricons::ph("calculator")
@@ -3093,17 +3258,17 @@ type_icons <- function(x) {
     } else if (identical(x, "dichotomous")) {
       phosphoricons::ph("toggle-left")
       # shiny::icon("toggle-off")
-    } else if (identical(x,"datetime")) {
+    } else if (identical(x, "datetime")) {
       phosphoricons::ph("calendar")
       # shiny::icon("calendar-days")
-    } else if (identical(x,"sequential")) {
+    } else if (identical(x, "sequential")) {
       phosphoricons::ph("identification-badge")
       # shiny::icon("id-card")
     } else {
       phosphoricons::ph("table")
       # shiny::icon("table")
     }
-    }
+  }
 }
 
 #' Easily get variable icon based on data type or class
@@ -3117,23 +3282,22 @@ type_icons <- function(x) {
 #' @examples
 #' mtcars[1] |> get_var_icon("class")
 #' default_parsing(mtcars) |> get_var_icon()
-get_var_icon <- function(data,class.type=c("class","type")){
-  if (is.data.frame(data)){
-    lapply(data,get_var_icon)
+get_var_icon <- function(data, class.type = c("class", "type")) {
+  if (is.data.frame(data)) {
+    lapply(data, get_var_icon)
   } else {
+    class.type <- match.arg(class.type)
 
-  class.type <- match.arg(class.type)
-
-  switch(class.type,
-         type = {
-           type_icons(data_type(data))
-         },
-         class = {
-           class(data)[1] |> class_icons()
-         }
-  )
-}
-
+    switch(
+      class.type,
+      type = {
+        type_icons(data_type(data))
+      },
+      class = {
+        class(data)[1] |> class_icons()
+      }
+    )
+  }
 }
 
 
@@ -4806,7 +4970,7 @@ apply_idea_filter <- function(
 #### Current file: /Users/au301842/FreesearchR/R//hosted_version.R 
 ########
 
-hosted_version <- function()'v26.12.1'
+hosted_version <- function()'v26.12.2'
 
 
 ########
@@ -8049,7 +8213,7 @@ available_plots <- function() {
       note = i18n$t(
         "A modern alternative to the classic boxplot to visualise data distribution"
       ),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous", "sequential"),
       ### Input definitions ###
       base = list(
         list(
@@ -8105,13 +8269,13 @@ available_plots <- function() {
       fun = "plot_scatter",
       descr = i18n$t("Scatter plot"),
       note = i18n$t("A classic way of showing the association between to variables"),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous"),
       ### Input definitions ###
       base = list(
         list(
           id = "secondary",
           type = "select_variables",
-          var_types = c("datatime", "continuous", "categorical"),
+          var_types = c("datetime", "continuous", "categorical"),
           allow_none = FALSE,
           # inputId = "sec",
           label = i18n$t("Secondary variable"),
@@ -8133,7 +8297,7 @@ available_plots <- function() {
       fun = "plot_box",
       descr = i18n$t("Box plot"),
       note = i18n$t("A classic way to plot data distribution by groups"),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous"),
       ### Input definitions ###
       base = list(
         list(
@@ -8372,7 +8536,7 @@ supported_plots <- function() {
       note = i18n$t(
         "A modern alternative to the classic boxplot to visualise data distribution"
       ),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous"),
       secondary.type = c("dichotomous", "categorical"),
       secondary.multi = FALSE,
       secondary.extra = "none",
@@ -8400,8 +8564,8 @@ supported_plots <- function() {
       fun = "plot_scatter",
       descr = i18n$t("Scatter plot"),
       note = i18n$t("A classic way of showing the association between to variables"),
-      primary.type = c("datatime", "continuous"),
-      secondary.type = c("datatime", "continuous", "categorical"),
+      primary.type = c("datetime", "continuous"),
+      secondary.type = c("datetime", "continuous", "categorical"),
       secondary.multi = FALSE,
       tertiary.type = c("dichotomous", "categorical"),
       secondary.extra = NULL
@@ -8410,7 +8574,7 @@ supported_plots <- function() {
       fun = "plot_box",
       descr = i18n$t("Box plot"),
       note = i18n$t("A classic way to plot data distribution by groups"),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous"),
       secondary.type = c("dichotomous", "categorical"),
       secondary.multi = FALSE,
       tertiary.type = c("dichotomous", "categorical"),
@@ -16032,6 +16196,15 @@ load_data <- function() {
   shinyjs::show("main_content")
 }
 
+# languages <- c("en", "da", "sw")
+
+flags <- c(
+  "https://cdn.rawgit.com/lipis/flag-icon-css/master/flags/4x3/dk.svg",
+  "https://cdn.rawgit.com/lipis/flag-icon-css/master/flags/4x3/gb.svg",
+  "https://cdn.rawgit.com/lipis/flag-icon-css/master/flags/4x3/tz.svg"
+)
+
+
 # is_local = is.na(Sys.getenv('SHINY_SERVER_VERSION', NA))
 
 server <- function(input, output, session) {
@@ -16112,6 +16285,33 @@ server <- function(input, output, session) {
   rv_alerts <- shiny::reactiveValues(redcap_alert = NULL)
 
   # output$your_lang <- renderPrint(input$browser_lang)
+
+  # output$language_select <- shiny::renderUI({
+  #   shinyWidgets::pickerInput(
+  #     inputId = "language_select",
+  #     label = NULL,
+  #     width = "fit",
+  #     multiple = FALSE,
+  #     selected = "en",
+  #     choices = language_choices(),
+  #     choicesOpt = list(
+  #       content = mapply(
+  #         language_choices(),
+  #         flags,
+  #         FUN = function(language, flagUrl) {
+  #           HTML(paste(
+  #             tags$img(src = flagUrl, width = 16, height = 12),
+  #             tags$span(class = "flag-label", language)
+  #           ))
+  #         },
+  #         SIMPLIFY = TRUE,
+  #         USE.NAMES = FALSE
+  #       )
+  #     ),
+  #     options = list(style = "language-toggle"),
+  #     inline = TRUE
+  #   )
+  # })
 
   output$language_select <- shiny::renderUI({
     shiny::selectInput(

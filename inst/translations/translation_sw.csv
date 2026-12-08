@@ -305,8 +305,6 @@
 "Additional variables","Additional variables"
 "Other variables","Other variables"
 "The following variable pairs are highly correlated: {sentence_paste(.x,and_str)}.\nConsider excluding one {more}from the dataset to ensure variables are independent.","The following variable pairs are highly correlated: {sentence_paste(.x,and_str)}.\nConsider excluding one {more}from the dataset to ensure variables are independent."
-"Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything.","Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything."
-"Select variables and plot type,\nthen click 'Plot' to generate visualization","Select variables and plot type,\nthen click 'Plot' to generate visualization"
 "Data is only stored for analyses and deleted when the app is closed.","Data is only stored for analyses and deleted when the app is closed."
 "Run the FreesearchR app locally when working with sensitive data.","Run the FreesearchR app locally when working with sensitive data."
 "A free data analysis tool for clinicians, students, and learners","A free data analysis tool for clinicians, students, and learners"
@@ -323,4 +321,3 @@
 "There is a significant difference in data missingness in {n_nonmcar} {ifelse(n_nonmcar==1,'variable','variables')} grouped by the selected outcome/grouping variable {outcome}.","There is a significant difference in data missingness in {n_nonmcar} {ifelse(n_nonmcar==1,'variable','variables')} grouped by the selected outcome/grouping variable {outcome}."
 "Data includes {n_pairs} pairs of highly correlated variables.","Data includes {n_pairs} pairs of highly correlated variables."
 "Create variable","Unda kigezo"
-"Creating a new variable based on an existing variable without applying any code will just copy the existing variable.","Creating a new variable based on an existing variable without applying any code will just copy the existing variable."

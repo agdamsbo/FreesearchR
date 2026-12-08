@@ -27,7 +27,11 @@ create_column_ui <- function(id) {
     # datamods:::html_dependency_datamods(),
     # html_dependency_FreesearchR(),
     shiny::tags$head(
-      shiny::tags$link(rel = "stylesheet", type = "text/css", href = "FreesearchR/inst/assets/css/FreesearchR.css")
+      shiny::tags$link(
+        rel = "stylesheet",
+        type = "text/css",
+        href = "FreesearchR/inst/assets/css/FreesearchR.css"
+      )
     ),
     fluidRow(
       column(
@@ -76,7 +80,8 @@ create_column_ui <- function(id) {
       actionButton(
         inputId = ns("compute"),
         label = tagList(
-          phosphoricons::ph("pencil",weight = "bold"), i18n$t("Create variable")
+          phosphoricons::ph("pencil", weight = "bold"),
+          i18n$t("Create variable")
         ),
         class = "btn-outline-primary",
         width = "100%"
@@ -84,7 +89,7 @@ create_column_ui <- function(id) {
       actionButton(
         inputId = ns("remove"),
         label = tagList(
-          phosphoricons::ph("x-circle",weight = "bold"),
+          phosphoricons::ph("x-circle", weight = "bold"),
           i18n$t("Cancel")
         ),
         class = "btn-outline-danger",
@@ -101,9 +106,11 @@ create_column_ui <- function(id) {
 #'
 #' @rdname create-column
 #'
-create_column_server <- function(id,
-                                 data_r = reactive(NULL),
-                                 allowed_operations = list_allowed_operations()) {
+create_column_server <- function(
+  id,
+  data_r = reactive(NULL),
+  allowed_operations = list_allowed_operations()
+) {
   moduleServer(
     id,
     function(input, output, session) {
@@ -112,8 +119,12 @@ create_column_server <- function(id,
       info_alert <- shinyWidgets::alert(
         status = "info",
         phosphoricons::ph("question"),
-        i18n$t("Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything."),
-        i18n$t("Creating a new variable based on an existing variable without applying any code will just copy the existing variable.")
+        i18n$t(
+          "Choose a name for the column to be created or modified, then enter an expression before clicking on the button below to create the variable, or cancel to exit without saving anything."
+        ),
+        i18n$t(
+          "Creating a new variable based on an existing variable without applying any code will just copy the existing variable."
+        )
       )
 
       rv <- reactiveValues(
@@ -123,13 +134,17 @@ create_column_server <- function(id,
 
       observeEvent(input$hidden, rv$feedback <- info_alert)
 
-      bindEvent(observe({
-        data <- data_r()
-        shinyWidgets::updateVirtualSelect(
-          inputId = "group_by",
-          choices = make_choices_with_infos(data)
-        )
-      }), data_r(), input$hidden)
+      bindEvent(
+        observe({
+          data <- data_r()
+          shinyWidgets::updateVirtualSelect(
+            inputId = "group_by",
+            choices = make_choices_with_infos(data)
+          )
+        }),
+        data_r(),
+        input$hidden
+      )
 
       observeEvent(data_r(), rv$data <- data_r())
 
@@ -158,7 +173,8 @@ create_column_server <- function(id,
         if (input$new_column == "") {
           rv$feedback <- shinyWidgets::alert(
             status = "warning",
-            phosphoricons::ph("warning"), i18n$t("New column name cannot be empty")
+            phosphoricons::ph("warning"),
+            i18n$t("New column name cannot be empty")
           )
         }
       })
@@ -187,7 +203,7 @@ create_column_server <- function(id,
 # @importFrom methods getGroupMembers
 allowed_operations <- function() {
   list(
-    "Misc" = c("(", "c",":","~"),
+    "Misc" = c("(", "c", ":", "~"),
     # getGroupMembers("Arith"),
     "Arithmetics" = c("+", "-", "*", "^", "%%", "%/%", "/"),
     # getGroupMembers("Compare"),
@@ -196,32 +212,82 @@ allowed_operations <- function() {
     "Logic" = c("&", "|", "is.na", "ifelse", "any", "all"),
     # getGroupMembers("Math"),
     "Math" = c(
-      "abs", "sign", "sqrt", "ceiling", "floor", "trunc", "cummax",
-      "cummin", "cumprod", "cumsum", "exp", "expm1", "log", "log10",
-      "log2", "log1p", "cos", "cosh", "sin", "sinh", "tan", "tanh",
-      "acos", "acosh", "asin", "asinh", "atan", "atanh", "cospi", "sinpi",
-      "tanpi", "gamma", "lgamma", "digamma", "trigamma", "round", "signif"
+      "abs",
+      "sign",
+      "sqrt",
+      "ceiling",
+      "floor",
+      "trunc",
+      "cummax",
+      "cummin",
+      "cumprod",
+      "cumsum",
+      "exp",
+      "expm1",
+      "log",
+      "log10",
+      "log2",
+      "log1p",
+      "cos",
+      "cosh",
+      "sin",
+      "sinh",
+      "tan",
+      "tanh",
+      "acos",
+      "acosh",
+      "asin",
+      "asinh",
+      "atan",
+      "atanh",
+      "cospi",
+      "sinpi",
+      "tanpi",
+      "gamma",
+      "lgamma",
+      "digamma",
+      "trigamma",
+      "round",
+      "signif"
     ),
     # getGroupMembers("Math2"),
     # c("round", "signif"),
     # getGroupMembers("Summary"),
     "Summary" = c(
-      "max", "min", "range", "prod", "sum", "length",
-      "pmin", "pmax", "mean"
+      "max",
+      "min",
+      "range",
+      "prod",
+      "sum",
+      "length",
+      "pmin",
+      "pmax",
+      "mean"
     ),
     "Text" = c(
-      "paste", "paste0", "substr", "nchar", "trimws",
-      "gsub", "sub", "grepl"
+      "paste",
+      "paste0",
+      "substr",
+      "nchar",
+      "trimws",
+      "gsub",
+      "sub",
+      "grepl"
     ),
     "Class" = c(
-      "as.numeric", "as.character", "as.integer", "as.Date", "as.POSIXct",
-      "as.factor", "factor"
+      "as.numeric",
+      "as.character",
+      "as.integer",
+      "as.Date",
+      "as.POSIXct",
+      "as.factor",
+      "factor"
     )
   )
 }
 
-list_allowed_operations <- function(data=allowed_operations()) {
-  Reduce(c,data)
+list_allowed_operations <- function(data = allowed_operations()) {
+  Reduce(c, data)
 }
 
 
@@ -232,18 +298,24 @@ list_allowed_operations <- function(data=allowed_operations()) {
 #' @importFrom htmltools tagList
 #'
 #' @rdname create-column
-modal_create_column <- function(id,
-                                title = i18n$t("Create a new column"),
-                                easyClose = TRUE,
-                                size = "l",
-                                footer = NULL) {
+modal_create_column <- function(
+  id,
+  title = i18n$t("Create a new column"),
+  easyClose = TRUE,
+  size = "l",
+  footer = NULL
+) {
   ns <- NS(id)
   showModal(modalDialog(
     title = tagList(title, datamods:::button_close_modal()),
     create_column_ui(id),
     tags$div(
       style = "display: none;",
-      textInput(inputId = ns("hidden"), label = NULL, value = datamods:::genId())
+      textInput(
+        inputId = ns("hidden"),
+        label = NULL,
+        value = datamods:::genId()
+      )
     ),
     easyClose = easyClose,
     size = size,
@@ -257,10 +329,12 @@ modal_create_column <- function(id,
 #' @importFrom shinyWidgets WinBox wbOptions wbControls
 #' @importFrom htmltools tagList
 #' @rdname create-column
-winbox_create_column <- function(id,
-                                 title = i18n$t("Create a new column"),
-                                 options = shinyWidgets::wbOptions(),
-                                 controls = shinyWidgets::wbControls()) {
+winbox_create_column <- function(
+  id,
+  title = i18n$t("Create a new column"),
+  options = shinyWidgets::wbOptions(),
+  controls = shinyWidgets::wbControls()
+) {
   ns <- NS(id)
   WinBox(
     title = title,
@@ -268,7 +342,11 @@ winbox_create_column <- function(id,
       create_column_ui(id),
       tags$div(
         style = "display: none;",
-        textInput(inputId = ns("hidden"), label = NULL, value = datamods:::genId())
+        textInput(
+          inputId = ns("hidden"),
+          label = NULL,
+          value = datamods:::genId()
+        )
       )
     ),
     options = modifyList(
@@ -281,16 +359,21 @@ winbox_create_column <- function(id,
 }
 
 
-try_compute_column <- function(expression,
-                               name,
-                               rv,
-                               allowed_operations,
-                               by = NULL) {
+try_compute_column <- function(
+  expression,
+  name,
+  rv,
+  allowed_operations,
+  by = NULL
+) {
   parsed <- try(parse(text = expression, keep.source = FALSE), silent = TRUE)
   if (inherits(parsed, "try-error")) {
     return(datamods:::alert_error(attr(parsed, "condition")$message))
   }
-  funs <- unlist(c(extract_calls(parsed), lapply(parsed, extract_calls)), recursive = TRUE)
+  funs <- unlist(
+    c(extract_calls(parsed), lapply(parsed, extract_calls)),
+    recursive = TRUE
+  )
   if (!are_allowed_operations(funs, allowed_operations)) {
     return(datamods:::alert_error(i18n$t("Some operations are not allowed")))
   }
@@ -304,7 +387,13 @@ try_compute_column <- function(expression,
       {
         dt <- as.data.table(rv$data)
         new_col <- NULL
-        dt[, new_col := rlang::eval_tidy(rlang::parse_expr(expression), data = .SD), by = by]
+        dt[,
+          new_col := rlang::eval_tidy(
+            rlang::parse_expr(expression),
+            data = .SD
+          ),
+          by = by
+        ]
         dt$new_col
       },
       silent = TRUE
@@ -318,7 +407,10 @@ try_compute_column <- function(expression,
     return(alert_error(attr(adding_col, "condition")$message))
   }
   code <- if (!isTruthy(by)) {
-    rlang::call2("mutate", !!!rlang::set_names(list(rlang::parse_expr(expression)), name))
+    rlang::call2(
+      "mutate",
+      !!!rlang::set_names(list(rlang::parse_expr(expression)), name)
+    )
   } else {
     rlang::call2(
       "mutate",
@@ -332,7 +424,8 @@ try_compute_column <- function(expression,
   )
   shinyWidgets::alert(
     status = "success",
-    phosphoricons::ph("check"), i18n$t("Column added!")
+    phosphoricons::ph("check"),
+    i18n$t("Column added!")
   )
 }
 
@@ -355,7 +448,8 @@ extract_calls <- function(exp) {
 alert_error <- function(text) {
   alert(
     status = "danger",
-    phosphoricons::ph("bug"), text
+    phosphoricons::ph("bug"),
+    text
   )
 }
 
@@ -376,7 +470,8 @@ btn_column <- function(label, data, inputId) {
     label,
     onclick = sprintf(
       "Shiny.setInputValue('%s', '%s', {priority: 'event'})",
-      inputId, label
+      inputId,
+      label
     )
   )
 }
@@ -388,19 +483,6 @@ make_choices_with_infos <- function(data) {
       nm <- names(data)[i]
       values <- data[[nm]]
       icon <- get_var_icon(values, "class")
-      # icon <- if (inherits(values, "character")) {
-      #   phosphoricons::ph("text-aa")
-      # } else if (inherits(values, "factor")) {
-      #   phosphoricons::ph("list-bullets")
-      # } else if (inherits(values, c("numeric", "integer"))) {
-      #   phosphoricons::ph("hash")
-      # } else if (inherits(values, c("Date"))) {
-      #   phosphoricons::ph("calendar")
-      # } else if (inherits(values, c("POSIXt"))) {
-      #   phosphoricons::ph("clock")
-      # } else {
-      #   NULL
-      # }
       description <- if (is.atomic(values)) {
         paste(i18n$t("Unique values:"), data.table::uniqueN(values))
       } else {
@@ -408,7 +490,8 @@ make_choices_with_infos <- function(data) {
       }
       list(
         label = htmltools::doRenderTags(tagList(
-          icon, nm
+          icon,
+          nm
         )),
         value = nm,
         description = description

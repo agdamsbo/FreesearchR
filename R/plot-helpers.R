@@ -129,7 +129,7 @@ available_plots <- function() {
       note = i18n$t(
         "A modern alternative to the classic boxplot to visualise data distribution"
       ),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous", "sequential"),
       ### Input definitions ###
       base = list(
         list(
@@ -185,13 +185,13 @@ available_plots <- function() {
       fun = "plot_scatter",
       descr = i18n$t("Scatter plot"),
       note = i18n$t("A classic way of showing the association between to variables"),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous"),
       ### Input definitions ###
       base = list(
         list(
           id = "secondary",
           type = "select_variables",
-          var_types = c("datatime", "continuous", "categorical"),
+          var_types = c("datetime", "continuous", "categorical"),
           allow_none = FALSE,
           # inputId = "sec",
           label = i18n$t("Secondary variable"),
@@ -213,7 +213,7 @@ available_plots <- function() {
       fun = "plot_box",
       descr = i18n$t("Box plot"),
       note = i18n$t("A classic way to plot data distribution by groups"),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous"),
       ### Input definitions ###
       base = list(
         list(
@@ -452,7 +452,7 @@ supported_plots <- function() {
       note = i18n$t(
         "A modern alternative to the classic boxplot to visualise data distribution"
       ),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous"),
       secondary.type = c("dichotomous", "categorical"),
       secondary.multi = FALSE,
       secondary.extra = "none",
@@ -480,8 +480,8 @@ supported_plots <- function() {
       fun = "plot_scatter",
       descr = i18n$t("Scatter plot"),
       note = i18n$t("A classic way of showing the association between to variables"),
-      primary.type = c("datatime", "continuous"),
-      secondary.type = c("datatime", "continuous", "categorical"),
+      primary.type = c("datetime", "continuous"),
+      secondary.type = c("datetime", "continuous", "categorical"),
       secondary.multi = FALSE,
       tertiary.type = c("dichotomous", "categorical"),
       secondary.extra = NULL
@@ -490,7 +490,7 @@ supported_plots <- function() {
       fun = "plot_box",
       descr = i18n$t("Box plot"),
       note = i18n$t("A classic way to plot data distribution by groups"),
-      primary.type = c("datatime", "continuous"),
+      primary.type = c("datetime", "continuous"),
       secondary.type = c("dichotomous", "categorical"),
       secondary.multi = FALSE,
       tertiary.type = c("dichotomous", "categorical"),
