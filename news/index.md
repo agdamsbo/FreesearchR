@@ -1,5 +1,14 @@
 # Changelog
 
+## FreesearchR 26.12.3
+
+And another go at the “New factor” interface. The previous version kept
+throwing errors. Now I have implemented a way more robust backbone.
+
+*FIX* factor cutting methods are based on the same dictionary lookup.
+Great! This was rewritten with help from Mistral Vibe; tested and
+implemented by a human.
+
 ## FreesearchR 26.12.2
 
 Republishing of 26.12.1 as eulerr was updated to depend on newest Rust,

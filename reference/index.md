@@ -327,6 +327,9 @@
 - [`merge_long()`](https://agdamsbo.github.io/FreesearchR/reference/merge_long.md)
   : Wrapper to pivot gtsummary table data to long for plotting
 
+- [`method_choices_for()`](https://agdamsbo.github.io/FreesearchR/reference/method_choices_for.md)
+  : Returns allowed method given a class
+
 - [`missing_fraction()`](https://agdamsbo.github.io/FreesearchR/reference/missing_fraction.md)
   : Get missingsness fraction
 
