@@ -624,76 +624,92 @@ plot_histogram <- function(
 #' @export
 #'
 cut_methods <- function() {
+  # Classes are specified for documentation purposes, but selecting based on
+  # classes is not implemented yet. It might be during a rewrite at some point...
   list(
     "hour" = list(
       descr = i18n$t("Hour of the day"),
-      # class = c("hms", "POSIXct"), # Not implemented yet, but will during rewrite at some point...
+      class = c("hms", "POSIXct"),
       breaks = NULL
     ),
-    "day" = list(
-      descr = i18n$t("By day of the week"),
-      breaks = NULL
-    ),
+    # "day" = list(
+    #   descr = i18n$t("By day of the week"),
+    #   class = c("Date"),
+    #   breaks = NULL
+    # ),
     "weekday" = list(
       descr = i18n$t("By weekday"),
+      class = c("Date"),
       breaks = NULL
     ),
     "week" = list(
       descr = i18n$t("By week number and year"),
+      class = c("Date"),
       breaks = NULL
     ),
     "week_only" = list(
       descr = i18n$t("By week number"),
+      class = c("Date"),
       breaks = NULL
     ),
     "month" = list(
       descr = i18n$t("By month and year"),
+      class = c("Date"),
       breaks = NULL
     ),
     "month_only" = list(
       descr = i18n$t("By month only"),
+      class = c("Date"),
       breaks = NULL
     ),
     "quarter" = list(
       descr = i18n$t("By quarter of the year"),
+      class = c("Date"),
       breaks = NULL
     ),
     "year" = list(
       descr = i18n$t("By year"),
+      class = c("Date"),
       breaks = NULL
     ),
     "top" = list(
       descr = i18n$t("Keep only most common"),
+      class = c("factor"),
       breaks = i18n$t("Number"),
       min = 1,
       max = 20
     ),
     "bottom" = list(
       descr = i18n$t("Combine below percentage"),
+      class = c("factor"),
       breaks = i18n$t("Percentage"),
       min = 1,
       max = 50
     ),
     "characters" = list(
       descr = i18n$t("Shorten to first letters"),
+      class = c("character"),
       breaks = i18n$t("Letters"),
       min = 1,
       max = 20
     ),
     "words" = list(
       descr = i18n$t("Shorten to first words"),
+      class = c("character"),
       breaks = i18n$t("Words"),
       min = 1,
       max = 50
     ),
     "fixed" = list(
       descr = i18n$t("By specified numbers"),
+      class = c("numeric", "double", "integer"),
       breaks = i18n$t("Breaks"),
       min = 2,
       max = 12
     ),
     "quantile" = list(
       descr = i18n$t("By quantiles (groups of equal size)"),
+      class = c("numeric", "double", "integer"),
       breaks = i18n$t("Breaks"),
       min = 2,
       max = 10
