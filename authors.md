@@ -12,7 +12,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/agdamsbo/FreesearchR/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/agdamsbo/FreesearchR/blob/v26.12.2/DESCRIPTION)
 
 Damsbo A (2026). *FreesearchR: Fast data analysis for clinicians*. R
 package version 26.12.2, <https://github.com/agdamsbo/FreesearchR>.
