@@ -30,11 +30,11 @@ FreesearchR:::session_data$platform |> knitr::kable()
 | collate | en_US.UTF-8 |
 | ctype | en_US.UTF-8 |
 | tz | Europe/Copenhagen |
-| date | 2026-12-08 |
+| date | 2026-12-14 |
 | rstudio | 2026.11.0+203 Montauk Daisy (desktop) |
 | pandoc | 3.10 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown) |
 | quarto | 1.9.38 @ /usr/local/bin/quarto |
-| FreesearchR | 26.12.3.261208 |
+| FreesearchR | 26.12.4.261214 |
 
 ## Libraries
 
@@ -68,6 +68,7 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | cardx             | 0.3.5         | 2026-11-28 | CRAN (R 4.5.2) |
 | caTools           | 1.18.5        | 2026-12-03 | CRAN (R 4.5.2) |
 | cellranger        | 1.1.0         | 2016-07-27 | CRAN (R 4.5.0) |
+| cffr              | 1.4.3         | 2026-11-10 | CRAN (R 4.5.2) |
 | checkmate         | 2.3.4         | 2026-02-03 | CRAN (R 4.5.2) |
 | class             | 7.3-24        | 2026-08-03 | CRAN (R 4.5.2) |
 | classInt          | 0.4-11        | 2025-01-08 | CRAN (R 4.5.0) |
@@ -77,7 +78,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | colorspace        | 2.1-4         | 2026-10-08 | CRAN (R 4.5.2) |
 | commonmark        | 2.0.0         | 2025-07-07 | CRAN (R 4.5.0) |
 | crayon            | 1.5.3         | 2024-06-20 | CRAN (R 4.5.0) |
-| credentials       | 2.0.3         | 2025-09-12 | CRAN (R 4.5.0) |
 | curl              | 8.2.0         | 2026-11-23 | CRAN (R 4.5.2) |
 | data.table        | 1.18.6.1      | 2026-08-24 | CRAN (R 4.5.2) |
 | datamods          | 1.5.3         | 2024-10-02 | CRAN (R 4.5.0) |
@@ -110,19 +110,16 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | foreach           | 1.5.2         | 2022-02-02 | CRAN (R 4.5.0) |
 | foreign           | 0.8-92        | 2026-10-17 | CRAN (R 4.5.2) |
 | Formula           | 1.2-6         | 2026-08-03 | CRAN (R 4.5.2) |
-| FreesearchR       | 26.12.3       | NA         | NA             |
+| FreesearchR       | 26.12.4       | NA         | NA             |
 | fs                | 2.1.0         | 2026-04-18 | CRAN (R 4.5.2) |
 | gdtools           | 0.6.0         | 2026-11-13 | CRAN (R 4.5.2) |
 | generics          | 0.1.4         | 2025-05-09 | CRAN (R 4.5.0) |
-| gert              | 2.5.0         | 2026-10-14 | CRAN (R 4.5.2) |
 | ggalluvial        | 0.12.6        | 2026-02-22 | CRAN (R 4.5.2) |
 | ggcorrplot        | 0.3.0         | 2026-07-24 | CRAN (R 4.5.2) |
 | ggforce           | 0.6.0         | 2026-11-25 | CRAN (R 4.5.2) |
 | ggplot2           | 4.0.5         | 2026-12-03 | CRAN (R 4.5.2) |
 | ggridges          | 0.5.7         | 2025-08-27 | CRAN (R 4.5.0) |
 | ggstats           | 0.14.0        | 2026-09-02 | CRAN (R 4.5.2) |
-| gh                | 1.6.1         | 2026-07-20 | CRAN (R 4.5.2) |
-| gitcreds          | 0.1.2         | 2022-09-08 | CRAN (R 4.5.0) |
 | glue              | 1.8.1         | 2026-04-17 | CRAN (R 4.5.2) |
 | gridExtra         | 2.3.1         | 2026-06-25 | CRAN (R 4.5.2) |
 | gt                | 1.4.0         | 2026-10-15 | CRAN (R 4.5.2) |
@@ -231,7 +228,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | stringi           | 1.8.9         | 2026-08-04 | CRAN (R 4.5.2) |
 | stringr           | 1.6.0         | 2025-11-04 | CRAN (R 4.5.0) |
 | stRoke            | 25.9.2        | 2025-09-30 | CRAN (R 4.5.0) |
-| sys               | 3.4.3         | 2024-10-04 | CRAN (R 4.5.0) |
 | systemfonts       | 1.3.5         | 2026-12-03 | CRAN (R 4.5.2) |
 | testthat          | 3.3.2         | 2026-01-11 | CRAN (R 4.5.2) |
 | textshaping       | 1.1.0         | 2026-11-20 | CRAN (R 4.5.2) |
