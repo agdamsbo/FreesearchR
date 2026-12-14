@@ -1,3 +1,7 @@
+# FreesearchR 26.12.4
+
+New version with reintroduction of basic 
+
 # FreesearchR 26.12.3
 
 And another go at the "New factor" interface. The previous version kept throwing errors. Now I have implemented a way more robust backbone.
