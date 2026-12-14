@@ -1,5 +1,10 @@
 # Changelog
 
+## FreesearchR 26.12.4
+
+New version with reintroduction of basic tracking. GDPR-respecting and
+minimal. Primarily for documenting app use for funding applications.
+
 ## FreesearchR 26.12.3
 
 And another go at the “New factor” interface. The previous version kept
