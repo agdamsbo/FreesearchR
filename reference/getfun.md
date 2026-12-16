@@ -95,6 +95,6 @@ getfun("stats::lm")
 #>         z$qr <- NULL
 #>     z
 #> }
-#> <bytecode: 0x5d99dd535de0>
+#> <bytecode: 0x5ee14a902f08>
 #> <environment: namespace:stats>
 ```
