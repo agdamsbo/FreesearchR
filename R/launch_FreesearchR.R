@@ -30,6 +30,13 @@ launch_FreesearchR <- function(
   check_app_version = TRUE,
   ...
 ) {
+  if (missingness_cutoff < 0 | missingness_cutoff > 100) {
+    message(
+      "missingness_cutoff should be between 0-100. Default of 30 was set."
+    )
+    missingness_cutoff <- 30
+  }
+
   Sys.setenv(
     INCLUDE_GLOBALENV = include_globalenv,
     MISSINGNESS_CUTOFF = missingness_cutoff,
