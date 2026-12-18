@@ -503,7 +503,6 @@ update_variables_datagrid <- function(
   selectionId = NULL,
   buttonId = NULL
 ) {
-
   data <- add_var_toset(data, "name", "New name")
   data <- add_var_toset(data, "class", "Select")
   data <- add_var_toset(data, "label", "New label")
@@ -756,7 +755,11 @@ convert_to <- function(
       setNames(list(expr(as.integer(!!sym(variable)))), variable)
     )
   } else if (identical(new_class, "date")) {
-    data[[variable]] <- as.Date(x = clean_date(data[[variable]]), ...)
+    data[[variable]] <- as.Date(
+      x = clean_date(data[[variable]]),
+      tryFormats = formats_date(),
+      ...
+    )
     attr(data, "code_03_convert") <- c(
       attr(data, "code_03_convert"),
       setNames(
@@ -769,7 +772,11 @@ convert_to <- function(
       )
     )
   } else if (identical(new_class, "datetime")) {
-    data[[variable]] <- as.POSIXct(x = data[[variable]], ...)
+    data[[variable]] <- as.POSIXct(
+      x = data[[variable]],
+      tryFormats = formats_datetime(),
+      ...
+    )
     attr(data, "code_03_convert") <- c(
       attr(data, "code_03_convert"),
       setNames(list(expr(as.POSIXct(!!sym(variable)))), variable)
@@ -782,6 +789,52 @@ convert_to <- function(
     )
   }
   return(data)
+}
+
+#' Recognised date formats to try for conversion
+#'
+#' @returns vector of recognised formats
+#' @export
+#'
+#' @examples
+#' as.Date(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20"),tryFormats=formats_date())
+#' as.Date(c("02-01-1992 01:00:20", "02-06-1992 03:00:20", "05-01-1992 01:20:20", "09-01-1992 08:20:20", "02-01-1999 21:20:20", "12-01-1992 03:02:20"),tryFormats=formats_date())
+#' as.Date(c("02-01-1992", "02-06-1992", "05-01-1992", "09-01-1992", "02-01-1999", "12-01-1992"),tryFormats=formats_date())
+#' as.Date(c("02-01-1992", "02-06-1992", "05-01-1992", "09-01-1992", "02-01-1999", "12-01-1992"),tryFormats=formats_date())
+#' as.Date(c("02.01.1992", "02.06.1992", "05.01.1992", "09.01.1992", "02.01.1999", "12.01.1992"),tryFormats=formats_date())
+#' as.Date(c("02/01/1992", "02/06/1992", "05/01/1992", "09/01/1992", "02/01/1999", "12/01/1992"),tryFormats=formats_date())
+#' as.Date(c("1992-02-01", "1992-02-06", "1992-05-01", "1992-09-01", "1999-02-01", "1992-12-01"),tryFormats=formats_date())
+#' as.Date(c("1992/02/01", "1992/02/06", "1992/05/01", "1992/09/01", "1999/02/01", "1992/12/01"),tryFormats=formats_date())
+formats_date <- function() {
+  c("%d-%m-%Y", "%Y-%m-%d", "%d/%m/%Y", "%Y/%m/%d", "%d.%m.%Y")
+}
+
+#' Recognised datetime formats to try for conversion
+#'
+#' @returns vector of recognised datetime formats to try for conversion
+#' @export
+#'
+#' @examples
+#' as.POSIXct(c("02-01-1992 01:00:20", "02-06-1992 03:00:20", "05-01-1992 01:20:20", "09-01-1992 08:20:20", "02-01-1999 21:20:20", "12-01-1992 03:02:20"),tryFormats=formats_datetime())
+#' as.POSIXct(c("1992-02-01 01:00:20", "1992-02-06 03:00:20", "1992-05-01 01:20:20", "1992-09-01 08:20:20", "1999-02-01 21:20:20", "1992-12-01 03:02:20"),tryFormats=formats_datetime())
+formats_datetime <- function() {
+  c(
+    "%d-%m-%Y %H:%M:%OS",
+    "%Y-%m-%d %H:%M:%OS",
+    "%d/%m/%Y %H:%M:%OS",
+    "%Y/%m/%d %H:%M:%OS",
+    "%d.%m.%Y %H:%M:%OS",
+    "%d-%m-%Y %H:%M",
+    "%Y-%m-%d %H:%M",
+    "%d/%m/%Y %H:%M",
+    "%Y/%m/%d %H:%M",
+    "%d.%m.%Y %H:%M",
+    "%d-%m-%Y",
+    "%Y-%m-%d",
+    "%d/%m/%Y",
+    "%Y/%m/%d",
+    "%d.%m.%Y"
+  )
 }
 
 
