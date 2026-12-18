@@ -6,6 +6,7 @@
 \usage{
 launch_FreesearchR(
   include_globalenv = TRUE,
+  missingness_cutoff = 30,
   data_limit_default = 1000,
   data_limit_upper = 1e+05,
   data_limit_lower = 1,
@@ -16,6 +17,8 @@ launch_FreesearchR(
 \arguments{
 \item{include_globalenv}{flag to include global env (local data) as option
 when loading data}
+
+\item{missingness_cutoff}{set default missing cutoff percentage. Default is 30.}
 
 \item{data_limit_default}{default data set observations limit}
 

@@ -85,11 +85,19 @@ ui_elements <- function(selection) {
               id = "file_import",
               layout_params = "dropdown",
               # title = "Choose a datafile to upload",
-              file_extensions = c(".csv", ".tsv", ".txt", ".xls", ".xlsx", ".rds", ".ods", ".dta"),
+              file_extensions = c(
+                ".csv",
+                ".tsv",
+                ".txt",
+                ".xls",
+                ".xlsx",
+                ".rds",
+                ".ods",
+                ".dta"
+              ),
               limit_default = DATA_LIMIT_DEFAULT,
               limit_lower = DATA_LIMIT_LOWER,
               limit_upper = DATA_LIMIT_UPPER
-
             )
           ),
           shiny::conditionalPanel(
@@ -124,7 +132,7 @@ ui_elements <- function(selection) {
               inputId = "modal_initial_view",
               label = i18n$t("Quick overview"),
               width = "100%",
-              icon = phosphoricons::ph("binoculars",weight = "bold"),
+              icon = phosphoricons::ph("binoculars", weight = "bold"),
               # icon = shiny::icon("binoculars"),
               disabled = FALSE
             ),
@@ -143,7 +151,7 @@ ui_elements <- function(selection) {
                   min = 0,
                   max = 100,
                   step = 5,
-                  value = 30,
+                  value = MISSINGNESS_CUTOFF,
                   format = shinyWidgets::wNumbFormat(decimals = 0),
                   color = datamods:::get_primary_color()
                 ),
@@ -169,7 +177,7 @@ ui_elements <- function(selection) {
               inputId = "act_start",
               label = i18n$t("Let's begin!"),
               width = "100%",
-              icon = phosphoricons::ph("play",weight = "bold"),
+              icon = phosphoricons::ph("play", weight = "bold"),
               # icon = shiny::icon("play"),
               disabled = TRUE
             ),
@@ -274,7 +282,8 @@ ui_elements <- function(selection) {
         # icon = shiny::icon("file-pen"),
         tags$h3(i18n$t("Subset, rename and convert variables")),
         fluidRow(shiny::column(
-          width = 9, shiny::tags$p(
+          width = 9,
+          shiny::tags$p(
             i18n$t(
               "Below, are several options for simple data manipulation like update variables by renaming, creating new labels (for nicer tables in the report) and changing variable classes (numeric, factor/categorical etc.)."
             ),
@@ -393,136 +402,138 @@ ui_elements <- function(selection) {
     #########  Descriptive analyses panel
     #########
     ##############################################################################
-    "describe" =
-      bslib::nav_menu(
-        title = i18n$t("Evaluate"),
-        icon = phosphoricons::ph("magnifying-glass", weight = "bold"),
-        # icon = shiny::icon("magnifying-glass-chart"),
-        value = "nav_describe",
-        # id = "navdescribe",
-        # bslib::navset_bar(
-        #   title = "",
-        bslib::nav_panel(
-          title = i18n$t("Characteristics"),
-          icon = phosphoricons::ph("table"),
-          # icon = bsicons::bs_icon("table"),
-          bslib::layout_sidebar(
-            sidebar = bslib::sidebar(
-              shiny::uiOutput(outputId = "data_info_nochar", inline = TRUE),
-              bslib::accordion(
-                id = "acc_chars",
-                open = "acc_chars",
-                multiple = FALSE,
-                bslib::accordion_panel(
-                  open = TRUE,
-                  value = "acc_pan_chars",
-                  title = "Settings",
-                  icon = phosphoricons::ph("table"),
-                  # icon = bsicons::bs_icon("table"),
-                  # vectorSelectInput(
-                  #   inputId = "baseline_theme",
-                  #   selected = "none",
-                  #   label = i18n$t("Select table theme"),
-                  #   choices = c(
-                  #     "The Journal of the American Medical Association" = "jama",
-                  #     "The Lancet"="lancet",
-                  #     "The New England Journal of Medicine" = "nejm",
-                  #     "The Quarterly Journal of Economics" = "qjecon")
-                  # ),
-                  shiny::uiOutput("detail_level"),
-                  shiny::uiOutput("strat_var"),
-                  shiny::helpText(
-                    i18n$t(
-                      "Only factor/categorical variables are available for stratification. Go back to the 'Prepare' tab to reclass a variable if it's not on the list."
-                    )
+    "describe" = bslib::nav_menu(
+      title = i18n$t("Evaluate"),
+      icon = phosphoricons::ph("magnifying-glass", weight = "bold"),
+      # icon = shiny::icon("magnifying-glass-chart"),
+      value = "nav_describe",
+      # id = "navdescribe",
+      # bslib::navset_bar(
+      #   title = "",
+      bslib::nav_panel(
+        title = i18n$t("Characteristics"),
+        icon = phosphoricons::ph("table"),
+        # icon = bsicons::bs_icon("table"),
+        bslib::layout_sidebar(
+          sidebar = bslib::sidebar(
+            shiny::uiOutput(outputId = "data_info_nochar", inline = TRUE),
+            bslib::accordion(
+              id = "acc_chars",
+              open = "acc_chars",
+              multiple = FALSE,
+              bslib::accordion_panel(
+                open = TRUE,
+                value = "acc_pan_chars",
+                title = "Settings",
+                icon = phosphoricons::ph("table"),
+                # icon = bsicons::bs_icon("table"),
+                # vectorSelectInput(
+                #   inputId = "baseline_theme",
+                #   selected = "none",
+                #   label = i18n$t("Select table theme"),
+                #   choices = c(
+                #     "The Journal of the American Medical Association" = "jama",
+                #     "The Lancet"="lancet",
+                #     "The New England Journal of Medicine" = "nejm",
+                #     "The Quarterly Journal of Economics" = "qjecon")
+                # ),
+                shiny::uiOutput("detail_level"),
+                shiny::uiOutput("strat_var"),
+                shiny::helpText(
+                  i18n$t(
+                    "Only factor/categorical variables are available for stratification. Go back to the 'Prepare' tab to reclass a variable if it's not on the list."
+                  )
+                ),
+                shiny::conditionalPanel(
+                  condition = "input.strat_var!='none'",
+                  shiny::radioButtons(
+                    inputId = "add_p",
+                    label = i18n$t("Compare strata?"),
+                    selected = "no",
+                    inline = TRUE,
+                    choices = list("No" = "no", "Yes" = "yes")
                   ),
-                  shiny::conditionalPanel(
-                    condition = "input.strat_var!='none'",
-                    shiny::radioButtons(
-                      inputId = "add_p",
-                      label = i18n$t("Compare strata?"),
-                      selected = "no",
-                      inline = TRUE,
-                      choices = list("No" = "no", "Yes" = "yes")
-                    ),
-                    # shiny::helpText(i18n$t("Option to perform statistical comparisons between strata in baseline table.")),
-                    shiny::br(),
-                    shiny::radioButtons(
-                      inputId = "add_diff",
-                      label = i18n$t("Include group differences"),
-                      selected = "no",
-                      inline = TRUE,
-                      choices = list("No" = "no", "Yes" = "yes")
-                    )
-                  ),
+                  # shiny::helpText(i18n$t("Option to perform statistical comparisons between strata in baseline table.")),
                   shiny::br(),
-                  shiny::actionButton(
-                    inputId = "act_eval",
-                    label = i18n$t("Evaluate"),
-                    width = "100%",
-                    icon = phosphoricons::ph("calculator",weight = "bold"),
-                    # icon = shiny::icon("calculator"),
-                    disabled = TRUE
-                  ),
-                  shiny::helpText(i18n$t(
-                    "Press 'Evaluate' to create the comparison table."
-                  ))
-                )
+                  shiny::radioButtons(
+                    inputId = "add_diff",
+                    label = i18n$t("Include group differences"),
+                    selected = "no",
+                    inline = TRUE,
+                    choices = list("No" = "no", "Yes" = "yes")
+                  )
+                ),
+                shiny::br(),
+                shiny::actionButton(
+                  inputId = "act_eval",
+                  label = i18n$t("Evaluate"),
+                  width = "100%",
+                  icon = phosphoricons::ph("calculator", weight = "bold"),
+                  # icon = shiny::icon("calculator"),
+                  disabled = TRUE
+                ),
+                shiny::helpText(i18n$t(
+                  "Press 'Evaluate' to create the comparison table."
+                ))
               )
-            ),
-            gt::gt_output(outputId = "table1")
-          )
-        ),
-        bslib::nav_panel(
-          title = i18n$t("Correlations"),
-          icon = phosphoricons::ph("graph"),
-          # icon = bsicons::bs_icon("bounding-box"),
-          bslib::layout_sidebar(
-            sidebar = bslib::sidebar(
-              # shiny::uiOutput(outputId = "data_info_nochar", inline = TRUE),
-              bslib::accordion(
-                id = "acc_cor",
-                open = "acc_chars",
-                multiple = FALSE,
-                bslib::accordion_panel(
-                  value = "acc_pan_cor",
-                  title = "Settings",
-                  icon = bsicons::bs_icon("bounding-box"),
-                  shiny::uiOutput("outcome_var_cor"),
-                  shiny::helpText(
-                    i18n$t(
-                      "To avoid evaluating the correlation of the outcome variable, this can be excluded from the plot or select 'none'."
-                    )
-                  ),
-                  shiny::br(),
-                  shinyWidgets::noUiSliderInput(
-                    inputId = "cor_cutoff",
-                    label = i18n$t("Correlation cut-off"),
-                    min = 0,
-                    max = 1,
-                    step = .01,
-                    value = .8,
-                    format = shinyWidgets::wNumbFormat(decimals = 2),
-                    color = datamods:::get_primary_color()
-                  ),
-                  shiny::helpText(i18n$t(
-                    "Set the cut-off for considered 'highly correlated'."
-                  ))
-                )
+            )
+          ),
+          gt::gt_output(outputId = "table1")
+        )
+      ),
+      bslib::nav_panel(
+        title = i18n$t("Correlations"),
+        icon = phosphoricons::ph("graph"),
+        # icon = bsicons::bs_icon("bounding-box"),
+        bslib::layout_sidebar(
+          sidebar = bslib::sidebar(
+            # shiny::uiOutput(outputId = "data_info_nochar", inline = TRUE),
+            bslib::accordion(
+              id = "acc_cor",
+              open = "acc_chars",
+              multiple = FALSE,
+              bslib::accordion_panel(
+                value = "acc_pan_cor",
+                title = "Settings",
+                icon = bsicons::bs_icon("bounding-box"),
+                shiny::uiOutput("outcome_var_cor"),
+                shiny::helpText(
+                  i18n$t(
+                    "To avoid evaluating the correlation of the outcome variable, this can be excluded from the plot or select 'none'."
+                  )
+                ),
+                shiny::br(),
+                shinyWidgets::noUiSliderInput(
+                  inputId = "cor_cutoff",
+                  label = i18n$t("Correlation cut-off"),
+                  min = 0,
+                  max = 1,
+                  step = .01,
+                  value = .8,
+                  format = shinyWidgets::wNumbFormat(decimals = 2),
+                  color = datamods:::get_primary_color()
+                ),
+                shiny::helpText(i18n$t(
+                  "Set the cut-off for considered 'highly correlated'."
+                ))
               )
-            ),
-            data_correlations_ui(id = "correlations", height = 600)
-          )
-        ),
-        do.call(bslib::nav_panel, c(
+            )
+          ),
+          data_correlations_ui(id = "correlations", height = 600)
+        )
+      ),
+      do.call(
+        bslib::nav_panel,
+        c(
           list(
             title = i18n$t("Missings"),
             icon = phosphoricons::ph("placeholder")
             # icon = bsicons::bs_icon("x-circle")
           ),
           data_missings_ui(id = "missingness", validation_ui("validation_mcar"))
-        ))
-      ),
+        )
+      )
+    ),
     ##############################################################################
     #########
     #########  Visuals panel
@@ -552,125 +563,124 @@ ui_elements <- function(selection) {
     #########  Regression analyses panel
     #########
     ##############################################################################
-    "analyze" =
-      bslib::nav_panel(
-        title = i18n$t("Regression"),
-        icon = phosphoricons::ph("calculator", weight = "bold"),
-        # icon = shiny::icon("calculator"),
-        value = "nav_analyses",
-        do.call(bslib::navset_card_tab, regression_ui("regression"))
-      ),
+    "analyze" = bslib::nav_panel(
+      title = i18n$t("Regression"),
+      icon = phosphoricons::ph("calculator", weight = "bold"),
+      # icon = shiny::icon("calculator"),
+      value = "nav_analyses",
+      do.call(bslib::navset_card_tab, regression_ui("regression"))
+    ),
     ##############################################################################
     #########
     #########  Download panel
     #########
     ##############################################################################
-    "download" =
-      bslib::nav_panel(
-        title = i18n$t("Download"),
-        icon = phosphoricons::ph("download-simple", weight = "bold"),
-        # icon = shiny::icon("download"),
-        value = "nav_download",
-        shiny::fluidRow(
-          shiny::column(width = 2),
-          shiny::column(
-            width = 8,
-            shiny::h4(i18n$t("Analysis validation")),
-            validation_ui("validation_all"),
-            shiny::fluidRow(
-              shiny::column(
-                width = 6,
-                shiny::h4(i18n$t("Report")),
-                shiny::helpText(
-                  i18n$t(
-                    "Choose your favourite output file format for further work, and download, when the analyses are done."
-                  )
-                ),
-                shiny::br(),
-                shiny::br(),
-                shiny::selectInput(
-                  inputId = "output_type",
-                  label = "Output format",
-                  selected = NULL,
-                  choices = list(
-                    "MS Word" = "docx",
-                    "LibreOffice" = "odt"
-                    # ,
-                    # "PDF" = "pdf",
-                    # "All the above" = "all"
-                  )
-                ),
-                shiny::br(),
-                # Button
-                shiny::downloadButton(
-                  outputId = "report",
-                  label = "Download report",
-                  icon = phosphoricons::ph("arrow-fat-down")
-                  # icon = shiny::icon("download")
-                ),
-                shiny::br()
-                # shiny::helpText("If choosing to output to MS Word, please note, that when opening the document, two errors will pop-up. Choose to repair and choose not to update references. The issue is being worked on. You can always choose LibreOffice instead."),
-              ),
-              shiny::column(
-                width = 6,
-                shiny::h4("Data"),
-                shiny::helpText(
-                  "Choose your favourite output data format to download the modified data."
-                ),
-                shiny::br(),
-                shiny::br(),
-                shiny::selectInput(
-                  inputId = "data_type",
-                  label = "Data format",
-                  selected = NULL,
-                  choices = list(
-                    "R" = "rds",
-                    "stata" = "dta",
-                    "CSV" = "csv"
-                  )
-                ),
-                shiny::helpText("No metadata is saved when exporting to csv."),
-                shiny::br(),
-                shiny::br(),
-                # Button
-                shiny::downloadButton(
-                  outputId = "data_modified",
-                  label = "Download data",
-                  icon = phosphoricons::ph("arrow-fat-down")
-                  # icon = shiny::icon("download")
+    "download" = bslib::nav_panel(
+      title = i18n$t("Download"),
+      icon = phosphoricons::ph("download-simple", weight = "bold"),
+      # icon = shiny::icon("download"),
+      value = "nav_download",
+      shiny::fluidRow(
+        shiny::column(width = 2),
+        shiny::column(
+          width = 8,
+          shiny::h4(i18n$t("Analysis validation")),
+          validation_ui("validation_all"),
+          shiny::fluidRow(
+            shiny::column(
+              width = 6,
+              shiny::h4(i18n$t("Report")),
+              shiny::helpText(
+                i18n$t(
+                  "Choose your favourite output file format for further work, and download, when the analyses are done."
                 )
+              ),
+              shiny::br(),
+              shiny::br(),
+              shiny::selectInput(
+                inputId = "output_type",
+                label = "Output format",
+                selected = NULL,
+                choices = list(
+                  "MS Word" = "docx",
+                  "LibreOffice" = "odt"
+                  # ,
+                  # "PDF" = "pdf",
+                  # "All the above" = "all"
+                )
+              ),
+              shiny::br(),
+              # Button
+              shiny::downloadButton(
+                outputId = "report",
+                label = "Download report",
+                icon = phosphoricons::ph("arrow-fat-down")
+                # icon = shiny::icon("download")
+              ),
+              shiny::br()
+              # shiny::helpText("If choosing to output to MS Word, please note, that when opening the document, two errors will pop-up. Choose to repair and choose not to update references. The issue is being worked on. You can always choose LibreOffice instead."),
+            ),
+            shiny::column(
+              width = 6,
+              shiny::h4("Data"),
+              shiny::helpText(
+                "Choose your favourite output data format to download the modified data."
+              ),
+              shiny::br(),
+              shiny::br(),
+              shiny::selectInput(
+                inputId = "data_type",
+                label = "Data format",
+                selected = NULL,
+                choices = list(
+                  "R" = "rds",
+                  "stata" = "dta",
+                  "CSV" = "csv"
+                )
+              ),
+              shiny::helpText("No metadata is saved when exporting to csv."),
+              shiny::br(),
+              shiny::br(),
+              # Button
+              shiny::downloadButton(
+                outputId = "data_modified",
+                label = "Download data",
+                icon = phosphoricons::ph("arrow-fat-down")
+                # icon = shiny::icon("download")
+              )
+            )
+          ),
+          shiny::br(),
+          shiny::br(),
+          shiny::h4("Code snippets"),
+          shiny::tags$p(
+            "Below are the code bits used to create the final data set and the main analyses."
+          ),
+          shiny::tags$p(
+            "This can be used as a starting point for learning to code and for reproducibility."
+          ),
+          shiny::tagList(lapply(
+            paste0(
+              "code_",
+              c(
+                "import",
+                "format",
+                "data",
+                "variables",
+                "filter",
+                "table1",
+                "univariable",
+                "multivariable"
               )
             ),
-            shiny::br(),
-            shiny::br(),
-            shiny::h4("Code snippets"),
-            shiny::tags$p(
-              "Below are the code bits used to create the final data set and the main analyses."
-            ),
-            shiny::tags$p(
-              "This can be used as a starting point for learning to code and for reproducibility."
-            ),
-            shiny::tagList(lapply(
-              paste0(
-                "code_",
-                c(
-                  "import",
-                  "format",
-                  "data",
-                  "variables",
-                  "filter",
-                  "table1",
-                  "univariable",
-                  "multivariable"
-                )
-              ), \(.x)shiny::htmlOutput(outputId = .x)
-            )),
-            shiny::tags$br(),
-            shiny::br()
-          ),
-          shiny::column(width = 2)
-        )
-      ),
+            \(.x) shiny::htmlOutput(outputId = .x)
+          )),
+          shiny::tags$br(),
+          shiny::br()
+        ),
+        shiny::column(width = 2)
+      )
+    ),
     ##############################################################################
     #########
     #########  Feedback link
@@ -714,7 +724,6 @@ ui_elements <- function(selection) {
     out
   }
 }
-
 
 # ls <- list("home"=1:4,
 #            "test"=1:4)

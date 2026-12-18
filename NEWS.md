@@ -1,3 +1,8 @@
+# FreesearchR 26.12.5
+
+*FIX* better date and datetime support
+*NEW* pre-specify default missingness cutoff when launching locally
+
 # FreesearchR 26.12.4
 
 New version with reintroduction of basic tracking. GDPR-respecting and minimal. Primarily for documenting app use for funding applications.

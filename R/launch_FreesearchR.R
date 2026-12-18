@@ -5,6 +5,7 @@
 #'
 #' @param include_globalenv flag to include global env (local data) as option
 #' when loading data
+#' @param missingness_cutoff set default missing cutoff percentage. Default is 30.
 #' @param data_limit_default default data set observations limit
 #' @param data_limit_upper data set observations upper limit
 #' @param data_limit_lower data set observations lower limit
@@ -20,14 +21,18 @@
 #' data(mtcars)
 #' launch_FreesearchR(launch.browser = TRUE, check_app_version=TRUE)
 #' }
-launch_FreesearchR <- function(include_globalenv = TRUE,
-                               data_limit_default = 1000,
-                               data_limit_upper = 100000,
-                               data_limit_lower = 1,
-                               check_app_version = TRUE,
-                               ...) {
+launch_FreesearchR <- function(
+  include_globalenv = TRUE,
+  missingness_cutoff = 30,
+  data_limit_default = 1000,
+  data_limit_upper = 100000,
+  data_limit_lower = 1,
+  check_app_version = TRUE,
+  ...
+) {
   Sys.setenv(
     INCLUDE_GLOBALENV = include_globalenv,
+    MISSINGNESS_CUTOFF = missingness_cutoff,
     DATA_LIMIT_DEFAULT = data_limit_default,
     DATA_LIMIT_UPPER = data_limit_upper,
     DATA_LIMIT_LOWER = data_limit_lower,
@@ -36,8 +41,10 @@ launch_FreesearchR <- function(include_globalenv = TRUE,
 
   appDir <- system.file("apps", "FreesearchR", package = "FreesearchR")
   if (appDir == "") {
-    stop("Could not find the app directory. Try re-installing `FreesearchR`.",
-         call. = FALSE)
+    stop(
+      "Could not find the app directory. Try re-installing `FreesearchR`.",
+      call. = FALSE
+    )
   }
 
   a <- shiny::runApp(appDir = paste0(appDir, "/app.R"), ...)
@@ -51,8 +58,12 @@ get_config <- function(var_name, default = NULL) {
 
   # Only use env var if it is explicitly set and non-empty
   if (!is.na(val) && nzchar(trimws(val))) {
-    if (is.logical(default)) return(to_logical(val))
-    if (is.numeric(default)) return(as.numeric(val))
+    if (is.logical(default)) {
+      return(to_logical(val))
+    }
+    if (is.numeric(default)) {
+      return(as.numeric(val))
+    }
     return(val)
   }
 
@@ -64,12 +75,19 @@ get_config <- function(var_name, default = NULL) {
 }
 
 to_logical <- function(x) {
-  result <- switch(tolower(trimws(as.character(x))),
-                   "true"  = , "1" = , "yes" = TRUE,
-                   "false" = , "0" = , "no"  = FALSE,
-                   NA
+  result <- switch(
+    tolower(trimws(as.character(x))),
+    "true" = ,
+    "1" = ,
+    "yes" = TRUE,
+    "false" = ,
+    "0" = ,
+    "no" = FALSE,
+    NA
   )
-  if (is.na(result)) stop(paste("Cannot coerce to logical:", x))
+  if (is.na(result)) {
+    stop(paste("Cannot coerce to logical:", x))
+  }
   result
 }
 
@@ -77,41 +95,53 @@ to_logical <- function(x) {
 ## File loader - based on the module, uses hard coded default values
 load_file <- function(path) {
   read_fns <- list(
-    ods  = "import_ods",
-    dta  = "import_dta",
-    csv  = "import_delim",
-    tsv  = "import_delim",
-    txt  = "import_delim",
-    xls  = "import_xls",
+    ods = "import_ods",
+    dta = "import_dta",
+    csv = "import_delim",
+    tsv = "import_delim",
+    txt = "import_delim",
+    xls = "import_xls",
     xlsx = "import_xls",
-    rds  = "import_rds"
+    rds = "import_rds"
   )
 
   ext <- tolower(tools::file_ext(path))
 
   if (!ext %in% names(read_fns)) {
-    message("Unsupported file type, skipping: ", basename(path), " (.", ext, ")")
+    message(
+      "Unsupported file type, skipping: ",
+      basename(path),
+      " (.",
+      ext,
+      ")"
+    )
     return(NULL)
   }
 
   read_fn <- read_fns[[ext]]
 
   parameters <- list(
-    file     = path,
-    sheet    = 1,
-    skip     = 0,
-    dec      = ".",
+    file = path,
+    sheet = 1,
+    skip = 0,
+    dec = ".",
     encoding = "unknown"
   )
 
   # Trim parameters to only those accepted by the target function
-  parameters <- parameters[which(names(parameters) %in% rlang::fn_fmls_names(get(read_fn)))]
+  parameters <- parameters[which(
+    names(parameters) %in% rlang::fn_fmls_names(get(read_fn))
+  )]
 
   result <- tryCatch(
     rlang::exec(read_fn, !!!parameters),
     error = function(e) {
       # Fall back to rio::import
-      message("Primary loader failed for ", basename(path), ", trying rio::import")
+      message(
+        "Primary loader failed for ",
+        basename(path),
+        ", trying rio::import"
+      )
       tryCatch(
         rio::import(path),
         error = function(e2) {
@@ -143,14 +173,19 @@ load_folder <- function(folder = "/app/data", envir = .GlobalEnv) {
     return(invisible(NULL))
   }
 
-  loaded <- vapply(files, function(file) {
-    result <- load_file(file)
-    if (is.null(result))
-      return(FALSE)
-    name <- tools::file_path_sans_ext(basename(file))
-    assign(name, default_parsing(result), envir = envir)
-    TRUE
-  }, logical(1))
+  loaded <- vapply(
+    files,
+    function(file) {
+      result <- load_file(file)
+      if (is.null(result)) {
+        return(FALSE)
+      }
+      name <- tools::file_path_sans_ext(basename(file))
+      assign(name, default_parsing(result), envir = envir)
+      TRUE
+    },
+    logical(1)
+  )
 
   message(sprintf(
     "Loaded %d/%d files from %s",
