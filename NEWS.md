@@ -1,8 +1,15 @@
 # FreesearchR 26.12.5
 
 *FIX* better date and datetime formats support
+
 *NEW* pre-specify default missingness cutoff when launching locally
+
 *NEW* running locally, if include_globalenv is set TRUE, the source selection will default to the global env.
+
+*FIX* adjusted the layout of the bar plots.
+
+*FIX* revisited the "New factor" code output, which did not work. Now uses an rlang-based expression evaluation for better consistency. This was a long time coming.
+
 
 # FreesearchR 26.12.4
 
@@ -22,13 +29,17 @@ Changed the tagline to "Fast data analysis for clinicians", not to suggest data 
 
 A few fixes were also included:
 *FIX* Correctly allow plotting of datetime type data (was misspelled datatime).
+
 *FIX* Allow one plot type for sequential data, which should really not be used, as this will typically be the ID.
+
 *DOCS* cut_types() are better documented for publishing in the FreesearchR knowledgebese at knowledge.freesearchr.org.
 
 # FreesearchR 26.12.1
 
 *FIX* Updated cut function to better handle datetime objects. Updated week cut to return week numbers. Overall overhaul to the New factor function.
+
 *NEW* Banner with latest version always showing, including link to latest changes.
+
 *FIX* Fixed filter function to correctly pipe data through on new factors or edited data.
 
 # FreesearchR 26.6.1

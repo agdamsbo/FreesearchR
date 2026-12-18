@@ -1,3 +1,5 @@
+## This module has currently not been implemented
+
 plot_download_ui <- regression_ui <- function(id, ...) {
   ns <- shiny::NS(id)
 
@@ -20,6 +22,16 @@ plot_download_ui <- regression_ui <- function(id, ...) {
       value = 100,
       step = 1,
       format = shinyWidgets::wNumbFormat(decimals = 0),
+      color = datamods:::get_primary_color()
+    ),
+    shinyWidgets::noUiSliderInput(
+      inputId = ns("plot_scale"),
+      label = "Plot scale",
+      min = 0.1,
+      max = 5,
+      value = 2,
+      step = .1,
+      format = shinyWidgets::wNumbFormat(decimals = 1),
       color = datamods:::get_primary_color()
     ),
     shiny::selectInput(
@@ -45,10 +57,7 @@ plot_download_ui <- regression_ui <- function(id, ...) {
   )
 }
 
-plot_download_server <- function(id,
-                                 data,
-                                 file_name = "reg_plot",
-                                 ...) {
+plot_download_server <- function(id, data, file_name = "reg_plot", ...) {
   shiny::moduleServer(
     id = id,
     module = function(input, output, session) {
@@ -65,7 +74,7 @@ plot_download_server <- function(id,
               height = input$plot_height,
               dpi = 300,
               units = "mm",
-              scale = 2
+              scale = input$plot_scale
             )
           })
         }
@@ -76,7 +85,6 @@ plot_download_server <- function(id,
 
 
 plot_download_demo_app <- function() {
-
   ui <- bslib::page_fillable(
     title = "Plot Download Demo",
     bslib::layout_sidebar(
@@ -92,9 +100,11 @@ plot_download_demo_app <- function() {
   )
 
   server <- function(input, output, session) {
-
     # Create a sample ggplot
-    sample_plot <- ggplot2::ggplot(mtcars, ggplot2::aes(x = wt, y = mpg, color = factor(cyl))) +
+    sample_plot <- ggplot2::ggplot(
+      mtcars,
+      ggplot2::aes(x = wt, y = mpg, color = factor(cyl))
+    ) +
       ggplot2::geom_point(size = 3) +
       ggplot2::geom_smooth(method = "lm", se = TRUE) +
       ggplot2::labs(

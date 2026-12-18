@@ -38,18 +38,20 @@
 #     verbose     = TRUE
 #   )
 
-
 # -- Internal helpers ----------------------------------------------------------
 
 #' Check internet connectivity
 #'
 #' @return Logical; TRUE if an internet connection is available.
 .has_internet <- function() {
-  tryCatch({
-    con <- url("https://api.github.com", open = "r")
-    close(con)
-    TRUE
-  }, error = function(e) FALSE)
+  tryCatch(
+    {
+      con <- url("https://api.github.com", open = "r")
+      close(con)
+      TRUE
+    },
+    error = function(e) FALSE
+  )
 }
 
 
@@ -67,20 +69,25 @@
     github_repo
   )
 
-  tryCatch({
-    response  <- readLines(url(api_url), warn = FALSE)
-    json_text <- paste(response, collapse = "")
+  tryCatch(
+    {
+      response <- readLines(url(api_url), warn = FALSE)
+      json_text <- paste(response, collapse = "")
 
-    tag <- regmatches(
-      json_text,
-      regexpr('"tag_name"\\s*:\\s*"([^"]+)"', json_text)
-    )
+      tag <- regmatches(
+        json_text,
+        regexpr('"tag_name"\\s*:\\s*"([^"]+)"', json_text)
+      )
 
-    if (length(tag) == 0 || nchar(tag) == 0) return(NULL)
+      if (length(tag) == 0 || nchar(tag) == 0) {
+        return(NULL)
+      }
 
-    # Strip a leading "v" if present (e.g. "v1.2.0" -> "1.2.0")
-    sub('^"tag_name"\\s*:\\s*"v?([^"]+)"$', "\\1", tag)
-  }, error = function(e) NULL)
+      # Strip a leading "v" if present (e.g. "v1.2.0" -> "1.2.0")
+      sub('^"tag_name"\\s*:\\s*"v?([^"]+)"$', "\\1", tag)
+    },
+    error = function(e) NULL
+  )
 }
 
 
@@ -101,7 +108,6 @@
 #' @return A character string with the version (e.g. "1.1.0"), or NULL if
 #'   neither strategy succeeds.
 .resolve_app_version <- function(package_name, app_version = NULL) {
-
   # Strategy 1: installed package
   v <- tryCatch(
     as.character(utils::packageVersion(package_name)),
@@ -132,12 +138,13 @@
 #' @param github_repo      Repository name.
 #'
 #' @return A \code{shinyWidgets::alert()} UI element.
-.build_version_alert <- function(current,
-                                 latest,
-                                 update_available,
-                                 github_user,
-                                 github_repo) {
-
+.build_version_alert <- function(
+  current,
+  latest,
+  update_available,
+  github_user,
+  github_repo
+) {
   repo_url <- sprintf(
     "https://github.com/%s/%s/releases/latest",
     github_user,
@@ -153,14 +160,20 @@
           "Running version %s. Could not reach GitHub to check for updates.",
           current
         ),
-        status      = "warning",
+        status = "warning",
         dismissible = TRUE
       )
     )
   }
 
   changelog_link <- a(
-    href = paste0("https://github.com/", github_user, "/", github_repo, "/blob/main/NEWS.md"),
+    href = paste0(
+      "https://github.com/",
+      github_user,
+      "/",
+      github_repo,
+      "/releases"
+    ),
     target = "_blank",
     "View recent changes."
   )
@@ -170,13 +183,14 @@
       tags$b("Update available! "),
       sprintf(
         "You are running version %s. Version %s is available on GitHub.",
-        current, latest
+        current,
+        latest
       ),
       " ",
       tags$a(href = repo_url, target = "_blank", "View release."),
       " ",
       changelog_link,
-      status      = "warning",
+      status = "warning",
       dismissible = TRUE
     )
   } else {
@@ -185,11 +199,12 @@
       tags$b("Up to date. "),
       sprintf(
         "You are running version %s, which matches the latest release (%s).",
-        current, latest
+        current,
+        latest
       ),
       " ",
       changelog_link,
-      status      = "success",
+      status = "success",
       dismissible = TRUE
     )
   }
@@ -251,11 +266,12 @@
 #'   verbose     = TRUE
 #' )
 #' }
-check_app_version <- function(github_user,
-                              github_repo,
-                              app_version = NULL,
-                              verbose     = FALSE) {
-
+check_app_version <- function(
+  github_user,
+  github_repo,
+  app_version = NULL,
+  verbose = FALSE
+) {
   # -- 1. Resolve current version ----------------------------------------------
   local_version <- .resolve_app_version(github_repo, app_version)
   if (is.null(local_version)) {
@@ -274,11 +290,11 @@ check_app_version <- function(github_user,
 
     if (verbose) {
       return(.build_version_alert(
-        current          = local_version,
-        latest           = NULL,
+        current = local_version,
+        latest = NULL,
         update_available = FALSE,
-        github_user      = github_user,
-        github_repo      = github_repo
+        github_user = github_user,
+        github_repo = github_repo
       ))
     }
 
@@ -292,11 +308,11 @@ check_app_version <- function(github_user,
 
     if (verbose) {
       return(.build_version_alert(
-        current          = local_version,
-        latest           = NULL,
+        current = local_version,
+        latest = NULL,
         update_available = FALSE,
-        github_user      = github_user,
-        github_repo      = github_repo
+        github_user = github_user,
+        github_repo = github_repo
       ))
     }
 
@@ -306,12 +322,14 @@ check_app_version <- function(github_user,
   message(sprintf("[version_check] Latest GitHub release: %s", latest_version))
 
   # -- 4. Compare versions -----------------------------------------------------
-  update_available <- numeric_version(latest_version) > numeric_version(local_version)
+  update_available <- numeric_version(latest_version) >
+    numeric_version(local_version)
 
   if (update_available) {
     message(sprintf(
       "[version_check] Update available: %s -> %s",
-      local_version, latest_version
+      local_version,
+      latest_version
     ))
   } else {
     message(sprintf("[version_check] App is up to date (%s).", local_version))
@@ -325,11 +343,11 @@ check_app_version <- function(github_user,
   if (update_available || verbose) {
     # Build the base banner
     banner <- .build_version_alert(
-      current          = local_version,
-      latest           = latest_version,
+      current = local_version,
+      latest = latest_version,
       update_available = update_available,
-      github_user      = github_user,
-      github_repo      = github_repo
+      github_user = github_user,
+      github_repo = github_repo
     )
 
     return(banner)

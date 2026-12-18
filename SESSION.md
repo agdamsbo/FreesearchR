@@ -11,11 +11,11 @@
 |collate     |en_US.UTF-8                                                                                       |
 |ctype       |en_US.UTF-8                                                                                       |
 |tz          |Europe/Copenhagen                                                                                 |
-|date        |2026-12-16                                                                                        |
+|date        |2026-12-18                                                                                        |
 |rstudio     |2026.11.0+203 Montauk Daisy (desktop)                                                             |
 |pandoc      |3.10 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown) |
 |quarto      |1.9.38 @ /usr/local/bin/quarto                                                                    |
-|FreesearchR |26.12.4.261216                                                                                    |
+|FreesearchR |26.12.5.261218                                                                                    |
                                                                                 
                                                                                 
 --------------------------------------------------------------------------------
@@ -26,6 +26,8 @@
 |apexcharter       |0.5.1         |2026-09-23 |CRAN (R 4.5.2) |
 |askpass           |1.2.1         |2024-10-04 |CRAN (R 4.5.0) |
 |assertthat        |0.2.1         |2019-03-21 |CRAN (R 4.5.0) |
+|attachment        |1.2.0         |2026-09-30 |CRAN (R 4.5.2) |
+|attempt           |0.3.1         |2020-05-03 |CRAN (R 4.5.0) |
 |backports         |1.5.1         |2026-04-03 |CRAN (R 4.5.2) |
 |base64enc         |0.1-6         |2026-02-02 |CRAN (R 4.5.2) |
 |bayestestR        |0.20.0        |2026-10-16 |CRAN (R 4.5.2) |
@@ -44,6 +46,7 @@
 |cardx             |0.3.5         |2026-11-28 |CRAN (R 4.5.2) |
 |caTools           |1.18.5        |2026-12-03 |CRAN (R 4.5.2) |
 |cellranger        |1.1.0         |2016-07-27 |CRAN (R 4.5.0) |
+|cffr              |1.4.3         |2026-11-10 |CRAN (R 4.5.2) |
 |checkmate         |2.3.4         |2026-02-03 |CRAN (R 4.5.2) |
 |class             |7.3-24        |2026-08-03 |CRAN (R 4.5.2) |
 |classInt          |0.4-11        |2025-01-08 |CRAN (R 4.5.0) |
@@ -62,6 +65,7 @@
 |devtools          |2.5.2         |2026-04-30 |CRAN (R 4.5.2) |
 |DHARMa            |0.5.1         |2026-11-07 |CRAN (R 4.5.2) |
 |digest            |0.6.39        |2025-11-19 |CRAN (R 4.5.2) |
+|dockerfiler       |1.0.0         |2026-05-14 |CRAN (R 4.5.2) |
 |doParallel        |1.0.17        |2022-02-07 |CRAN (R 4.5.0) |
 |dplyr             |1.2.1         |2026-04-03 |CRAN (R 4.5.2) |
 |DT                |0.34.0        |2025-09-02 |CRAN (R 4.5.0) |
@@ -84,7 +88,7 @@
 |foreach           |1.5.2         |2022-02-02 |CRAN (R 4.5.0) |
 |foreign           |0.8-92        |2026-10-17 |CRAN (R 4.5.2) |
 |Formula           |1.2-6         |2026-08-03 |CRAN (R 4.5.2) |
-|FreesearchR       |26.12.4       |NA         |NA             |
+|FreesearchR       |26.12.5       |NA         |NA             |
 |fs                |2.1.0         |2026-04-18 |CRAN (R 4.5.2) |
 |gdtools           |0.6.0         |2026-11-13 |CRAN (R 4.5.2) |
 |generics          |0.1.4         |2025-05-09 |CRAN (R 4.5.0) |
@@ -113,6 +117,7 @@
 |iterators         |1.0.14        |2022-02-05 |CRAN (R 4.5.0) |
 |jquerylib         |0.1.4         |2021-04-26 |CRAN (R 4.5.0) |
 |jsonlite          |2.0.0         |2025-03-27 |CRAN (R 4.5.0) |
+|jsonvalidate      |1.5.0         |2025-02-07 |CRAN (R 4.5.0) |
 |KernSmooth        |2.23-27       |2026-08-12 |CRAN (R 4.5.2) |
 |keyring           |1.4.1         |2025-06-15 |CRAN (R 4.5.0) |
 |knitr             |1.52          |2026-09-06 |CRAN (R 4.5.2) |
@@ -139,6 +144,7 @@
 |openssl           |2.6.0         |2026-11-17 |CRAN (R 4.5.2) |
 |openxlsx2         |1.31          |2026-11-07 |CRAN (R 4.5.2) |
 |otel              |0.3.0         |2026-11-07 |CRAN (R 4.5.2) |
+|pak               |0.11.2        |2026-11-07 |CRAN (R 4.5.2) |
 |parameters        |0.31.0        |2026-12-01 |CRAN (R 4.5.2) |
 |patchwork         |1.3.2         |2025-08-25 |CRAN (R 4.5.0) |
 |pbmcapply         |1.5.1         |2022-04-28 |CRAN (R 4.5.0) |
@@ -161,6 +167,7 @@
 |R6                |2.6.1         |2025-02-15 |CRAN (R 4.5.0) |
 |ragg              |1.5.2         |2026-03-23 |CRAN (R 4.5.2) |
 |rankinPlot        |1.2.0         |2026-10-09 |CRAN (R 4.5.2) |
+|rappdirs          |0.3.4         |2026-01-17 |CRAN (R 4.5.2) |
 |rbibutils         |2.4.1         |2026-01-21 |CRAN (R 4.5.2) |
 |RColorBrewer      |1.1-3         |2022-04-03 |CRAN (R 4.5.0) |
 |Rcpp              |1.1.2         |2026-07-05 |CRAN (R 4.5.2) |
@@ -174,6 +181,7 @@
 |REDCapCAST        |26.12.2       |2026-12-03 |CRAN (R 4.5.2) |
 |REDCapR           |1.7.0         |2026-08-20 |CRAN (R 4.5.2) |
 |reformulas        |0.4.4         |2026-02-02 |CRAN (R 4.5.2) |
+|remotes           |2.5.0         |2024-03-17 |CRAN (R 4.5.0) |
 |rempsyc           |0.2.0         |2025-09-15 |CRAN (R 4.5.0) |
 |renv              |1.3.1         |2026-10-06 |CRAN (R 4.5.2) |
 |reshape2          |1.4.5         |2025-11-12 |CRAN (R 4.5.0) |
@@ -193,6 +201,7 @@
 |sessioninfo       |1.2.4         |2026-06-04 |CRAN (R 4.5.2) |
 |shiny             |1.15.0        |2026-11-20 |CRAN (R 4.5.2) |
 |shiny.i18n        |0.3.0         |2023-01-16 |CRAN (R 4.5.0) |
+|shiny2docker      |0.0.4         |2026-05-15 |CRAN (R 4.5.2) |
 |shinybusy         |0.4.0         |2026-12-01 |CRAN (R 4.5.2) |
 |shinyjs           |2.1.1         |2026-01-15 |CRAN (R 4.5.2) |
 |shinyTime         |1.0.3         |2022-08-19 |CRAN (R 4.5.0) |
@@ -215,6 +224,7 @@
 |tzdb              |0.5.0         |2025-03-15 |CRAN (R 4.5.0) |
 |usethis           |3.2.2         |2026-09-10 |CRAN (R 4.5.2) |
 |uuid              |1.2-2         |2026-01-23 |CRAN (R 4.5.2) |
+|V8                |8.3.0         |2026-11-20 |CRAN (R 4.5.2) |
 |vctrs             |0.7.3         |2026-04-11 |CRAN (R 4.5.2) |
 |viridis           |0.6.5         |2024-01-29 |CRAN (R 4.5.0) |
 |viridisLite       |0.4.3         |2026-02-04 |CRAN (R 4.5.2) |
@@ -225,4 +235,5 @@
 |xml2              |1.6.0         |2026-06-22 |CRAN (R 4.5.2) |
 |xtable            |1.8-8         |2026-02-22 |CRAN (R 4.5.2) |
 |yaml              |2.3.12        |2025-12-10 |CRAN (R 4.5.2) |
+|yesno             |0.1.3         |2024-07-26 |CRAN (R 4.5.0) |
 |zip               |3.0.2         |2026-08-04 |CRAN (R 4.5.2) |

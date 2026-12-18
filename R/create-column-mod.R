@@ -409,7 +409,8 @@ try_compute_column <- function(
   code <- if (!isTruthy(by)) {
     rlang::call2(
       "mutate",
-      !!!rlang::set_names(list(rlang::parse_expr(expression)), name)
+      !!!rlang::set_names(list(rlang::parse_expr(expression)), name),
+      .ns = "dplyr"
     )
   } else {
     rlang::call2(

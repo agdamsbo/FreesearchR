@@ -63,7 +63,7 @@ If you're working with data in R, **FreesearchR** is a quick and easy tool for e
 
 All the variables specified above can also be passed to the app on launch from R. Set DATA_LIMIT_UPPER=0 to remove upper data limit. This limit is set to protect the online app version from choking and crashing on large data sets.
 
-For advanced use and deployment, [see the FreesearchR knowledgebase](https://kb.freesearchr.org/advanced/advanced.html).
+For advanced use and deployment, [see the FreesearchR knowledgebase](https://kb.freesearchr.org/app/advanced.html).
 
 ## Code of Conduct
 

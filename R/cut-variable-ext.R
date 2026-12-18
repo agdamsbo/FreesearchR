@@ -358,7 +358,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         breaks <- if (is.null(spec$breaks)) method else unique(brks$brks)
 
         parameters <- list(
-          x = data[[variable]],
+          x = sym(variable),
           breaks = breaks,
           include.lowest = input$include_lowest,
           right = input$right
@@ -374,43 +374,62 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           )
         }
 
-        new_variable <- tryCatch(
-          {
-            suppressWarnings(
-              rlang::exec(cut_var, !!!parameters)
-            )
-          },
-          error = function(e) {
-            showNotification(conditionMessage(e), type = "error", duration = 5)
-            NULL
-          }
+        new_var_name <- unique_names(
+          paste0(variable, "_cut"),
+          existing = names(data)
         )
 
-        req(new_variable)
+        req(parameters)
 
-        data <- append_column(
-          data,
-          column = new_variable,
-          name = unique_names(paste0(variable, "_cut"), existing = names(data)),
-          index = "right"
-        )
-
-        code <- rlang::call2(
-          "append_column",
-          !!!list(
-            column = rlang::call2(
-              "cut_var",
-              !!!modifyList(
-                parameters,
-                list(x = as.symbol(paste0("data$", variable)))
-              ),
-              .ns = "FreesearchR"
-            ),
-            name = paste0(variable, "_cut"),
-            index = "right"
-          ),
+        ## This approach ensures same expression evaluated and as code output
+        ## for better consistency
+        expression <- rlang::call2(
+          "cut_var",
+          !!!parameters,
           .ns = "FreesearchR"
         )
+
+        result <- try(
+          rlang::eval_tidy(expression, data = data),
+          silent = TRUE
+        )
+
+        # new_cut_var()
+        # data <- tryCatch(
+        #   {
+        #     suppressWarnings(
+        #       new_cut_var(
+        #         data,
+        #         variable = variable,
+        #         new_name = new_var_name,
+        #         params = parameters
+        #       )
+        #     )
+        #   },
+        #   error = function(e) {
+        #     showNotification(conditionMessage(e), type = "error", duration = 5)
+        #     NULL
+        #   }
+        # )
+
+        # data <- append_column(
+        #   data,
+        #   column = new_variable,
+        #   name = unique_names(
+        #     paste0(variable, "_cut"),
+        #     existing = names(data_orig)
+        #   ),
+        #   index = "right"
+        # )
+
+        data[[new_var_name]] <- result
+
+        code <- rlang::call2(
+          "mutate",
+          !!!rlang::set_names(list(expression), new_var_name),
+          .ns = "dplyr"
+        )
+
         attr(data, "code") <- code
 
         data
