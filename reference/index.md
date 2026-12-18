@@ -380,6 +380,10 @@
 - [`possible_plots()`](https://agdamsbo.github.io/FreesearchR/reference/possible_plots.md)
   : Get possible regression models
 
+- [`quantile_borders()`](https://agdamsbo.github.io/FreesearchR/reference/quantile_borders.md)
+  : Convenient wrapper to get quantile borders by supplying number of
+  quantiles
+
 - [`read_input()`](https://agdamsbo.github.io/FreesearchR/reference/read_input.md)
   : Flexible file import based on extension
 

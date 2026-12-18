@@ -15,6 +15,10 @@ selection will default to the global env.
 uses an rlang-based expression evaluation for better consistency. This
 was a long time coming.
 
+*NEW* new function \[quantile_borders\], which allows to just give a
+vector and a number N, to get the quartile borders for N quantiles.
+Allows for more consistent code output.
+
 ## FreesearchR 26.12.4
 
 New version with reintroduction of basic tracking. GDPR-respecting and
