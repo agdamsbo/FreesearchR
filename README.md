@@ -63,32 +63,7 @@ If you're working with data in R, **FreesearchR** is a quick and easy tool for e
 
 All the variables specified above can also be passed to the app on launch from R. Set DATA_LIMIT_UPPER=0 to remove upper data limit. This limit is set to protect the online app version from choking and crashing on large data sets.
 
-### Running with Docker Compose
-
-For advanced users, you can deploy **FreesearchR** using Docker. A data folder can be mounted to `/app/data` to automatically load supported file types (`.csv`, `.tsv`, `.txt`, `.xls`, `.xlsx`, `.ods`, `.dta`, `.rds`) at startup.
-
-To mount a local data folder, add a `volumes` entry to your `docker-compose.yml` file:
-
-``` yaml
-services:
-  shiny:
-    image: ghcr.io/agdamsbo/freesearchr:latest
-    volumes:
-      - ./data:/app/data:ro
-    environment:
-      - INCLUDE_GLOBALENV=FALSE
-      - MISSINGNESS_CUTOFF=30
-      - DATA_LIMIT_DEFAULT=10000
-      - DATA_LIMIT_UPPER=100000
-      - DATA_LIMIT_LOWER=1
-    ports:
-      - '3838:3838'
-    restart: on-failure
-```
-
--   The `:ro` flag mounts the folder as **read-only**, preventing the app from modifying your original data files.
-
--   If no volume is mounted, the app will start without any preloaded datasets.
+For advanced use and deployment, [see the FreesearchR knowledgebase](https://kb.freesearchr.org/advanced/advanced.html).
 
 ## Code of Conduct
 
