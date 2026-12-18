@@ -84,7 +84,7 @@ limit is set to protect the online app version from choking and crashing
 on large data sets.
 
 For advanced use and deployment, [see the FreesearchR
-knowledgebase](https://kb.freesearchr.org/advanced/advanced.html).
+knowledgebase](https://kb.freesearchr.org/app/advanced.html).
 
 ## Code of Conduct
 
