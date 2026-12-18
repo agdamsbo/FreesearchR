@@ -148,12 +148,10 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
       )
 
       output$n_breaks <- shiny::renderUI({
-        # req(input$method)
         req(
           input$method %in%
             c("fixed", "quantile", "top", "bottom", "characters", "words")
         )
-        # req(!is.null(get_list_elements(name = input$cut_method,element = "breaks")))
 
         break_text <- get_list_elements(name = input$method, element = "breaks")
 
@@ -170,7 +168,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         }
 
         freezeReactiveValue(input, "n_breaks")
-        # freezeReactiveValue(session, "n_breaks")
         numericInput(
           inputId = session$ns("n_breaks"),
           label = ensure_ends_with(break_text, ":"),
@@ -192,7 +189,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
             c("fixed")
         )
 
-        # if (is_datetime(data[[variable]]) || is.factor(data[[variable]])) {
         if (is.factor(data[[variable]])) {
           brks <- cut_var(data[[variable]], breaks = input$n_breaks)$brks
         } else {
@@ -207,7 +203,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         upper <- ceiling(max(data[[variable]], na.rm = TRUE))
 
         freezeReactiveValue(input, "fixed_brks")
-        # freezeReactiveValue(session, session$ns("fixed_brks"))
         shinyWidgets::noUiSliderInput(
           inputId = session$ns("fixed_brks"),
           label = i18n$t("Fixed breaks:"),
@@ -223,58 +218,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         data <- req(data_r())
         variable <- req(input$variable)
 
-        # choices <- c(
-        #   # "fixed",
-        #   # "quantile"
-        # )
-        #
-        # if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
-        #   choices <- c(choices, "hour")
-        # } else if (
-        #   any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))
-        # ) {
-        #   choices <- c(
-        #     choices,
-        #     # "day",
-        #     "weekday",
-        #     "week",
-        #     "week_only",
-        #     "month",
-        #     "month_only",
-        #     "quarter",
-        #     "year"
-        #   )
-        # } else if ("factor" %in% class(data[[variable]])) {
-        #   choices <- c(
-        #     choices,
-        #     "top",
-        #     "bottom"
-        #   )
-        # } else if ("character" %in% class(data[[variable]])) {
-        #   choices <- c(
-        #     choices,
-        #     "characters",
-        #     "words"
-        #   )
-        # } else {
-        #   choices <- c(
-        #     choices,
-        #     "fixed",
-        #     # "sd",
-        #     # "equal",
-        #     # "pretty",
-        #     # "kmeans",
-        #     # "hclust",
-        #     # "bclust",
-        #     # "fisher",
-        #     # "jenks",
-        #     # "headtails" # ,
-        #     # "maximum",
-        #     # "box"
-        #     "quantile"
-        #   )
-        # }
-
         choices <- method_choices_for(data[[variable]])
 
         freezeReactiveValue(input, "method")
@@ -289,20 +232,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           selected = NULL,
           width = "100%"
         )
-        #
-        # choices <- unique(choices)
-        # # freezeReactiveValue(session, session$ns("method"))
-        # vectorSelectInput(
-        #   inputId = session$ns("method"),
-        #   label = i18n$t("Method:"),
-        #   choices = names2val(get_list_elements(
-        #     choices,
-        #     "descr",
-        #     dict = cut_methods()
-        #   )),
-        #   selected = NULL,
-        #   width = "100%"
-        # )
       })
 
       breaks_r <- reactive({
@@ -374,6 +303,18 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           )
         }
 
+        if (identical(input$method, "quantile")) {
+          parameters <- modifyList(
+            parameters,
+            list(
+              breaks = rlang::call2(
+                "quantile_borders",
+                !!!list(x = sym(variable), n = input$n_breaks)
+              )
+            )
+          )
+        }
+
         new_var_name <- unique_names(
           paste0(variable, "_cut"),
           existing = names(data)
@@ -385,8 +326,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         ## for better consistency
         expression <- rlang::call2(
           "cut_var",
-          !!!parameters,
-          .ns = "FreesearchR"
+          !!!parameters
         )
 
         result <- try(
@@ -781,3 +721,22 @@ ensure_ends_with <- function(x, end) {
 # check_cut_type <- function(variable, method, source = cut_methods()){
 #
 # }
+
+#' Convenient wrapper to get quantile borders by supplying number of quantiles
+#'
+#' @param x numeric variable
+#' @param n number of quantiles. Numeric.
+#' @param ... arguments passed to stats::quantile
+#'
+#' @returns factor
+#' @export
+#'
+#' @examples
+#' mtcars$mpg |> quantile_borders(3)
+#' mtcars |> dplyr::mutate(mpg_cut = FreesearchR::cut_var(x = mpg, breaks = FreesearchR::quantile_borders(x = mpg, n = 3L), include.lowest = TRUE, right = FALSE))
+quantile_borders <- function(x, n, ...) {
+  probs <- seq(0, 1, 1 / n)
+  dots <- list(...)
+  parameters <- modifyList(dots, list(x = x, probs = probs))
+  do.call(quantile, parameters)
+}

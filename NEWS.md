@@ -10,6 +10,8 @@
 
 *FIX* revisited the "New factor" code output, which did not work. Now uses an rlang-based expression evaluation for better consistency. This was a long time coming.
 
+*NEW* new function [quantile_borders], which allows to just give a vector and a number N, to get the quartile borders for N quantiles. Allows for more consistent code output.
+
 
 # FreesearchR 26.12.4
 

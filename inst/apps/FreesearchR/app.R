@@ -1,7 +1,7 @@
 
 
 ########
-#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//RtmpGlTeUP/file972f1a341486.R 
+#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//Rtmpa4Jlsj/filec58d37e3a99c.R 
 ########
 
 i18n_path <- system.file("translations", package = "FreesearchR")
@@ -840,7 +840,8 @@ try_compute_column <- function(
   code <- if (!isTruthy(by)) {
     rlang::call2(
       "mutate",
-      !!!rlang::set_names(list(rlang::parse_expr(expression)), name)
+      !!!rlang::set_names(list(rlang::parse_expr(expression)), name),
+      .ns = "dplyr"
     )
   } else {
     rlang::call2(
@@ -1808,12 +1809,10 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
       )
 
       output$n_breaks <- shiny::renderUI({
-        # req(input$method)
         req(
           input$method %in%
             c("fixed", "quantile", "top", "bottom", "characters", "words")
         )
-        # req(!is.null(get_list_elements(name = input$cut_method,element = "breaks")))
 
         break_text <- get_list_elements(name = input$method, element = "breaks")
 
@@ -1830,7 +1829,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         }
 
         freezeReactiveValue(input, "n_breaks")
-        # freezeReactiveValue(session, "n_breaks")
         numericInput(
           inputId = session$ns("n_breaks"),
           label = ensure_ends_with(break_text, ":"),
@@ -1852,7 +1850,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
             c("fixed")
         )
 
-        # if (is_datetime(data[[variable]]) || is.factor(data[[variable]])) {
         if (is.factor(data[[variable]])) {
           brks <- cut_var(data[[variable]], breaks = input$n_breaks)$brks
         } else {
@@ -1867,7 +1864,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         upper <- ceiling(max(data[[variable]], na.rm = TRUE))
 
         freezeReactiveValue(input, "fixed_brks")
-        # freezeReactiveValue(session, session$ns("fixed_brks"))
         shinyWidgets::noUiSliderInput(
           inputId = session$ns("fixed_brks"),
           label = i18n$t("Fixed breaks:"),
@@ -1883,58 +1879,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         data <- req(data_r())
         variable <- req(input$variable)
 
-        # choices <- c(
-        #   # "fixed",
-        #   # "quantile"
-        # )
-        #
-        # if (any(c("hms", "POSIXct") %in% class(data[[variable]]))) {
-        #   choices <- c(choices, "hour")
-        # } else if (
-        #   any(c("POSIXct", "POSIXt", "Date") %in% class(data[[variable]]))
-        # ) {
-        #   choices <- c(
-        #     choices,
-        #     # "day",
-        #     "weekday",
-        #     "week",
-        #     "week_only",
-        #     "month",
-        #     "month_only",
-        #     "quarter",
-        #     "year"
-        #   )
-        # } else if ("factor" %in% class(data[[variable]])) {
-        #   choices <- c(
-        #     choices,
-        #     "top",
-        #     "bottom"
-        #   )
-        # } else if ("character" %in% class(data[[variable]])) {
-        #   choices <- c(
-        #     choices,
-        #     "characters",
-        #     "words"
-        #   )
-        # } else {
-        #   choices <- c(
-        #     choices,
-        #     "fixed",
-        #     # "sd",
-        #     # "equal",
-        #     # "pretty",
-        #     # "kmeans",
-        #     # "hclust",
-        #     # "bclust",
-        #     # "fisher",
-        #     # "jenks",
-        #     # "headtails" # ,
-        #     # "maximum",
-        #     # "box"
-        #     "quantile"
-        #   )
-        # }
-
         choices <- method_choices_for(data[[variable]])
 
         freezeReactiveValue(input, "method")
@@ -1949,20 +1893,6 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           selected = NULL,
           width = "100%"
         )
-        #
-        # choices <- unique(choices)
-        # # freezeReactiveValue(session, session$ns("method"))
-        # vectorSelectInput(
-        #   inputId = session$ns("method"),
-        #   label = i18n$t("Method:"),
-        #   choices = names2val(get_list_elements(
-        #     choices,
-        #     "descr",
-        #     dict = cut_methods()
-        #   )),
-        #   selected = NULL,
-        #   width = "100%"
-        # )
       })
 
       breaks_r <- reactive({
@@ -2018,7 +1948,7 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
         breaks <- if (is.null(spec$breaks)) method else unique(brks$brks)
 
         parameters <- list(
-          x = data[[variable]],
+          x = sym(variable),
           breaks = breaks,
           include.lowest = input$include_lowest,
           right = input$right
@@ -2034,43 +1964,73 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           )
         }
 
-        new_variable <- tryCatch(
-          {
-            suppressWarnings(
-              rlang::exec(cut_var, !!!parameters)
+        if (identical(input$method, "quantile")) {
+          parameters <- modifyList(
+            parameters,
+            list(
+              breaks = rlang::call2(
+                "quantile_borders",
+                !!!list(x = sym(variable), n = input$n_breaks)
+              )
             )
-          },
-          error = function(e) {
-            showNotification(conditionMessage(e), type = "error", duration = 5)
-            NULL
-          }
+          )
+        }
+
+        new_var_name <- unique_names(
+          paste0(variable, "_cut"),
+          existing = names(data)
         )
 
-        req(new_variable)
+        req(parameters)
 
-        data <- append_column(
-          data,
-          column = new_variable,
-          name = unique_names(paste0(variable, "_cut"), existing = names(data)),
-          index = "right"
+        ## This approach ensures same expression evaluated and as code output
+        ## for better consistency
+        expression <- rlang::call2(
+          "cut_var",
+          !!!parameters
         )
+
+        result <- try(
+          rlang::eval_tidy(expression, data = data),
+          silent = TRUE
+        )
+
+        # new_cut_var()
+        # data <- tryCatch(
+        #   {
+        #     suppressWarnings(
+        #       new_cut_var(
+        #         data,
+        #         variable = variable,
+        #         new_name = new_var_name,
+        #         params = parameters
+        #       )
+        #     )
+        #   },
+        #   error = function(e) {
+        #     showNotification(conditionMessage(e), type = "error", duration = 5)
+        #     NULL
+        #   }
+        # )
+
+        # data <- append_column(
+        #   data,
+        #   column = new_variable,
+        #   name = unique_names(
+        #     paste0(variable, "_cut"),
+        #     existing = names(data_orig)
+        #   ),
+        #   index = "right"
+        # )
+
+        data[[new_var_name]] <- result
 
         code <- rlang::call2(
-          "append_column",
-          !!!list(
-            column = rlang::call2(
-              "cut_var",
-              !!!modifyList(
-                parameters,
-                list(x = as.symbol(paste0("data$", variable)))
-              ),
-              .ns = "FreesearchR"
-            ),
-            name = paste0(variable, "_cut"),
-            index = "right"
-          ),
-          .ns = "FreesearchR"
+          "mutate",
+          !!!rlang::set_names(list(expression), new_var_name),
+          .ns = "dplyr"
         )
+
         attr(data, "code") <- code
 
         data
@@ -2422,6 +2382,25 @@ ensure_ends_with <- function(x, end) {
 # check_cut_type <- function(variable, method, source = cut_methods()){
 #
 # }
+
+#' Convenient wrapper to get quantile borders by supplying number of quantiles
+#'
+#' @param x numeric variable
+#' @param n number of quantiles. Numeric.
+#' @param ... arguments passed to stats::quantile
+#'
+#' @returns factor
+#' @export
+#'
+#' @examples
+#' mtcars$mpg |> quantile_borders(3)
+#' mtcars |> dplyr::mutate(mpg_cut = FreesearchR::cut_var(x = mpg, breaks = FreesearchR::quantile_borders(x = mpg, n = 3L), include.lowest = TRUE, right = FALSE))
+quantile_borders <- function(x, n, ...) {
+  probs <- seq(0, 1, 1 / n)
+  dots <- list(...)
+  parameters <- modifyList(dots, list(x = x, probs = probs))
+  do.call(quantile, parameters)
+}
 
 
 ########
@@ -6430,6 +6409,13 @@ launch_FreesearchR <- function(
   check_app_version = TRUE,
   ...
 ) {
+  if (missingness_cutoff < 0 | missingness_cutoff > 100) {
+    message(
+      "missingness_cutoff should be between 0-100. Default of 30 was set."
+    )
+    missingness_cutoff <- 30
+  }
+
   Sys.setenv(
     INCLUDE_GLOBALENV = include_globalenv,
     MISSINGNESS_CUTOFF = missingness_cutoff,
@@ -6995,14 +6981,16 @@ missings_logic_across <- function(data, exclude = NULL) {
 #' mtcars |>
 #'   dplyr::mutate(dplyr::across(tidyselect::all_of(c("cyl","am","gear")),factor)) |>
 #'   plot_bar(pri = "cyl", sec = "gear", ter = "am", style = "stack",color.palette="turbo")
-plot_bar <- function(data,
-                     pri,
-                     sec = NULL,
-                     ter = NULL,
-                     style = c("stack", "dodge", "fill"),
-                     color.palette = "viridis",
-                     max_level = 30,
-                     ...) {
+plot_bar <- function(
+  data,
+  pri,
+  sec = NULL,
+  ter = NULL,
+  style = c("stack", "dodge", "fill"),
+  color.palette = "viridis",
+  max_level = 30,
+  ...
+) {
   style <- match.arg(style)
 
   if (!is.null(ter)) {
@@ -7023,9 +7011,11 @@ plot_bar <- function(data,
     )
   })
 
-  wrap_plot_list(out,
-                 title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")),
-                 y.axis.percentage = TRUE)
+  wrap_plot_list(
+    out,
+    title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")),
+    y.axis.percentage = TRUE
+  )
 }
 
 
@@ -7047,22 +7037,35 @@ plot_bar <- function(data,
 #' mtcars |>
 #'   dplyr::mutate(cyl = factor(cyl), am = factor(am)) |>
 #'   plot_bar_single(pri = "cyl", style = "stack",color.palette="turbo")
-plot_bar_single <- function(data,
-                            pri,
-                            sec = NULL,
-                            style = c("stack", "dodge", "fill"),
-                            max_level = 30,
-                            color.palette = "viridis") {
+#'
+#' mtcars |>
+#'   dplyr::mutate(cyl = factor(cyl), am = factor(am)) |>
+#'   plot_bar_single(pri = "cyl", style = "dodge",color.palette="turbo")
+plot_bar_single <- function(
+  data,
+  pri,
+  sec = NULL,
+  style = c("stack", "dodge", "fill"),
+  max_level = 30,
+  color.palette = "viridis"
+) {
   style <- match.arg(style)
+
+  if (identical(style, "stack")) {
+    legend_position <- "none"
+  } else {
+    legend_position <- "right"
+  }
 
   if (identical(sec, "none")) {
     sec <- NULL
   }
 
   p_data <- as.data.frame(table(data[c(pri, sec)])) |>
-    dplyr::mutate(dplyr::across(tidyselect::any_of(c(pri, sec)), forcats::as_factor),
-                  p = Freq / NROW(data))
-
+    dplyr::mutate(
+      dplyr::across(tidyselect::any_of(c(pri, sec)), forcats::as_factor),
+      p = Freq / NROW(data)
+    )
 
   if (nrow(p_data) > max_level) {
     p_data <- sort_by(p_data, p_data[["Freq"]], decreasing = TRUE) |>
@@ -7070,7 +7073,10 @@ plot_bar_single <- function(data,
   }
 
   ## Shortens long level names
-  p_data[[pri]] <- forcats::as_factor(unique_short(as.character(p_data[[pri]]), max = 20))
+  p_data[[pri]] <- forcats::as_factor(unique_short(
+    as.character(p_data[[pri]]),
+    max = 20
+  ))
 
   if (!is.null(sec)) {
     fill <- sec
@@ -7078,23 +7084,30 @@ plot_bar_single <- function(data,
     fill <- pri
   }
 
-  p <- ggplot2::ggplot(p_data, ggplot2::aes(x = .data[[pri]], y = p, fill = .data[[fill]])) +
+  p <- ggplot2::ggplot(
+    p_data,
+    ggplot2::aes(x = .data[[pri]], y = p, fill = .data[[fill]])
+  ) +
     ggplot2::geom_bar(position = style, stat = "identity") +
-    scale_fill_generate(palette = color.palette)  +
+    scale_fill_generate(palette = color.palette) +
     ggplot2::xlab(get_label(data, pri)) +
     ggplot2::guides(fill = ggplot2::guide_legend(title = get_label(data, fill)))
 
   ## To handle large number of levels and long level names
 
-  if (nrow(p_data) > 10 |
-      any(nchar(as.character(p_data[[pri]])) > 6)) {
+  if (
+    nrow(p_data) > 10 |
+      any(nchar(as.character(p_data[[pri]])) > 6)
+  ) {
     p <- p +
       # ggplot2::guides(fill = "none") +
-      ggplot2::theme(axis.text.x = ggplot2::element_text(
-        angle = 90,
-        vjust = 1,
-        hjust = 1
-      )) +
+      ggplot2::theme(
+        axis.text.x = ggplot2::element_text(
+          angle = 90,
+          vjust = 1,
+          hjust = 1
+        )
+      ) +
       ggplot2::theme(axis.text.x = ggplot2::element_text(vjust = 0.5))
 
     if (is.null(sec)) {
@@ -7104,7 +7117,25 @@ plot_bar_single <- function(data,
   }
   p +
     ggplot2::scale_y_continuous(labels = scales::percent) +
-    ggplot2::ylab("Percentage")
+    ggplot2::ylab("Percentage") +
+    ggplot2::theme_bw(base_size = 24) +
+    ggplot2::theme(
+      legend.position = legend_position,
+      # panel.grid.major = element_blank(),
+      # panel.grid.minor = element_blank(),
+      # axis.text.y = element_blank(),
+      # axis.title.y = element_blank(),
+      # text = ggplot2::element_text(size = 20),
+      # axis.text = ggplot2::element_blank(),
+      # plot.title = element_blank(),
+      panel.background = ggplot2::element_rect(fill = "white"),
+      plot.background = ggplot2::element_rect(fill = "white"),
+      panel.border = ggplot2::element_blank(),
+      panel.grid.major = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
+      axis.line = ggplot2::element_line(colour = "black"),
+      axis.ticks = ggplot2::element_line(colour = "black")
+    )
 }
 
 
@@ -7982,6 +8013,8 @@ plot_violin <- function(data, pri, sec, ter = NULL, color.palette="viridis", ...
 #### Current file: /Users/au301842/FreesearchR/R//plot-download-module.R 
 ########
 
+## This module has currently not been implemented
+
 plot_download_ui <- regression_ui <- function(id, ...) {
   ns <- shiny::NS(id)
 
@@ -8004,6 +8037,16 @@ plot_download_ui <- regression_ui <- function(id, ...) {
       value = 100,
       step = 1,
       format = shinyWidgets::wNumbFormat(decimals = 0),
+      color = datamods:::get_primary_color()
+    ),
+    shinyWidgets::noUiSliderInput(
+      inputId = ns("plot_scale"),
+      label = "Plot scale",
+      min = 0.1,
+      max = 5,
+      value = 2,
+      step = .1,
+      format = shinyWidgets::wNumbFormat(decimals = 1),
       color = datamods:::get_primary_color()
     ),
     shiny::selectInput(
@@ -8029,10 +8072,7 @@ plot_download_ui <- regression_ui <- function(id, ...) {
   )
 }
 
-plot_download_server <- function(id,
-                                 data,
-                                 file_name = "reg_plot",
-                                 ...) {
+plot_download_server <- function(id, data, file_name = "reg_plot", ...) {
   shiny::moduleServer(
     id = id,
     module = function(input, output, session) {
@@ -8049,7 +8089,7 @@ plot_download_server <- function(id,
               height = input$plot_height,
               dpi = 300,
               units = "mm",
-              scale = 2
+              scale = input$plot_scale
             )
           })
         }
@@ -8060,7 +8100,6 @@ plot_download_server <- function(id,
 
 
 plot_download_demo_app <- function() {
-
   ui <- bslib::page_fillable(
     title = "Plot Download Demo",
     bslib::layout_sidebar(
@@ -8076,9 +8115,11 @@ plot_download_demo_app <- function() {
   )
 
   server <- function(input, output, session) {
-
     # Create a sample ggplot
-    sample_plot <- ggplot2::ggplot(mtcars, ggplot2::aes(x = wt, y = mpg, color = factor(cyl))) +
+    sample_plot <- ggplot2::ggplot(
+      mtcars,
+      ggplot2::aes(x = wt, y = mpg, color = factor(cyl))
+    ) +
       ggplot2::geom_point(size = 3) +
       ggplot2::geom_smooth(method = "lm", se = TRUE) +
       ggplot2::labs(
@@ -15430,18 +15471,20 @@ make_validation_alerts <- function(data) {
 #     verbose     = TRUE
 #   )
 
-
 # -- Internal helpers ----------------------------------------------------------
 
 #' Check internet connectivity
 #'
 #' @return Logical; TRUE if an internet connection is available.
 .has_internet <- function() {
-  tryCatch({
-    con <- url("https://api.github.com", open = "r")
-    close(con)
-    TRUE
-  }, error = function(e) FALSE)
+  tryCatch(
+    {
+      con <- url("https://api.github.com", open = "r")
+      close(con)
+      TRUE
+    },
+    error = function(e) FALSE
+  )
 }
 
 
@@ -15459,20 +15502,25 @@ make_validation_alerts <- function(data) {
     github_repo
   )
 
-  tryCatch({
-    response  <- readLines(url(api_url), warn = FALSE)
-    json_text <- paste(response, collapse = "")
+  tryCatch(
+    {
+      response <- readLines(url(api_url), warn = FALSE)
+      json_text <- paste(response, collapse = "")
 
-    tag <- regmatches(
-      json_text,
-      regexpr('"tag_name"\\s*:\\s*"([^"]+)"', json_text)
-    )
+      tag <- regmatches(
+        json_text,
+        regexpr('"tag_name"\\s*:\\s*"([^"]+)"', json_text)
+      )
 
-    if (length(tag) == 0 || nchar(tag) == 0) return(NULL)
+      if (length(tag) == 0 || nchar(tag) == 0) {
+        return(NULL)
+      }
 
-    # Strip a leading "v" if present (e.g. "v1.2.0" -> "1.2.0")
-    sub('^"tag_name"\\s*:\\s*"v?([^"]+)"$', "\\1", tag)
-  }, error = function(e) NULL)
+      # Strip a leading "v" if present (e.g. "v1.2.0" -> "1.2.0")
+      sub('^"tag_name"\\s*:\\s*"v?([^"]+)"$', "\\1", tag)
+    },
+    error = function(e) NULL
+  )
 }
 
 
@@ -15493,7 +15541,6 @@ make_validation_alerts <- function(data) {
 #' @return A character string with the version (e.g. "1.1.0"), or NULL if
 #'   neither strategy succeeds.
 .resolve_app_version <- function(package_name, app_version = NULL) {
-
   # Strategy 1: installed package
   v <- tryCatch(
     as.character(utils::packageVersion(package_name)),
@@ -15524,12 +15571,13 @@ make_validation_alerts <- function(data) {
 #' @param github_repo      Repository name.
 #'
 #' @return A \code{shinyWidgets::alert()} UI element.
-.build_version_alert <- function(current,
-                                 latest,
-                                 update_available,
-                                 github_user,
-                                 github_repo) {
-
+.build_version_alert <- function(
+  current,
+  latest,
+  update_available,
+  github_user,
+  github_repo
+) {
   repo_url <- sprintf(
     "https://github.com/%s/%s/releases/latest",
     github_user,
@@ -15545,14 +15593,20 @@ make_validation_alerts <- function(data) {
           "Running version %s. Could not reach GitHub to check for updates.",
           current
         ),
-        status      = "warning",
+        status = "warning",
         dismissible = TRUE
       )
     )
   }
 
   changelog_link <- a(
-    href = paste0("https://github.com/", github_user, "/", github_repo, "/blob/main/NEWS.md"),
+    href = paste0(
+      "https://github.com/",
+      github_user,
+      "/",
+      github_repo,
+      "/releases"
+    ),
     target = "_blank",
     "View recent changes."
   )
@@ -15562,13 +15616,14 @@ make_validation_alerts <- function(data) {
       tags$b("Update available! "),
       sprintf(
         "You are running version %s. Version %s is available on GitHub.",
-        current, latest
+        current,
+        latest
       ),
       " ",
       tags$a(href = repo_url, target = "_blank", "View release."),
       " ",
       changelog_link,
-      status      = "warning",
+      status = "warning",
       dismissible = TRUE
     )
   } else {
@@ -15577,11 +15632,12 @@ make_validation_alerts <- function(data) {
       tags$b("Up to date. "),
       sprintf(
         "You are running version %s, which matches the latest release (%s).",
-        current, latest
+        current,
+        latest
       ),
       " ",
       changelog_link,
-      status      = "success",
+      status = "success",
       dismissible = TRUE
     )
   }
@@ -15643,11 +15699,12 @@ make_validation_alerts <- function(data) {
 #'   verbose     = TRUE
 #' )
 #' }
-check_app_version <- function(github_user,
-                              github_repo,
-                              app_version = NULL,
-                              verbose     = FALSE) {
-
+check_app_version <- function(
+  github_user,
+  github_repo,
+  app_version = NULL,
+  verbose = FALSE
+) {
   # -- 1. Resolve current version ----------------------------------------------
   local_version <- .resolve_app_version(github_repo, app_version)
   if (is.null(local_version)) {
@@ -15666,11 +15723,11 @@ check_app_version <- function(github_user,
 
     if (verbose) {
       return(.build_version_alert(
-        current          = local_version,
-        latest           = NULL,
+        current = local_version,
+        latest = NULL,
         update_available = FALSE,
-        github_user      = github_user,
-        github_repo      = github_repo
+        github_user = github_user,
+        github_repo = github_repo
       ))
     }
 
@@ -15684,11 +15741,11 @@ check_app_version <- function(github_user,
 
     if (verbose) {
       return(.build_version_alert(
-        current          = local_version,
-        latest           = NULL,
+        current = local_version,
+        latest = NULL,
         update_available = FALSE,
-        github_user      = github_user,
-        github_repo      = github_repo
+        github_user = github_user,
+        github_repo = github_repo
       ))
     }
 
@@ -15698,12 +15755,14 @@ check_app_version <- function(github_user,
   message(sprintf("[version_check] Latest GitHub release: %s", latest_version))
 
   # -- 4. Compare versions -----------------------------------------------------
-  update_available <- numeric_version(latest_version) > numeric_version(local_version)
+  update_available <- numeric_version(latest_version) >
+    numeric_version(local_version)
 
   if (update_available) {
     message(sprintf(
       "[version_check] Update available: %s -> %s",
-      local_version, latest_version
+      local_version,
+      latest_version
     ))
   } else {
     message(sprintf("[version_check] App is up to date (%s).", local_version))
@@ -15717,11 +15776,11 @@ check_app_version <- function(github_user,
   if (update_available || verbose) {
     # Build the base banner
     banner <- .build_version_alert(
-      current          = local_version,
-      latest           = latest_version,
+      current = local_version,
+      latest = latest_version,
       update_available = update_available,
-      github_user      = github_user,
-      github_repo      = github_repo
+      github_user = github_user,
+      github_repo = github_repo
     )
 
     return(banner)
