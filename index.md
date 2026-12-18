@@ -101,6 +101,7 @@ services:
       - ./data:/app/data:ro
     environment:
       - INCLUDE_GLOBALENV=FALSE
+      - MISSINGNESS_CUTOFF=30
       - DATA_LIMIT_DEFAULT=10000
       - DATA_LIMIT_UPPER=100000
       - DATA_LIMIT_LOWER=1

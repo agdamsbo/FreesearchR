@@ -15,12 +15,12 @@ Source:
 [`DESCRIPTION`](https://github.com/agdamsbo/FreesearchR/blob/main/DESCRIPTION)
 
 Damsbo A (2026). *FreesearchR: Fast data analysis for clinicians*. R
-package version 26.12.4, <https://github.com/agdamsbo/FreesearchR>.
+package version 26.12.5, <https://github.com/agdamsbo/FreesearchR>.
 
     @Manual{,
       title = {FreesearchR: Fast data analysis for clinicians},
       author = {Andreas Gammelgaard Damsbo},
       year = {2026},
-      note = {R package version 26.12.4},
+      note = {R package version 26.12.5},
       url = {https://github.com/agdamsbo/FreesearchR},
     }

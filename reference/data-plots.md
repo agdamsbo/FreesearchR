@@ -168,7 +168,7 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #> [1] 1
 #> 
 #> $`_S7_class`
-#> <environment: 0x5ee13c3c2ae0>
+#> <environment: 0x5588b54c0170>
 #> attr(,"class")
 #> [1] "S7_class_ref"
 #> 
@@ -721,7 +721,7 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #> list()
 #> 
 #> $plot_env
-#> <environment: 0x5ee13eae9ef0>
+#> <environment: 0x5588bbdae4f8>
 #> 
 #> $code
 #> FreesearchR::plot_violin(pri = "mpg", sec = "cyl", ter = NULL, 

@@ -197,6 +197,12 @@
 - [`format_writer()`](https://agdamsbo.github.io/FreesearchR/reference/format_writer.md)
   : Merges list of named arguments for qmd header generation
 
+- [`formats_date()`](https://agdamsbo.github.io/FreesearchR/reference/formats_date.md)
+  : Recognised date formats to try for conversion
+
+- [`formats_datetime()`](https://agdamsbo.github.io/FreesearchR/reference/formats_datetime.md)
+  : Recognised datetime formats to try for conversion
+
 - [`generate_colors()`](https://agdamsbo.github.io/FreesearchR/reference/generate_colors.md)
   : Generate N Colors from a Specified Color Palette
 

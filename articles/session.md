@@ -30,11 +30,11 @@ FreesearchR:::session_data$platform |> knitr::kable()
 | collate | en_US.UTF-8 |
 | ctype | en_US.UTF-8 |
 | tz | Europe/Copenhagen |
-| date | 2026-12-14 |
+| date | 2026-12-16 |
 | rstudio | 2026.11.0+203 Montauk Daisy (desktop) |
 | pandoc | 3.10 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown) |
 | quarto | 1.9.38 @ /usr/local/bin/quarto |
-| FreesearchR | 26.12.4.261214 |
+| FreesearchR | 26.12.4.261216 |
 
 ## Libraries
 
@@ -48,8 +48,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | apexcharter       | 0.5.1         | 2026-09-23 | CRAN (R 4.5.2) |
 | askpass           | 1.2.1         | 2024-10-04 | CRAN (R 4.5.0) |
 | assertthat        | 0.2.1         | 2019-03-21 | CRAN (R 4.5.0) |
-| attachment        | 1.2.0         | 2026-09-30 | CRAN (R 4.5.2) |
-| attempt           | 0.3.1         | 2020-05-03 | CRAN (R 4.5.0) |
 | backports         | 1.5.1         | 2026-04-03 | CRAN (R 4.5.2) |
 | base64enc         | 0.1-6         | 2026-02-02 | CRAN (R 4.5.2) |
 | bayestestR        | 0.20.0        | 2026-10-16 | CRAN (R 4.5.2) |
@@ -77,7 +75,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | colorspace        | 2.1-4         | 2026-10-08 | CRAN (R 4.5.2) |
 | commonmark        | 2.0.0         | 2025-07-07 | CRAN (R 4.5.0) |
 | crayon            | 1.5.3         | 2024-06-20 | CRAN (R 4.5.0) |
-| credentials       | 2.0.3         | 2025-09-12 | CRAN (R 4.5.0) |
 | curl              | 8.2.0         | 2026-11-23 | CRAN (R 4.5.2) |
 | data.table        | 1.18.6.1      | 2026-08-24 | CRAN (R 4.5.2) |
 | datamods          | 1.5.3         | 2024-10-02 | CRAN (R 4.5.0) |
@@ -87,7 +84,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | devtools          | 2.5.2         | 2026-04-30 | CRAN (R 4.5.2) |
 | DHARMa            | 0.5.1         | 2026-11-07 | CRAN (R 4.5.2) |
 | digest            | 0.6.39        | 2025-11-19 | CRAN (R 4.5.2) |
-| dockerfiler       | 1.0.0         | 2026-05-14 | CRAN (R 4.5.2) |
 | doParallel        | 1.0.17        | 2022-02-07 | CRAN (R 4.5.0) |
 | dplyr             | 1.2.1         | 2026-04-03 | CRAN (R 4.5.2) |
 | DT                | 0.34.0        | 2025-09-02 | CRAN (R 4.5.0) |
@@ -114,15 +110,12 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | fs                | 2.1.0         | 2026-04-18 | CRAN (R 4.5.2) |
 | gdtools           | 0.6.0         | 2026-11-13 | CRAN (R 4.5.2) |
 | generics          | 0.1.4         | 2025-05-09 | CRAN (R 4.5.0) |
-| gert              | 2.5.0         | 2026-10-14 | CRAN (R 4.5.2) |
 | ggalluvial        | 0.12.6        | 2026-02-22 | CRAN (R 4.5.2) |
 | ggcorrplot        | 0.3.0         | 2026-07-24 | CRAN (R 4.5.2) |
 | ggforce           | 0.6.0         | 2026-11-25 | CRAN (R 4.5.2) |
 | ggplot2           | 4.0.5         | 2026-12-03 | CRAN (R 4.5.2) |
 | ggridges          | 0.5.7         | 2025-08-27 | CRAN (R 4.5.0) |
 | ggstats           | 0.14.0        | 2026-09-02 | CRAN (R 4.5.2) |
-| gh                | 1.6.1         | 2026-07-20 | CRAN (R 4.5.2) |
-| gitcreds          | 0.1.2         | 2022-09-08 | CRAN (R 4.5.0) |
 | glue              | 1.8.1         | 2026-04-17 | CRAN (R 4.5.2) |
 | gridExtra         | 2.3.1         | 2026-06-25 | CRAN (R 4.5.2) |
 | gt                | 1.4.0         | 2026-10-15 | CRAN (R 4.5.2) |
@@ -148,9 +141,11 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | later             | 1.4.8         | 2026-03-05 | CRAN (R 4.5.2) |
 | lattice           | 0.23-1        | 2026-08-12 | CRAN (R 4.5.2) |
 | lifecycle         | 1.0.5         | 2026-01-08 | CRAN (R 4.5.2) |
+| litedown          | 1.0           | 2026-11-02 | CRAN (R 4.5.2) |
 | lme4              | 2.1-0         | 2026-10-23 | CRAN (R 4.5.2) |
 | lubridate         | 1.9.5         | 2026-02-04 | CRAN (R 4.5.2) |
 | magrittr          | 2.0.5         | 2026-04-04 | CRAN (R 4.5.2) |
+| markdown          | 2.1           | 2026-10-27 | CRAN (R 4.5.2) |
 | MASS              | 7.3-66        | 2026-07-15 | CRAN (R 4.5.2) |
 | Matrix            | 1.7-6         | 2026-07-25 | CRAN (R 4.5.2) |
 | memoise           | 2.0.1         | 2021-11-26 | CRAN (R 4.5.0) |
@@ -166,7 +161,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | openssl           | 2.6.0         | 2026-11-17 | CRAN (R 4.5.2) |
 | openxlsx2         | 1.31          | 2026-11-07 | CRAN (R 4.5.2) |
 | otel              | 0.3.0         | 2026-11-07 | CRAN (R 4.5.2) |
-| pak               | 0.11.2        | 2026-11-07 | CRAN (R 4.5.2) |
 | parameters        | 0.31.0        | 2026-12-01 | CRAN (R 4.5.2) |
 | patchwork         | 1.3.2         | 2025-08-25 | CRAN (R 4.5.0) |
 | pbmcapply         | 1.5.1         | 2022-04-28 | CRAN (R 4.5.0) |
@@ -202,7 +196,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | REDCapCAST        | 26.12.2       | 2026-12-03 | CRAN (R 4.5.2) |
 | REDCapR           | 1.7.0         | 2026-08-20 | CRAN (R 4.5.2) |
 | reformulas        | 0.4.4         | 2026-02-02 | CRAN (R 4.5.2) |
-| remotes           | 2.5.0         | 2024-03-17 | CRAN (R 4.5.0) |
 | rempsyc           | 0.2.0         | 2025-09-15 | CRAN (R 4.5.0) |
 | renv              | 1.3.1         | 2026-10-06 | CRAN (R 4.5.2) |
 | reshape2          | 1.4.5         | 2025-11-12 | CRAN (R 4.5.0) |
@@ -222,7 +215,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | sessioninfo       | 1.2.4         | 2026-06-04 | CRAN (R 4.5.2) |
 | shiny             | 1.15.0        | 2026-11-20 | CRAN (R 4.5.2) |
 | shiny.i18n        | 0.3.0         | 2023-01-16 | CRAN (R 4.5.0) |
-| shiny2docker      | 0.0.4         | 2026-05-15 | CRAN (R 4.5.2) |
 | shinybusy         | 0.4.0         | 2026-12-01 | CRAN (R 4.5.2) |
 | shinyjs           | 2.1.1         | 2026-01-15 | CRAN (R 4.5.2) |
 | shinyTime         | 1.0.3         | 2022-08-19 | CRAN (R 4.5.0) |
@@ -231,7 +223,6 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | stringi           | 1.8.9         | 2026-08-04 | CRAN (R 4.5.2) |
 | stringr           | 1.6.0         | 2025-11-04 | CRAN (R 4.5.0) |
 | stRoke            | 25.9.2        | 2025-09-30 | CRAN (R 4.5.0) |
-| sys               | 3.4.3         | 2024-10-04 | CRAN (R 4.5.0) |
 | systemfonts       | 1.3.5         | 2026-12-03 | CRAN (R 4.5.2) |
 | testthat          | 3.3.2         | 2026-01-11 | CRAN (R 4.5.2) |
 | textshaping       | 1.1.0         | 2026-11-20 | CRAN (R 4.5.2) |
@@ -256,5 +247,4 @@ FreesearchR:::session_data$libs|> knitr::kable()
 | xml2              | 1.6.0         | 2026-06-22 | CRAN (R 4.5.2) |
 | xtable            | 1.8-8         | 2026-02-22 | CRAN (R 4.5.2) |
 | yaml              | 2.3.12        | 2025-12-10 | CRAN (R 4.5.2) |
-| yesno             | 0.1.3         | 2024-07-26 | CRAN (R 4.5.0) |
 | zip               | 3.0.2         | 2026-08-04 | CRAN (R 4.5.2) |

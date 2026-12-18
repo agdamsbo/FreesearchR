@@ -1,5 +1,12 @@
 # Changelog
 
+## FreesearchR 26.12.5
+
+*FIX* better date and datetime formats support *NEW* pre-specify default
+missingness cutoff when launching locally *NEW* running locally, if
+include_globalenv is set TRUE, the source selection will default to the
+global env.
+
 ## FreesearchR 26.12.4
 
 New version with reintroduction of basic tracking. GDPR-respecting and
