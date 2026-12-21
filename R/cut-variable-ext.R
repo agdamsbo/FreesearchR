@@ -199,15 +199,19 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           )$brks
         }
 
-        lower <- floor(min(data[[variable]], na.rm = TRUE))
-        upper <- ceiling(max(data[[variable]], na.rm = TRUE))
+        # lower <- floor(min(data[[variable]], na.rm = TRUE))
+        # upper <- ceiling(max(data[[variable]], na.rm = TRUE))
+
+        ls_slider <- detect_slider_params(data[[variable]])
 
         freezeReactiveValue(input, "fixed_brks")
         shinyWidgets::noUiSliderInput(
           inputId = session$ns("fixed_brks"),
           label = i18n$t("Fixed breaks:"),
-          min = lower,
-          max = upper,
+          min = ls_slider$min,
+          max = ls_slider$max,
+          step = ls_slider$step,
+          update_on = "end",
           value = brks,
           color = datamods:::get_primary_color(),
           width = "95%"
@@ -739,4 +743,169 @@ quantile_borders <- function(x, n, ...) {
   dots <- list(...)
   parameters <- modifyList(dots, list(x = x, probs = probs))
   do.call(quantile, parameters)
+}
+
+
+#' Detect key slider parameters from numeric vector
+#'
+#' @description
+#' Allows to set a maximum number of steps as a guard rail
+#'
+#'
+#' @param x numeric vector
+#' @param max_steps maximum number of steps. Deafult is 100.
+#'
+#' @returns list of slider input variables
+#'
+#' @examples
+#' # Examples
+#' detect_slider_params(c(4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20))
+#' detect_slider_params(0:10000)
+#' detect_slider_params(c(1.5, 2.5, 3.5, 4.5, 5.5))
+#' detect_slider_params(c(0.006, 100))
+detect_slider_params <- function(x, max_steps = 100) {
+  x_clean <- x[!is.na(x)]
+
+  if (length(x_clean) == 0) {
+    return(list(min = 0, max = 1, step = 0.01, value = c(0, 1)))
+  }
+
+  x_min <- min(x_clean)
+  x_max <- max(x_clean)
+  data_range <- x_max - x_min
+
+  # Handle constant vector
+  if (data_range == 0) {
+    return(list(min = x_min, max = x_max, step = 0.1, value = x_min))
+  }
+
+  # Detect precision from data
+  prec <- detect_precision(x_clean)
+
+  # If precision is meaningful (>= 0), use it
+  if (!is.na(prec) && prec >= 0) {
+    step <- 10^(-prec)
+  } else {
+    # No meaningful precision — derive from range
+    target_steps <- 20
+    step <- data_range / target_steps
+    step <- round_to_nice(step)
+  }
+
+  # Ensure step is reasonable relative to range
+  # Minimum: at least 2 steps, Maximum: max_steps steps
+  min_step <- data_range / max_steps
+  max_step <- data_range / 2
+
+  step <- max(min_step, min(step, max_step))
+
+  # Round step to a "nice" number
+  step <- round_to_nice(step)
+
+  list(
+    min = x_min,
+    max = x_max,
+    step = step
+  )
+}
+
+#' Round steps to nice values
+#'
+#' @param x numeric vector.
+#'
+#' @returns numeric vector.
+#'
+#' @examples
+#' round_to_nice(0.003)       # 0.005
+#' round_to_nice(0.007)       # 0.01
+#' round_to_nice(0.023)       # 0.05
+#' round_to_nice(0.067)       # 0.1
+#' round_to_nice(0.15)        # 0.2
+#' round_to_nice(0.45)        # 0.5
+#' round_to_nice(1.23)        # 1
+#' round_to_nice(2.7)         # 5
+#' round_to_nice(8.5)         # 10
+#' round_to_nice(23)          # 25
+#' round_to_nice(67)          # 100
+#' round_to_nice(150)         # 200
+#' round_to_nice(450)         # 500
+#' round_to_nice(1234)        # 1000
+#' round_to_nice(3500)        # 5000
+round_to_nice <- function(x) {
+  if (x == 0) {
+    return(1)
+  }
+
+  magnitude <- 10^floor(log10(x))
+  normalized <- x / magnitude
+
+  if (normalized <= 1) {
+    return(magnitude)
+  }
+  if (normalized <= 1.5) {
+    return(1.5 * magnitude)
+  }
+  if (normalized <= 2) {
+    return(2 * magnitude)
+  }
+  if (normalized <= 2.5) {
+    return(2.5 * magnitude)
+  }
+  if (normalized <= 3) {
+    return(3 * magnitude)
+  }
+  if (normalized <= 4) {
+    return(4 * magnitude)
+  }
+  if (normalized <= 5) {
+    return(5 * magnitude)
+  }
+  if (normalized <= 6) {
+    return(6 * magnitude)
+  }
+  if (normalized <= 8) {
+    return(8 * magnitude)
+  }
+  return(10 * magnitude)
+}
+
+#' Detect the true precision of a vector
+#'
+#' @param x numeric vector
+#'
+#' @returns numeric vector of length 1.
+#' @export
+#'
+#' @examples
+#' detect_precision(c(1, 2, 3, 4))           # 0  (integers)
+#' detect_precision(c(1.5, 2.5, 3.5))         # 1  (one decimal)
+#' detect_precision(c(1.23, 4.56, 7.89))      # 2  (two decimals)
+#' detect_precision(c(0.001, 0.002, 0.003))   # 3  (three decimals)
+#' detect_precision(c(1.2345, 2.3456))        # 4  (four decimals)
+#' detect_precision(c(100, 200, 300))         # 0  (integers, large values)
+#' detect_precision(c(0.1, 0.2, 0.3))         # 1  (one decimal)
+#' detect_precision(c(0.0001, 0.0002))        # 4  (four decimals)
+detect_precision <- function(x) {
+  x <- x[!is.na(x)]
+  if (length(x) == 0) {
+    return(NA_real_)
+  }
+
+  x_rounded <- round(x, 10)
+  ux <- sort(unique(x_rounded))
+
+  if (length(ux) <= 1) {
+    if (x_rounded[1] == floor(x_rounded[1])) {
+      return(0L)
+    }
+    s <- format(abs(x_rounded[1]), scientific = FALSE, trim = TRUE)
+    parts <- strsplit(s, "\\.")[[1]]
+    if (length(parts) == 1) {
+      return(0L)
+    }
+    return(nchar(sub("0+$", "", parts[2])))
+  }
+
+  min_diff <- min(diff(ux))
+  -floor(log10(min_diff))
 }

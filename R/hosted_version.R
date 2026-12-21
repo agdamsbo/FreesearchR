@@ -1,1 +1,1 @@
-hosted_version <- function()'v26.12.5'
+hosted_version <- function()'v26.12.6'

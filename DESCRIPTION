@@ -1,6 +1,6 @@
 Package: FreesearchR
 Title: Fast data analysis for clinicians
-Version: 26.12.5
+Version: 26.12.6
 Authors@R: c(
     person("Andreas Gammelgaard", "Damsbo",email="agdamsbo@clin.au.dk", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-7559-1154")),
@@ -148,4 +148,5 @@ Collate:
     'version_check.R'
     'visual_summary.R'
     'wide2long.R'
+    'zzz.R'
 Config/roxygen2/version: 8.1.2

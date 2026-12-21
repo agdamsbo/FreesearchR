@@ -1,1 +1,1 @@
-app_version <- function()'26.12.5'
+app_version <- function()'26.12.6'
