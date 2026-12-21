@@ -14,19 +14,19 @@
 #'
 #' @include data_plots.R
 ggeulerr <- function(
-    combinations,
-    show_quantities = TRUE,
-    show_labels = TRUE,
-    ...) {
-
+  combinations,
+  show_quantities = TRUE,
+  show_labels = TRUE,
+  ...
+) {
   ## Extracting labels
-  labs <- sapply(names(combinations),\(.x){
-    get_label(combinations,.x)
+  labs <- sapply(names(combinations), \(.x) {
+    get_label(combinations, .x)
   })
 
   data <-
     ## Set labels as variable names for nicer plotting
-    setNames(as.data.frame(combinations),labs) |>
+    setNames(as.data.frame(combinations), labs) |>
     eulerr::euler(...) |>
     plot(quantities = show_quantities) |>
     purrr::pluck("data")
@@ -35,7 +35,12 @@ ggeulerr <- function(
     ggplot2::ggplot() +
     ggforce::geom_ellipse(
       mapping = ggplot2::aes(
-        x0 = h, y0 = k, a = a, b = b, angle = 0, fill = Variables
+        x0 = h,
+        y0 = k,
+        a = a,
+        b = b,
+        angle = 0,
+        fill = Variables
       ),
       alpha = 0.5,
       linewidth = 1.5
@@ -44,18 +49,22 @@ ggeulerr <- function(
       data = {
         data$centers |>
           dplyr::mutate(
-            label = labels |> purrr::map2(quantities, ~ {
-              if (!is.na(.x) && !is.na(.y) && show_labels) {
-                paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))
-                # glue::glue("{.x}\n{round(.y,0)}")
-              } else if (!is.na(.x) && show_labels) {
-                .x
-              } else if (!is.na(.y)) {
-                .y
-              } else {
-                ""
-              }
-            })
+            label = labels |>
+              purrr::map2(
+                quantities,
+                ~ {
+                  if (!is.na(.x) && !is.na(.y) && show_labels) {
+                    paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))
+                    # glue::glue("{.x}\n{round(.y,0)}")
+                  } else if (!is.na(.x) && show_labels) {
+                    .x
+                  } else if (!is.na(.y)) {
+                    .y
+                  } else {
+                    ""
+                  }
+                }
+              )
           )
       },
       mapping = ggplot2::aes(x = x, y = y, label = label),
@@ -68,11 +77,9 @@ ggeulerr <- function(
 
 #' Easily plot euler diagrams
 #'
-#' @param data data
-#' @param x name of main variable
-#' @param y name of secondary variables
-#' @param z grouping variable
 #' @param seed seed
+#'
+#' @name data-plots
 #'
 #' @returns patchwork object
 #' @export
@@ -101,20 +108,29 @@ ggeulerr <- function(
 #'   plot_euler("mfi_cut", "mdi_cut")
 #' stRoke::trial |>
 #'   plot_euler(pri="male", sec=c("hypertension"))
-plot_euler <- function(data, pri, sec, ter = NULL, seed = 2103,color.palette="viridis") {
+plot_euler <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  seed = 2103,
+  color.palette = "viridis",
+  grouped_name = "Grouped by",
+  ...
+) {
   set.seed(seed = seed)
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
     ds <- list(data)
   }
-  out <- lapply(ds, \(.x){
+  out <- lapply(ds, \(.x) {
     .x[c(pri, sec)] |>
       na.omit() |>
-      plot_euler_single(color.palette=color.palette)
+      plot_euler_single(color.palette = color.palette, ...)
   })
 
-  wrap_plot_list(out, title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")))
+  wrap_plot_list(out, title = paste(grouped_name, get_label(data, ter)))
 }
 
 #' Easily plot single euler diagrams
@@ -130,11 +146,10 @@ plot_euler <- function(data, pri, sec, ter = NULL, seed = 2103,color.palette="vi
 #'   D = sample(c(TRUE, FALSE, FALSE, FALSE), 50, TRUE)
 #' ) |> plot_euler_single()
 #' mtcars[c("vs", "am")] |> plot_euler_single("magma")
-plot_euler_single <- function(data,color.palette="viridis", ...) {
-
+plot_euler_single <- function(data, color.palette = "viridis", ...) {
   data |>
     ggeulerr(shape = "circle") +
-    scale_fill_generate(palette=color.palette) +
+    scale_fill_generate(palette = color.palette) +
     ggplot2::theme_void() +
     ggplot2::theme(
       legend.position = "none",

@@ -4,7 +4,9 @@
 #' @param pri primary variable
 #' @param sec secondary variable
 #' @param ter tertiary variable
-#' @param ... passed on to wrap_plot_list
+#' @param color.palette color palette. Character vector. Dafault is "viridis".
+#' @param grouped_text Text to print in grouped plot. Default is "Grouped by".
+#' @param ... passed on to single plotting function
 #'
 #' @returns ggplot2 object
 #' @export
@@ -20,23 +22,35 @@
 #' mtcars |>
 #'   default_parsing() |>
 #'   plot_box(pri = "mpg", sec = "cyl", ter = "gear",axis.font.family="mono")
-plot_box <- function(data, pri, sec, ter = NULL,color.palette="viridis",...) {
+plot_box <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
     ds <- list(data)
   }
 
-  out <- lapply(ds, \(.ds){
+  out <- lapply(ds, \(.ds) {
     plot_box_single(
       data = .ds,
       pri = pri,
       sec = sec,
-      color.palette=color.palette, ...
+      color.palette = color.palette,
+      ...
     )
   })
 
-  wrap_plot_list(out,title=glue::glue(i18n$t("Grouped by {get_label(data,ter)}")))
+  wrap_plot_list(
+    out,
+    title = paste(grouped_name, get_label(data, ter))
+  )
 }
 
 
@@ -52,7 +66,13 @@ plot_box <- function(data, pri, sec, ter = NULL,color.palette="viridis",...) {
 #' mtcars |> plot_box_single("mpg","cyl",color.palette="Blues")
 #' stRoke::trial |> plot_box_single("age","active",color.palette="Blues")
 #' gtsummary::trial |> plot_box_single("age","trt")
-plot_box_single <- function(data, pri, sec=NULL, seed = 2103,color.palette="viridis") {
+plot_box_single <- function(
+  data,
+  pri,
+  sec = NULL,
+  seed = 2103,
+  color.palette = "viridis"
+) {
   set.seed(seed)
 
   if (is.null(sec)) {
@@ -63,14 +83,25 @@ plot_box_single <- function(data, pri, sec=NULL, seed = 2103,color.palette="viri
   discrete <- !data_type(data[[sec]]) %in% "continuous"
 
   data |>
-    ggplot2::ggplot(ggplot2::aes(x = !!dplyr::sym(pri), y = !!dplyr::sym(sec), fill = !!dplyr::sym(sec), group = !!dplyr::sym(sec))) +
+    ggplot2::ggplot(ggplot2::aes(
+      x = !!dplyr::sym(pri),
+      y = !!dplyr::sym(sec),
+      fill = !!dplyr::sym(sec),
+      group = !!dplyr::sym(sec)
+    )) +
     ggplot2::geom_boxplot(linewidth = 1.8, outliers = FALSE) +
     ## THis could be optional in future
-    ggplot2::geom_jitter(color = "black", size = 2, alpha = 0.9, width = 0.1, height = .2) +
-    ggplot2::xlab(get_label(data,pri))+
-    ggplot2::ylab(get_label(data,sec)) +
+    ggplot2::geom_jitter(
+      color = "black",
+      size = 2,
+      alpha = 0.9,
+      width = 0.1,
+      height = .2
+    ) +
+    ggplot2::xlab(get_label(data, pri)) +
+    ggplot2::ylab(get_label(data, sec)) +
     ggplot2::coord_flip() +
-    scale_fill_generate(discrete = discrete,palette = color.palette) +
+    scale_fill_generate(discrete = discrete, palette = color.palette) +
     # ggplot2::theme_void() +
     ggplot2::theme_bw(base_size = 24) +
     ggplot2::theme(

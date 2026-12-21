@@ -24,6 +24,7 @@ plot_bar <- function(
   style = c("stack", "dodge", "fill"),
   color.palette = "viridis",
   max_level = 30,
+  grouped_text = "Grouped by",
   ...
 ) {
   style <- match.arg(style)
@@ -48,7 +49,7 @@ plot_bar <- function(
 
   wrap_plot_list(
     out,
-    title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")),
+    title = paste(grouped_name,get_label(data,ter)),
     y.axis.percentage = TRUE
   )
 }
