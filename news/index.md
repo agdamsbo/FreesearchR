@@ -1,5 +1,12 @@
 # Changelog
 
+## FreesearchR 26.12.6
+
+*FIX* allow use of package functions, that depend on translated strings.
+
+*NEW* new functions set to detect data precision to getter better values
+for the input slider when cutting numeric vectors using “fixed” method.
+
 ## FreesearchR 26.12.5
 
 *FIX* better date and datetime formats support

@@ -160,6 +160,12 @@
 - [`detect_delimiter()`](https://agdamsbo.github.io/FreesearchR/reference/detect_delimiter.md)
   : Detect delimiters in string based on allowed delimiters
 
+- [`detect_precision()`](https://agdamsbo.github.io/FreesearchR/reference/detect_precision.md)
+  : Detect the true precision of a vector
+
+- [`detect_slider_params()`](https://agdamsbo.github.io/FreesearchR/reference/detect_slider_params.md)
+  : Detect key slider parameters from numeric vector
+
 - [`dim_change_call()`](https://agdamsbo.github.io/FreesearchR/reference/dim_change_call.md)
   : Dimensions validation
 
@@ -419,6 +425,9 @@
 
 - [`restore_labels()`](https://agdamsbo.github.io/FreesearchR/reference/restore_labels.md)
   : Restore column labels using a reference data frame
+
+- [`round_to_nice()`](https://agdamsbo.github.io/FreesearchR/reference/round_to_nice.md)
+  : Round steps to nice values
 
 - [`scale_fill_generate()`](https://agdamsbo.github.io/FreesearchR/reference/scale_fill_generate.md)
   [`scale_color_generate()`](https://agdamsbo.github.io/FreesearchR/reference/scale_fill_generate.md)

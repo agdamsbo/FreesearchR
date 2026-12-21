@@ -3,6 +3,7 @@
 ``` r
 
 library(FreesearchR)
+#> FreesearchR loaded successfully!
 #> 
 #> Attaching package: 'FreesearchR'
 #> The following object is masked from 'package:base':
