@@ -11,12 +11,15 @@
 #' mtcars |> plot_hbars(pri = "carb", sec = NULL,color.palette="Blues")
 #' mtcars |> plot_hbars(pri = "carb", sec = NULL,color.palette="Magma")
 #' mtcars |> plot_hbars(pri = "carb", sec = "am",color.palette="Viridis")
-plot_hbars <- function(data,
-                       pri,
-                       sec,
-                       ter = NULL,
-                       color.palette = "viridis",
-                       ...) {
+plot_hbars <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_name = "Grouped by",
+  ...
+) {
   vertical_stacked_bars(
     data = data,
     score = pri,
@@ -39,17 +42,19 @@ plot_hbars <- function(data,
 #' @return ggplot2 object
 #' @export
 #'
-vertical_stacked_bars <- function(data,
-                                  score = "full_score",
-                                  group = "pase_0_q",
-                                  strata = NULL,
-                                  t.size = 8,
-                                  l.color = "black",
-                                  l.size = .5,
-                                  draw.lines = TRUE,
-                                  label.str = "{n}\n{round(100 * p,0)}%",
-                                  color.palette = "viridis",
-                                  reverse = TRUE) {
+vertical_stacked_bars <- function(
+  data,
+  score = "full_score",
+  group = "pase_0_q",
+  strata = NULL,
+  t.size = 8,
+  l.color = "black",
+  l.size = .5,
+  draw.lines = TRUE,
+  label.str = "{n}\n{round(100 * p,0)}%",
+  color.palette = "viridis",
+  reverse = TRUE
+) {
   if (is.null(group)) {
     df.table <- data[c(score, group, strata)] |>
       dplyr::mutate("All" = 1) |>
@@ -76,7 +81,7 @@ vertical_stacked_bars <- function(data,
 
   colors <- generate_colors(n = nrow(df.table), palette = color.palette)
   ## Colors are reversed by default as that usually gives the best result
-  if (isTRUE(reverse) | reverse=="TRUE") {
+  if (isTRUE(reverse) | reverse == "TRUE") {
     colors <- rev(colors)
   }
 
@@ -87,8 +92,7 @@ vertical_stacked_bars <- function(data,
     (\(.x) {
       .x$plot +
         ggplot2::geom_text(
-          data = .x$rectData[which(.x$rectData$n >
-                                     0), ],
+          data = .x$rectData[which(.x$rectData$n > 0), ],
           size = t.size,
           fontface = "plain",
           ggplot2::aes(
@@ -102,8 +106,10 @@ vertical_stacked_bars <- function(data,
         ) +
         ggplot2::labs(fill = score_label) +
         ggplot2::scale_fill_manual(values = colors) +
-        ggplot2::theme(legend.position = "bottom",
-                       axis.title = ggplot2::element_text(),) +
+        ggplot2::theme(
+          legend.position = "bottom",
+          axis.title = ggplot2::element_text(),
+        ) +
         ggplot2::xlab(group_label) +
         ggplot2::ylab(NULL)
     })()

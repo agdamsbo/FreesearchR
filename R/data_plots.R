@@ -316,7 +316,8 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
                   type = rv$plot.params()[["fun"]],
                   pri = input$primary,
                   sec = input$secondary,
-                  ter = input$tertiary
+                  ter = input$tertiary,
+                  grouped_text = i18n$t("Grouped by")
                 )
 
                 parameters <- modifyList(parameters, dynamic_params)

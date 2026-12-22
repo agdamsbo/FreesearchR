@@ -49,7 +49,7 @@ plot_bar <- function(
 
   wrap_plot_list(
     out,
-    title = paste(grouped_name,get_label(data,ter)),
+    title = paste(grouped_text, get_label(data, ter)),
     y.axis.percentage = TRUE
   )
 }

@@ -11,12 +11,15 @@
 #' mtcars |> plot_likert(pri = "cyl",color.palette="Blues")
 #' mtcars |> plot_likert(pri = "carb", sec = NULL,color.palette="Magma")
 #' mtcars |> plot_likert(pri = "carb", sec = c("cyl","am"),color.palette="Viridis")
-plot_likert <- function(data,
-                        pri,
-                        sec = NULL,
-                        ter = NULL,
-                        color.palette = "viridis",
-                        ...) {
+plot_likert <- function(
+  data,
+  pri,
+  sec = NULL,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
@@ -31,17 +34,22 @@ plot_likert <- function(data,
     )
   })
 
-  wrap_plot_list(out, title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")))
+  wrap_plot_list(
+    out,
+    title = paste(grouped_text, get_label(data, ter))
+  )
 }
 
 
-plot_likert_single <- function(data,
-                               include = dplyr::everything(),
-                               color.palette = "viridis",
-                               ...) {
+plot_likert_single <- function(
+  data,
+  include = dplyr::everything(),
+  color.palette = "viridis",
+  ...
+) {
   data |>
     dplyr::as_tibble() |>
-    ggstats::gglikert(include = include,...) +
+    ggstats::gglikert(include = include, ...) +
     scale_fill_generate(palette = color.palette) +
     ggplot2::theme(
       # legend.position = "none",

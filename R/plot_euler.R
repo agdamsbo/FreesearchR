@@ -115,7 +115,7 @@ plot_euler <- function(
   ter = NULL,
   seed = 2103,
   color.palette = "viridis",
-  grouped_name = "Grouped by",
+  grouped_text = "Grouped by",
   ...
 ) {
   set.seed(seed = seed)
@@ -130,7 +130,7 @@ plot_euler <- function(
       plot_euler_single(color.palette = color.palette, ...)
   })
 
-  wrap_plot_list(out, title = paste(grouped_name, get_label(data, ter)))
+  wrap_plot_list(out, title = paste(grouped_text, get_label(data, ter)))
 }
 
 #' Easily plot single euler diagrams

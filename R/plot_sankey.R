@@ -33,17 +33,37 @@ sankey_ready <- function(data, pri, sec, numbers = "count", ...) {
     dplyr::ungroup()
 
   if (numbers == "count") {
-    out <- out |> dplyr::mutate(lx = factor(paste0(
-      !!dplyr::sym(pri), "\n(n=", gx.sum, ")"
-    )), ly = factor(paste0(
-      !!dplyr::sym(sec), "\n(n=", gy.sum, ")"
-    )))
+    out <- out |>
+      dplyr::mutate(
+        lx = factor(paste0(
+          !!dplyr::sym(pri),
+          "\n(n=",
+          gx.sum,
+          ")"
+        )),
+        ly = factor(paste0(
+          !!dplyr::sym(sec),
+          "\n(n=",
+          gy.sum,
+          ")"
+        ))
+      )
   } else if (numbers == "percentage") {
-    out <- out |> dplyr::mutate(lx = factor(paste0(
-      !!dplyr::sym(pri), "\n(", round((gx.sum / sum(n)) * 100, 1), "%)"
-    )), ly = factor(paste0(
-      !!dplyr::sym(sec), "\n(", round((gy.sum / sum(n)) * 100, 1), "%)"
-    )))
+    out <- out |>
+      dplyr::mutate(
+        lx = factor(paste0(
+          !!dplyr::sym(pri),
+          "\n(",
+          round((gx.sum / sum(n)) * 100, 1),
+          "%)"
+        )),
+        ly = factor(paste0(
+          !!dplyr::sym(sec),
+          "\n(",
+          round((gy.sum / sum(n)) * 100, 1),
+          "%)"
+        ))
+      )
   }
 
   if (is.factor(data[[pri]])) {
@@ -61,7 +81,7 @@ sankey_ready <- function(data, pri, sec, numbers = "count", ...) {
 
 str_remove_last <- function(data, pattern = "\n") {
   strsplit(data, split = pattern) |>
-    lapply(\(.x)paste(unlist(.x[[-length(.x)]]), collapse = pattern)) |>
+    lapply(\(.x) paste(unlist(.x[[-length(.x)]]), collapse = pattern)) |>
     unlist()
 }
 
@@ -85,18 +105,21 @@ str_remove_last <- function(data, pattern = "\n") {
 #' mtcars |>
 #'   default_parsing() |>
 #'   plot_sankey("cyl", "gear", "vs", color.group = "pri",color.palette="inferno")
-plot_sankey <- function(data,
-                        pri,
-                        sec,
-                        ter = NULL,
-                        color.group = "pri",
-                        colors = NULL,
-                        color.palette = "viridis",
-                        default.color = "#2986cc",
-                        box.color = "#1E4B66",
-                        na.color = "grey80",
-                        missing.level = "Missing",
-                        ...) {
+plot_sankey <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.group = "pri",
+  colors = NULL,
+  color.palette = "viridis",
+  default.color = "#2986cc",
+  box.color = "#1E4B66",
+  na.color = "grey80",
+  missing.level = "Missing",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
@@ -115,9 +138,11 @@ plot_sankey <- function(data,
     )
   })
 
-  patchwork::wrap_plots(out)
+  patchwork::wrap_plots(out) +
+    patchwork::plot_annotation(
+      title = paste(grouped_text, get_label(data, ter))
+    )
 }
-
 
 
 #' Beautiful sankey plot
@@ -152,49 +177,65 @@ plot_sankey <- function(data,
 #'  # stRoke::trial |> plot_sankey_single("active", "male")
 #'  # stRoke::trial |> plot_sankey_single("diabetes", "active", color.group="sec")
 #'  # stRoke::trial |> plot_sankey_single("active", "diabetes", color.group="sec", color.palette="topo")
-plot_sankey_single <- function(data,
-                               pri,
-                               sec,
-                               color.group = c("pri", "sec"),
-                               color.palette = "viridis",
-                               colors=NULL,
-                               missing.level = "Missing",
-                               default.color = "#2986cc",
-                               box.color = "#1E4B66",
-                               na.color = "grey80",
-                               ...) {
+plot_sankey_single <- function(
+  data,
+  pri,
+  sec,
+  color.group = c("pri", "sec"),
+  color.palette = "viridis",
+  colors = NULL,
+  missing.level = "Missing",
+  default.color = "#2986cc",
+  box.color = "#1E4B66",
+  na.color = "grey80",
+  ...
+) {
   color.group <- match.arg(color.group)
 
   data_orig <- data
 
-  data[c(pri, sec)] <- with_labels(data,{
+  data[c(pri, sec)] <- with_labels(data, {
     data[c(pri, sec)] |>
       to_clean_levels() |>
-      missing_to_text_levels(missing.text=missing.level)
+      missing_to_text_levels(missing.text = missing.level)
   })
 
   ## Aggregate data
   data_aggr <- data |> sankey_ready(pri = pri, sec = sec, ...)
 
-  default.color = default.color
-  box.color = box.color
-  na.color = na.color
+  default.color <- default.color
+  box.color <- box.color
+  na.color <- na.color
 
   if (is.null(colors)) {
     if (color.group == "sec") {
-      main.colors <- color_levels_gen(data_orig[[sec]],palette=color.palette)
+      main.colors <- color_levels_gen(data_orig[[sec]], palette = color.palette)
 
       secondary.colors <- rep(default.color, length(levels(data[[pri]])))
-      label.colors <- Reduce(c, lapply(list(
-        secondary.colors, rev(main.colors)
-      ), contrast_text))
+      label.colors <- Reduce(
+        c,
+        lapply(
+          list(
+            secondary.colors,
+            rev(main.colors)
+          ),
+          contrast_text
+        )
+      )
     } else {
-      main.colors <- color_levels_gen(data_orig[[pri]],palette=color.palette)
+      main.colors <- color_levels_gen(data_orig[[pri]], palette = color.palette)
 
       secondary.colors <- rep(default.color, length(levels(data[[sec]])))
-      label.colors <- Reduce(c, lapply(list(
-        rev(main.colors), secondary.colors
-      ), contrast_text))
+      label.colors <- Reduce(
+        c,
+        lapply(
+          list(
+            rev(main.colors),
+            secondary.colors
+          ),
+          contrast_text
+        )
+      )
     }
     colors <- c(default.color, main.colors, secondary.colors)
     colors[is.na(colors)] <- na.color
@@ -220,9 +261,12 @@ plot_sankey_single <- function(data,
         alpha = .8,
         knot.pos = 0.4,
         curve_type = "sigmoid"
-      ) + ggalluvial::geom_stratum(ggplot2::aes(fill = !!dplyr::sym(sec)),
-                                   size = 2,
-                                   width = 1 / 3.4)
+      ) +
+      ggalluvial::geom_stratum(
+        ggplot2::aes(fill = !!dplyr::sym(sec)),
+        size = 2,
+        width = 1 / 3.4
+      )
   } else {
     p <- p +
       ggalluvial::geom_alluvium(
@@ -234,9 +278,12 @@ plot_sankey_single <- function(data,
         alpha = .8,
         knot.pos = 0.4,
         curve_type = "sigmoid"
-      ) + ggalluvial::geom_stratum(ggplot2::aes(fill = !!dplyr::sym(pri)),
-                                   size = 2,
-                                   width = 1 / 3.4)
+      ) +
+      ggalluvial::geom_stratum(
+        ggplot2::aes(fill = !!dplyr::sym(pri)),
+        size = 2,
+        width = 1 / 3.4
+      )
   }
 
   ## Will fail to use stat="stratum" if library is not loaded.
@@ -270,8 +317,8 @@ plot_sankey_single <- function(data,
 
 
 # stRoke::trial["male"] |> to_clean_levels()
-to_clean_levels <- function(data,missing.text="Missing"){
-  if (is.data.frame(data)){
+to_clean_levels <- function(data, missing.text = "Missing") {
+  if (is.data.frame(data)) {
     data |>
       lapply(all_levels_clean) |>
       dplyr::bind_cols()
@@ -279,13 +326,10 @@ to_clean_levels <- function(data,missing.text="Missing"){
     data |>
       all_levels_clean()
   }
-
-
-
 }
 
 # stRoke::trial["mrs_1"] |> missing_to_text_levels()
-missing_to_text_levels <- function(data,missing.text="Missing"){
+missing_to_text_levels <- function(data, missing.text = "Missing") {
   data |>
     dplyr::mutate(
       dplyr::across(dplyr::where(is.factor), \(.x) {
@@ -294,21 +338,24 @@ missing_to_text_levels <- function(data,missing.text="Missing"){
     )
 }
 
-all_levels_clean <- function(data){
+all_levels_clean <- function(data) {
   data |>
-    (\(.x){
+    (\(.x) {
       if (is.logical(.x)) as.factor(.x) else .x
     })() |>
-    (\(.x){
+    (\(.x) {
       if (is.factor(.x)) forcats::fct_drop(.x) else .x
     })()
 }
 
 # stRoke::trial$mrs_1 |> color_levels_gen()
-color_levels_gen <- function(data,na.color="grey80",palette="viridis"){
-  out <- generate_colors(n = length(levels(to_clean_levels(data))),palette = palette)
-  if (anyNA(data)){
-    out <- c(out,na.color)
+color_levels_gen <- function(data, na.color = "grey80", palette = "viridis") {
+  out <- generate_colors(
+    n = length(levels(to_clean_levels(data))),
+    palette = palette
+  )
+  if (anyNA(data)) {
+    out <- c(out, na.color)
   }
   out
 }
