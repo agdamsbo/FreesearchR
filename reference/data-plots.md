@@ -12,6 +12,8 @@ Beautiful box plot(s)
 
 Create nice box-plots
 
+Easily plot euler diagrams
+
 Nice horizontal stacked bars (Grotta bars)
 
 Nice horizontal bar plot centred on the central category
@@ -43,6 +45,7 @@ plot_bar(
   style = c("stack", "dodge", "fill"),
   color.palette = "viridis",
   max_level = 30,
+  grouped_text = "Grouped by",
   ...
 )
 
@@ -55,15 +58,58 @@ plot_bar_single(
   color.palette = "viridis"
 )
 
-plot_box(data, pri, sec, ter = NULL, color.palette = "viridis", ...)
+plot_box(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+)
 
 plot_box_single(data, pri, sec = NULL, seed = 2103, color.palette = "viridis")
 
-plot_hbars(data, pri, sec, ter = NULL, color.palette = "viridis", ...)
+plot_euler(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  seed = 2103,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+)
 
-plot_likert(data, pri, sec = NULL, ter = NULL, color.palette = "viridis", ...)
+plot_hbars(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_name = "Grouped by",
+  ...
+)
 
-plot_ridge(data, x, y, z = NULL, color.palette = "viridis", ...)
+plot_likert(
+  data,
+  pri,
+  sec = NULL,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+)
+
+plot_ridge(
+  data,
+  x,
+  y,
+  z = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+)
 
 sankey_ready(data, pri, sec, numbers = "count", ...)
 
@@ -79,12 +125,29 @@ plot_sankey(
   box.color = "#1E4B66",
   na.color = "grey80",
   missing.level = "Missing",
+  grouped_text = "Grouped by",
   ...
 )
 
-plot_scatter(data, pri, sec, ter = NULL, color.palette = "viridis", ...)
+plot_scatter(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+)
 
-plot_violin(data, pri, sec, ter = NULL, color.palette = "viridis", ...)
+plot_violin(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+)
 ```
 
 ## Arguments
@@ -95,7 +158,7 @@ plot_violin(data, pri, sec, ter = NULL, color.palette = "viridis", ...)
 
 - ...:
 
-  passed on to wrap_plot_list
+  passed on to single plotting function
 
 - data:
 
@@ -119,12 +182,20 @@ plot_violin(data, pri, sec, ter = NULL, color.palette = "viridis", ...)
 
 - color.palette:
 
-  choose color palette. See `plot_colors` for support.
+  color palette. Character vector. Dafault is "viridis".
 
 - style:
 
   barplot style passed to geom_bar position argument. One of c("stack",
   "dodge", "fill")
+
+- grouped_text:
+
+  Text to print in grouped plot. Default is "Grouped by".
+
+- seed:
+
+  seed
 
 ## Value
 
@@ -141,6 +212,8 @@ ggplot object
 ggplot2 object
 
 ggplot object
+
+patchwork object
 
 ggplot2 object
 
@@ -168,7 +241,7 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #> [1] 1
 #> 
 #> $`_S7_class`
-#> <environment: 0x55a9a19ba128>
+#> <environment: 0x55d2cb27a700>
 #> attr(,"class")
 #> [1] "S7_class_ref"
 #> 
@@ -721,7 +794,7 @@ create_plot(mtcars, "plot_violin", "mpg", "cyl") |> attributes()
 #> list()
 #> 
 #> $plot_env
-#> <environment: 0x55a9a379d050>
+#> <environment: 0x55d2c4b15058>
 #> 
 #> $code
 #> FreesearchR::plot_violin(pri = "mpg", sec = "cyl", ter = NULL, 
@@ -743,7 +816,7 @@ mtcars |>
 #> Adding another scale for y, which will replace the existing scale.
 #> Scale for y is already present.
 #> Adding another scale for y, which will replace the existing scale.
-#> Error in plot_bar(dplyr::mutate(mtcars, dplyr::across(tidyselect::all_of(c("cyl",     "am", "gear")), factor)), pri = "cyl", sec = "gear", ter = "am",     style = "stack", color.palette = "turbo"): object 'i18n' not found
+
 mtcars |>
   dplyr::mutate(cyl = factor(cyl), am = factor(am)) |>
   plot_bar_single(pri = "cyl", sec = "am", style = "fill")
@@ -765,7 +838,7 @@ mtcars |> plot_box(pri = "mpg", sec="cyl")
 mtcars |>
   default_parsing() |>
   plot_box(pri = "mpg", sec = "cyl", ter = "gear")
-#> Error in plot_box(default_parsing(mtcars), pri = "mpg", sec = "cyl", ter = "gear"): object 'i18n' not found
+
 mtcars |>
   default_parsing() |>
   plot_box(pri = "mpg", sec = "cyl", ter = "gear",axis.font.family="mono")
@@ -782,6 +855,54 @@ gtsummary::trial |> plot_box_single("age","trt")
 #> Warning: Removed 11 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
 
+data.frame(
+  A = sample(c(TRUE, TRUE, FALSE), 50, TRUE),
+  B = sample(c("A", "C"), 50, TRUE),
+  C = sample(c(TRUE, FALSE, FALSE, FALSE), 50, TRUE),
+  D = sample(c(TRUE, FALSE, FALSE, FALSE), 50, TRUE)
+) |> plot_euler("A", c("B", "C"), "D", seed = 4)
+#> Error in dplyr::mutate(data$centers, label = purrr::map2(labels, quantities,     ~{        if (!is.na(.x) && !is.na(.y) && show_labels) {            paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))        }        else if (!is.na(.x) && show_labels) {            .x        }        else if (!is.na(.y)) {            .y        }        else {            ""        }    })): ℹ In argument: `label = purrr::map2(...)`.
+#> Caused by error in `purrr::map2()`:
+#> ℹ In index: 1.
+#> Caused by error in `sprintf()`:
+#> ! invalid format '%.4g'; use format %s for character objects
+mtcars |> plot_euler("vs", "am", seed = 1)
+#> Error in dplyr::mutate(data$centers, label = purrr::map2(labels, quantities,     ~{        if (!is.na(.x) && !is.na(.y) && show_labels) {            paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))        }        else if (!is.na(.x) && show_labels) {            .x        }        else if (!is.na(.y)) {            .y        }        else {            ""        }    })): ℹ In argument: `label = purrr::map2(...)`.
+#> Caused by error in `purrr::map2()`:
+#> ℹ In index: 1.
+#> Caused by error in `sprintf()`:
+#> ! invalid format '%.4g'; use format %s for character objects
+mtcars |> plot_euler("vs", "am", "cyl", seed = 1)
+#> Error in dplyr::mutate(data$centers, label = purrr::map2(labels, quantities,     ~{        if (!is.na(.x) && !is.na(.y) && show_labels) {            paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))        }        else if (!is.na(.x) && show_labels) {            .x        }        else if (!is.na(.y)) {            .y        }        else {            ""        }    })): ℹ In argument: `label = purrr::map2(...)`.
+#> Caused by error in `purrr::map2()`:
+#> ℹ In index: 1.
+#> Caused by error in `sprintf()`:
+#> ! invalid format '%.4g'; use format %s for character objects
+stRoke::trial |>
+  dplyr::mutate(
+    mfi_cut = cut(mfi_6, c(0, 12, max(mfi_6, na.rm = TRUE))),
+    mdi_cut = cut(mdi_6, c(0, 20, max(mdi_6, na.rm = TRUE)))
+  ) |>
+  purrr::map2(
+    c(sapply(stRoke::trial, \(.x)REDCapCAST::get_attr(.x, attr = "label")), "Fatigue", "Depression"),
+    \(.x, .y){
+      REDCapCAST::set_attr(.x, .y, "label")
+    }
+  ) |>
+  dplyr::bind_cols() |>
+  plot_euler("mfi_cut", "mdi_cut")
+#> Error in dplyr::mutate(data$centers, label = purrr::map2(labels, quantities,     ~{        if (!is.na(.x) && !is.na(.y) && show_labels) {            paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))        }        else if (!is.na(.x) && show_labels) {            .x        }        else if (!is.na(.y)) {            .y        }        else {            ""        }    })): ℹ In argument: `label = purrr::map2(...)`.
+#> Caused by error in `purrr::map2()`:
+#> ℹ In index: 1.
+#> Caused by error in `sprintf()`:
+#> ! invalid format '%.4g'; use format %s for character objects
+stRoke::trial |>
+  plot_euler(pri="male", sec=c("hypertension"))
+#> Error in dplyr::mutate(data$centers, label = purrr::map2(labels, quantities,     ~{        if (!is.na(.x) && !is.na(.y) && show_labels) {            paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))        }        else if (!is.na(.x) && show_labels) {            .x        }        else if (!is.na(.y)) {            .y        }        else {            ""        }    })): ℹ In argument: `label = purrr::map2(...)`.
+#> Caused by error in `purrr::map2()`:
+#> ℹ In index: 1.
+#> Caused by error in `sprintf()`:
+#> ! invalid format '%.4g'; use format %s for character objects
 mtcars |> plot_hbars(pri = "carb", sec = "cyl")
 #> Scale for fill is already present.
 #> Adding another scale for fill, which will replace the existing scale.
@@ -819,7 +940,7 @@ mtcars |> plot_likert(pri = "carb", sec = "cyl", ter="am")
 #> Adding another scale for x, which will replace the existing scale.
 #> Scale for y is already present.
 #> Adding another scale for y, which will replace the existing scale.
-#> Error in plot_likert(mtcars, pri = "carb", sec = "cyl", ter = "am"): object 'i18n' not found
+
 mtcars |> plot_likert(pri = "cyl",color.palette="Blues")
 #> Scale for fill is already present.
 #> Adding another scale for fill, which will replace the existing scale.
@@ -835,20 +956,9 @@ mtcars |> plot_likert(pri = "carb", sec = c("cyl","am"),color.palette="Viridis")
 mtcars |>
   default_parsing() |>
   plot_ridge(x = "mpg", y = "cyl")
-#> Picking joint bandwidth of 1.38
-
+#> Error in plot_ridge(default_parsing(mtcars), x = "mpg", y = "cyl"): object 'ter' not found
 mtcars |> plot_ridge(x = "mpg", y = "cyl", z = "gear")
-#> Picking joint bandwidth of 1.52
-#> Warning: The following aesthetics were dropped during statistical transformation: y and
-#> fill.
-#> ℹ This can happen when ggplot fails to infer the correct grouping structure in
-#>   the data.
-#> ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
-#>   variable into a factor?
-#> Error in ggridges::geom_density_ridges(): Problem while setting up geom.
-#> ℹ Error occurred in the 1st layer.
-#> Caused by error in `compute_geom_1()`:
-#> ! `geom_density_ridges()` requires the following missing aesthetics: y.
+#> Error in plot_ridge(mtcars, x = "mpg", y = "cyl", z = "gear"): object 'ter' not found
 ds <- data.frame(g = sample(LETTERS[1:2], 100, TRUE), first = REDCapCAST::as_factor(sample(letters[1:4], 100, TRUE)), last = sample(c(letters[1:4], NA), 100, TRUE, prob = c(rep(.23, 4), .08)))
 ds |> sankey_ready("first", "last")
 #> # A tibble: 19 × 7
@@ -951,5 +1061,8 @@ mtcars |> plot_scatter(pri = "mpg", sec = "wt",ter="carb")
 mtcars |> plot_violin(pri = "mpg", sec = "cyl")
 
 mtcars |> plot_violin(pri = "mpg", sec = "cyl", ter = "gear", color.palette="Blues")
-#> Error in plot_violin(mtcars, pri = "mpg", sec = "cyl", ter = "gear", color.palette = "Blues"): object 'i18n' not found
+#> Warning: Groups with fewer than two datapoints have been dropped.
+#> ℹ Set `drop = FALSE` to consider such groups for position adjustment purposes.
+#> Warning: Groups with fewer than two datapoints have been dropped.
+#> ℹ Set `drop = FALSE` to consider such groups for position adjustment purposes.
 ```

@@ -123,6 +123,7 @@
   [`plot_bar_single()`](https://agdamsbo.github.io/FreesearchR/reference/data-plots.md)
   [`plot_box()`](https://agdamsbo.github.io/FreesearchR/reference/data-plots.md)
   [`plot_box_single()`](https://agdamsbo.github.io/FreesearchR/reference/data-plots.md)
+  [`plot_euler()`](https://agdamsbo.github.io/FreesearchR/reference/data-plots.md)
   [`plot_hbars()`](https://agdamsbo.github.io/FreesearchR/reference/data-plots.md)
   [`plot_likert()`](https://agdamsbo.github.io/FreesearchR/reference/data-plots.md)
   [`plot_ridge()`](https://agdamsbo.github.io/FreesearchR/reference/data-plots.md)
@@ -370,9 +371,6 @@
 - [`plot(`*`<tbl_regression>`*`)`](https://agdamsbo.github.io/FreesearchR/reference/plot.tbl_regression.md)
   : Regression coef plot from gtsummary. Slightly modified to pass on
   arguments
-
-- [`plot_euler()`](https://agdamsbo.github.io/FreesearchR/reference/plot_euler.md)
-  : Easily plot euler diagrams
 
 - [`plot_euler_single()`](https://agdamsbo.github.io/FreesearchR/reference/plot_euler_single.md)
   : Easily plot single euler diagrams
