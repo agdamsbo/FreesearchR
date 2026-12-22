@@ -11,11 +11,11 @@
 |collate     |en_US.UTF-8                                                                                       |
 |ctype       |en_US.UTF-8                                                                                       |
 |tz          |Europe/Copenhagen                                                                                 |
-|date        |2026-12-18                                                                                        |
+|date        |2026-12-22                                                                                        |
 |rstudio     |2026.11.0+203 Montauk Daisy (desktop)                                                             |
 |pandoc      |3.10 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown) |
 |quarto      |1.9.38 @ /usr/local/bin/quarto                                                                    |
-|FreesearchR |26.12.5.261218                                                                                    |
+|FreesearchR |26.12.6.261222                                                                                    |
                                                                                 
                                                                                 
 --------------------------------------------------------------------------------
@@ -44,7 +44,6 @@
 |cardx             |0.3.5         |2026-11-28 |CRAN (R 4.5.2) |
 |caTools           |1.18.5        |2026-12-03 |CRAN (R 4.5.2) |
 |cellranger        |1.1.0         |2016-07-27 |CRAN (R 4.5.0) |
-|cffr              |1.4.3         |2026-11-10 |CRAN (R 4.5.2) |
 |checkmate         |2.3.4         |2026-02-03 |CRAN (R 4.5.2) |
 |class             |7.3-24        |2026-08-03 |CRAN (R 4.5.2) |
 |classInt          |0.4-11        |2025-01-08 |CRAN (R 4.5.0) |
@@ -85,7 +84,7 @@
 |foreach           |1.5.2         |2022-02-02 |CRAN (R 4.5.0) |
 |foreign           |0.8-92        |2026-10-17 |CRAN (R 4.5.2) |
 |Formula           |1.2-6         |2026-08-03 |CRAN (R 4.5.2) |
-|FreesearchR       |26.12.5       |NA         |NA             |
+|FreesearchR       |26.12.6       |NA         |NA             |
 |fs                |2.1.0         |2026-04-18 |CRAN (R 4.5.2) |
 |gdtools           |0.6.0         |2026-11-13 |CRAN (R 4.5.2) |
 |generics          |0.1.4         |2025-05-09 |CRAN (R 4.5.0) |
@@ -114,10 +113,10 @@
 |iterators         |1.0.14        |2022-02-05 |CRAN (R 4.5.0) |
 |jquerylib         |0.1.4         |2021-04-26 |CRAN (R 4.5.0) |
 |jsonlite          |2.0.0         |2025-03-27 |CRAN (R 4.5.0) |
-|jsonvalidate      |1.5.0         |2025-02-07 |CRAN (R 4.5.0) |
 |KernSmooth        |2.23-27       |2026-08-12 |CRAN (R 4.5.2) |
 |keyring           |1.4.1         |2025-06-15 |CRAN (R 4.5.0) |
 |knitr             |1.52          |2026-09-06 |CRAN (R 4.5.2) |
+|labeling          |0.4.3         |2023-08-29 |CRAN (R 4.5.0) |
 |later             |1.4.8         |2026-03-05 |CRAN (R 4.5.2) |
 |lattice           |0.23-1        |2026-08-12 |CRAN (R 4.5.2) |
 |lifecycle         |1.0.5         |2026-01-08 |CRAN (R 4.5.2) |
@@ -161,7 +160,6 @@
 |R6                |2.6.1         |2025-02-15 |CRAN (R 4.5.0) |
 |ragg              |1.5.2         |2026-03-23 |CRAN (R 4.5.2) |
 |rankinPlot        |1.2.0         |2026-10-09 |CRAN (R 4.5.2) |
-|rappdirs          |0.3.4         |2026-01-17 |CRAN (R 4.5.2) |
 |rbibutils         |2.4.1         |2026-01-21 |CRAN (R 4.5.2) |
 |RColorBrewer      |1.1-3         |2022-04-03 |CRAN (R 4.5.0) |
 |Rcpp              |1.1.2         |2026-07-05 |CRAN (R 4.5.2) |
@@ -216,7 +214,6 @@
 |tzdb              |0.5.0         |2025-03-15 |CRAN (R 4.5.0) |
 |usethis           |3.2.2         |2026-09-10 |CRAN (R 4.5.2) |
 |uuid              |1.2-2         |2026-01-23 |CRAN (R 4.5.2) |
-|V8                |8.3.0         |2026-11-20 |CRAN (R 4.5.2) |
 |vctrs             |0.7.3         |2026-04-11 |CRAN (R 4.5.2) |
 |viridis           |0.6.5         |2024-01-29 |CRAN (R 4.5.0) |
 |viridisLite       |0.4.3         |2026-02-04 |CRAN (R 4.5.2) |

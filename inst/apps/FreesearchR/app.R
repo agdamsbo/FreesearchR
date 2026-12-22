@@ -1,7 +1,7 @@
 
 
 ########
-#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//Rtmpa4Jlsj/filec58d37e3a99c.R 
+#### Current file: /var/folders/9l/xbc19wxx0g79jdd2sf_0v291mhwh7f/T//RtmppfFHGZ/file1530f7efbf97f.R 
 ########
 
 i18n_path <- system.file("translations", package = "FreesearchR")
@@ -64,7 +64,7 @@ i18n$set_translation_language("en")
 #### Current file: /Users/au301842/FreesearchR/R//app_version.R 
 ########
 
-app_version <- function()'26.12.5'
+app_version <- function()'26.12.6'
 
 
 ########
@@ -1860,15 +1860,19 @@ cut_variable_server <- function(id, data_r = reactive(NULL)) {
           )$brks
         }
 
-        lower <- floor(min(data[[variable]], na.rm = TRUE))
-        upper <- ceiling(max(data[[variable]], na.rm = TRUE))
+        # lower <- floor(min(data[[variable]], na.rm = TRUE))
+        # upper <- ceiling(max(data[[variable]], na.rm = TRUE))
+
+        ls_slider <- detect_slider_params(data[[variable]])
 
         freezeReactiveValue(input, "fixed_brks")
         shinyWidgets::noUiSliderInput(
           inputId = session$ns("fixed_brks"),
           label = i18n$t("Fixed breaks:"),
-          min = lower,
-          max = upper,
+          min = ls_slider$min,
+          max = ls_slider$max,
+          step = ls_slider$step,
+          update_on = "end",
           value = brks,
           color = datamods:::get_primary_color(),
           width = "95%"
@@ -2403,6 +2407,171 @@ quantile_borders <- function(x, n, ...) {
 }
 
 
+#' Detect key slider parameters from numeric vector
+#'
+#' @description
+#' Allows to set a maximum number of steps as a guard rail
+#'
+#'
+#' @param x numeric vector
+#' @param max_steps maximum number of steps. Deafult is 100.
+#'
+#' @returns list of slider input variables
+#'
+#' @examples
+#' # Examples
+#' detect_slider_params(c(4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20))
+#' detect_slider_params(0:10000)
+#' detect_slider_params(c(1.5, 2.5, 3.5, 4.5, 5.5))
+#' detect_slider_params(c(0.006, 100))
+detect_slider_params <- function(x, max_steps = 100) {
+  x_clean <- x[!is.na(x)]
+
+  if (length(x_clean) == 0) {
+    return(list(min = 0, max = 1, step = 0.01, value = c(0, 1)))
+  }
+
+  x_min <- min(x_clean)
+  x_max <- max(x_clean)
+  data_range <- x_max - x_min
+
+  # Handle constant vector
+  if (data_range == 0) {
+    return(list(min = x_min, max = x_max, step = 0.1, value = x_min))
+  }
+
+  # Detect precision from data
+  prec <- detect_precision(x_clean)
+
+  # If precision is meaningful (>= 0), use it
+  if (!is.na(prec) && prec >= 0) {
+    step <- 10^(-prec)
+  } else {
+    # No meaningful precision — derive from range
+    target_steps <- 20
+    step <- data_range / target_steps
+    step <- round_to_nice(step)
+  }
+
+  # Ensure step is reasonable relative to range
+  # Minimum: at least 2 steps, Maximum: max_steps steps
+  min_step <- data_range / max_steps
+  max_step <- data_range / 2
+
+  step <- max(min_step, min(step, max_step))
+
+  # Round step to a "nice" number
+  step <- round_to_nice(step)
+
+  list(
+    min = x_min,
+    max = x_max,
+    step = step
+  )
+}
+
+#' Round steps to nice values
+#'
+#' @param x numeric vector.
+#'
+#' @returns numeric vector.
+#'
+#' @examples
+#' round_to_nice(0.003)       # 0.005
+#' round_to_nice(0.007)       # 0.01
+#' round_to_nice(0.023)       # 0.05
+#' round_to_nice(0.067)       # 0.1
+#' round_to_nice(0.15)        # 0.2
+#' round_to_nice(0.45)        # 0.5
+#' round_to_nice(1.23)        # 1
+#' round_to_nice(2.7)         # 5
+#' round_to_nice(8.5)         # 10
+#' round_to_nice(23)          # 25
+#' round_to_nice(67)          # 100
+#' round_to_nice(150)         # 200
+#' round_to_nice(450)         # 500
+#' round_to_nice(1234)        # 1000
+#' round_to_nice(3500)        # 5000
+round_to_nice <- function(x) {
+  if (x == 0) {
+    return(1)
+  }
+
+  magnitude <- 10^floor(log10(x))
+  normalized <- x / magnitude
+
+  if (normalized <= 1) {
+    return(magnitude)
+  }
+  if (normalized <= 1.5) {
+    return(1.5 * magnitude)
+  }
+  if (normalized <= 2) {
+    return(2 * magnitude)
+  }
+  if (normalized <= 2.5) {
+    return(2.5 * magnitude)
+  }
+  if (normalized <= 3) {
+    return(3 * magnitude)
+  }
+  if (normalized <= 4) {
+    return(4 * magnitude)
+  }
+  if (normalized <= 5) {
+    return(5 * magnitude)
+  }
+  if (normalized <= 6) {
+    return(6 * magnitude)
+  }
+  if (normalized <= 8) {
+    return(8 * magnitude)
+  }
+  return(10 * magnitude)
+}
+
+#' Detect the true precision of a vector
+#'
+#' @param x numeric vector
+#'
+#' @returns numeric vector of length 1.
+#' @export
+#'
+#' @examples
+#' detect_precision(c(1, 2, 3, 4))           # 0  (integers)
+#' detect_precision(c(1.5, 2.5, 3.5))         # 1  (one decimal)
+#' detect_precision(c(1.23, 4.56, 7.89))      # 2  (two decimals)
+#' detect_precision(c(0.001, 0.002, 0.003))   # 3  (three decimals)
+#' detect_precision(c(1.2345, 2.3456))        # 4  (four decimals)
+#' detect_precision(c(100, 200, 300))         # 0  (integers, large values)
+#' detect_precision(c(0.1, 0.2, 0.3))         # 1  (one decimal)
+#' detect_precision(c(0.0001, 0.0002))        # 4  (four decimals)
+detect_precision <- function(x) {
+  x <- x[!is.na(x)]
+  if (length(x) == 0) {
+    return(NA_real_)
+  }
+
+  x_rounded <- round(x, 10)
+  ux <- sort(unique(x_rounded))
+
+  if (length(ux) <= 1) {
+    if (x_rounded[1] == floor(x_rounded[1])) {
+      return(0L)
+    }
+    s <- format(abs(x_rounded[1]), scientific = FALSE, trim = TRUE)
+    parts <- strsplit(s, "\\.")[[1]]
+    if (length(parts) == 1) {
+      return(0L)
+    }
+    return(nchar(sub("0+$", "", parts[2])))
+  }
+
+  min_diff <- min(diff(ux))
+  -floor(log10(min_diff))
+}
+
+
 ########
 #### Current file: /Users/au301842/FreesearchR/R//data_plots.R 
 ########
@@ -2725,7 +2894,8 @@ data_visuals_server <- function(id, data, palettes = color_choices(), ...) {
                   type = rv$plot.params()[["fun"]],
                   pri = input$primary,
                   sec = input$secondary,
-                  ter = input$tertiary
+                  ter = input$tertiary,
+                  grouped_text = i18n$t("Grouped by")
                 )
 
                 parameters <- modifyList(parameters, dynamic_params)
@@ -4949,7 +5119,7 @@ apply_idea_filter <- function(
 #### Current file: /Users/au301842/FreesearchR/R//hosted_version.R 
 ########
 
-hosted_version <- function()'v26.12.5'
+hosted_version <- function()'v26.12.6'
 
 
 ########
@@ -6989,6 +7159,7 @@ plot_bar <- function(
   style = c("stack", "dodge", "fill"),
   color.palette = "viridis",
   max_level = 30,
+  grouped_text = "Grouped by",
   ...
 ) {
   style <- match.arg(style)
@@ -7013,7 +7184,7 @@ plot_bar <- function(
 
   wrap_plot_list(
     out,
-    title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")),
+    title = paste(grouped_text, get_label(data, ter)),
     y.axis.percentage = TRUE
   )
 }
@@ -7149,7 +7320,9 @@ plot_bar_single <- function(
 #' @param pri primary variable
 #' @param sec secondary variable
 #' @param ter tertiary variable
-#' @param ... passed on to wrap_plot_list
+#' @param color.palette color palette. Character vector. Dafault is "viridis".
+#' @param grouped_text Text to print in grouped plot. Default is "Grouped by".
+#' @param ... passed on to single plotting function
 #'
 #' @returns ggplot2 object
 #' @export
@@ -7165,23 +7338,35 @@ plot_bar_single <- function(
 #' mtcars |>
 #'   default_parsing() |>
 #'   plot_box(pri = "mpg", sec = "cyl", ter = "gear",axis.font.family="mono")
-plot_box <- function(data, pri, sec, ter = NULL,color.palette="viridis",...) {
+plot_box <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
     ds <- list(data)
   }
 
-  out <- lapply(ds, \(.ds){
+  out <- lapply(ds, \(.ds) {
     plot_box_single(
       data = .ds,
       pri = pri,
       sec = sec,
-      color.palette=color.palette, ...
+      color.palette = color.palette,
+      ...
     )
   })
 
-  wrap_plot_list(out,title=glue::glue(i18n$t("Grouped by {get_label(data,ter)}")))
+  wrap_plot_list(
+    out,
+    title = paste(grouped_text, get_label(data, ter))
+  )
 }
 
 
@@ -7197,7 +7382,13 @@ plot_box <- function(data, pri, sec, ter = NULL,color.palette="viridis",...) {
 #' mtcars |> plot_box_single("mpg","cyl",color.palette="Blues")
 #' stRoke::trial |> plot_box_single("age","active",color.palette="Blues")
 #' gtsummary::trial |> plot_box_single("age","trt")
-plot_box_single <- function(data, pri, sec=NULL, seed = 2103,color.palette="viridis") {
+plot_box_single <- function(
+  data,
+  pri,
+  sec = NULL,
+  seed = 2103,
+  color.palette = "viridis"
+) {
   set.seed(seed)
 
   if (is.null(sec)) {
@@ -7208,14 +7399,25 @@ plot_box_single <- function(data, pri, sec=NULL, seed = 2103,color.palette="viri
   discrete <- !data_type(data[[sec]]) %in% "continuous"
 
   data |>
-    ggplot2::ggplot(ggplot2::aes(x = !!dplyr::sym(pri), y = !!dplyr::sym(sec), fill = !!dplyr::sym(sec), group = !!dplyr::sym(sec))) +
+    ggplot2::ggplot(ggplot2::aes(
+      x = !!dplyr::sym(pri),
+      y = !!dplyr::sym(sec),
+      fill = !!dplyr::sym(sec),
+      group = !!dplyr::sym(sec)
+    )) +
     ggplot2::geom_boxplot(linewidth = 1.8, outliers = FALSE) +
     ## THis could be optional in future
-    ggplot2::geom_jitter(color = "black", size = 2, alpha = 0.9, width = 0.1, height = .2) +
-    ggplot2::xlab(get_label(data,pri))+
-    ggplot2::ylab(get_label(data,sec)) +
+    ggplot2::geom_jitter(
+      color = "black",
+      size = 2,
+      alpha = 0.9,
+      width = 0.1,
+      height = .2
+    ) +
+    ggplot2::xlab(get_label(data, pri)) +
+    ggplot2::ylab(get_label(data, sec)) +
     ggplot2::coord_flip() +
-    scale_fill_generate(discrete = discrete,palette = color.palette) +
+    scale_fill_generate(discrete = discrete, palette = color.palette) +
     # ggplot2::theme_void() +
     ggplot2::theme_bw(base_size = 24) +
     ggplot2::theme(
@@ -7258,19 +7460,19 @@ plot_box_single <- function(data, pri, sec=NULL, seed = 2103,color.palette="viri
 #'
 #' @include data_plots.R
 ggeulerr <- function(
-    combinations,
-    show_quantities = TRUE,
-    show_labels = TRUE,
-    ...) {
-
+  combinations,
+  show_quantities = TRUE,
+  show_labels = TRUE,
+  ...
+) {
   ## Extracting labels
-  labs <- sapply(names(combinations),\(.x){
-    get_label(combinations,.x)
+  labs <- sapply(names(combinations), \(.x) {
+    get_label(combinations, .x)
   })
 
   data <-
     ## Set labels as variable names for nicer plotting
-    setNames(as.data.frame(combinations),labs) |>
+    setNames(as.data.frame(combinations), labs) |>
     eulerr::euler(...) |>
     plot(quantities = show_quantities) |>
     purrr::pluck("data")
@@ -7279,7 +7481,12 @@ ggeulerr <- function(
     ggplot2::ggplot() +
     ggforce::geom_ellipse(
       mapping = ggplot2::aes(
-        x0 = h, y0 = k, a = a, b = b, angle = 0, fill = Variables
+        x0 = h,
+        y0 = k,
+        a = a,
+        b = b,
+        angle = 0,
+        fill = Variables
       ),
       alpha = 0.5,
       linewidth = 1.5
@@ -7288,18 +7495,22 @@ ggeulerr <- function(
       data = {
         data$centers |>
           dplyr::mutate(
-            label = labels |> purrr::map2(quantities, ~ {
-              if (!is.na(.x) && !is.na(.y) && show_labels) {
-                paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))
-                # glue::glue("{.x}\n{round(.y,0)}")
-              } else if (!is.na(.x) && show_labels) {
-                .x
-              } else if (!is.na(.y)) {
-                .y
-              } else {
-                ""
-              }
-            })
+            label = labels |>
+              purrr::map2(
+                quantities,
+                ~ {
+                  if (!is.na(.x) && !is.na(.y) && show_labels) {
+                    paste0(.x, "\n", sprintf(.y, fmt = "%.4g"))
+                    # glue::glue("{.x}\n{round(.y,0)}")
+                  } else if (!is.na(.x) && show_labels) {
+                    .x
+                  } else if (!is.na(.y)) {
+                    .y
+                  } else {
+                    ""
+                  }
+                }
+              )
           )
       },
       mapping = ggplot2::aes(x = x, y = y, label = label),
@@ -7312,11 +7523,9 @@ ggeulerr <- function(
 
 #' Easily plot euler diagrams
 #'
-#' @param data data
-#' @param x name of main variable
-#' @param y name of secondary variables
-#' @param z grouping variable
 #' @param seed seed
+#'
+#' @name data-plots
 #'
 #' @returns patchwork object
 #' @export
@@ -7345,20 +7554,29 @@ ggeulerr <- function(
 #'   plot_euler("mfi_cut", "mdi_cut")
 #' stRoke::trial |>
 #'   plot_euler(pri="male", sec=c("hypertension"))
-plot_euler <- function(data, pri, sec, ter = NULL, seed = 2103,color.palette="viridis") {
+plot_euler <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  seed = 2103,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+) {
   set.seed(seed = seed)
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
     ds <- list(data)
   }
-  out <- lapply(ds, \(.x){
+  out <- lapply(ds, \(.x) {
     .x[c(pri, sec)] |>
       na.omit() |>
-      plot_euler_single(color.palette=color.palette)
+      plot_euler_single(color.palette = color.palette, ...)
   })
 
-  wrap_plot_list(out, title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")))
+  wrap_plot_list(out, title = paste(grouped_text, get_label(data, ter)))
 }
 
 #' Easily plot single euler diagrams
@@ -7374,11 +7592,10 @@ plot_euler <- function(data, pri, sec, ter = NULL, seed = 2103,color.palette="vi
 #'   D = sample(c(TRUE, FALSE, FALSE, FALSE), 50, TRUE)
 #' ) |> plot_euler_single()
 #' mtcars[c("vs", "am")] |> plot_euler_single("magma")
-plot_euler_single <- function(data,color.palette="viridis", ...) {
-
+plot_euler_single <- function(data, color.palette = "viridis", ...) {
   data |>
     ggeulerr(shape = "circle") +
-    scale_fill_generate(palette=color.palette) +
+    scale_fill_generate(palette = color.palette) +
     ggplot2::theme_void() +
     ggplot2::theme(
       legend.position = "none",
@@ -7413,12 +7630,15 @@ plot_euler_single <- function(data,color.palette="viridis", ...) {
 #' mtcars |> plot_hbars(pri = "carb", sec = NULL,color.palette="Blues")
 #' mtcars |> plot_hbars(pri = "carb", sec = NULL,color.palette="Magma")
 #' mtcars |> plot_hbars(pri = "carb", sec = "am",color.palette="Viridis")
-plot_hbars <- function(data,
-                       pri,
-                       sec,
-                       ter = NULL,
-                       color.palette = "viridis",
-                       ...) {
+plot_hbars <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_name = "Grouped by",
+  ...
+) {
   vertical_stacked_bars(
     data = data,
     score = pri,
@@ -7441,17 +7661,19 @@ plot_hbars <- function(data,
 #' @return ggplot2 object
 #' @export
 #'
-vertical_stacked_bars <- function(data,
-                                  score = "full_score",
-                                  group = "pase_0_q",
-                                  strata = NULL,
-                                  t.size = 8,
-                                  l.color = "black",
-                                  l.size = .5,
-                                  draw.lines = TRUE,
-                                  label.str = "{n}\n{round(100 * p,0)}%",
-                                  color.palette = "viridis",
-                                  reverse = TRUE) {
+vertical_stacked_bars <- function(
+  data,
+  score = "full_score",
+  group = "pase_0_q",
+  strata = NULL,
+  t.size = 8,
+  l.color = "black",
+  l.size = .5,
+  draw.lines = TRUE,
+  label.str = "{n}\n{round(100 * p,0)}%",
+  color.palette = "viridis",
+  reverse = TRUE
+) {
   if (is.null(group)) {
     df.table <- data[c(score, group, strata)] |>
       dplyr::mutate("All" = 1) |>
@@ -7478,7 +7700,7 @@ vertical_stacked_bars <- function(data,
 
   colors <- generate_colors(n = nrow(df.table), palette = color.palette)
   ## Colors are reversed by default as that usually gives the best result
-  if (isTRUE(reverse) | reverse=="TRUE") {
+  if (isTRUE(reverse) | reverse == "TRUE") {
     colors <- rev(colors)
   }
 
@@ -7489,8 +7711,7 @@ vertical_stacked_bars <- function(data,
     (\(.x) {
       .x$plot +
         ggplot2::geom_text(
-          data = .x$rectData[which(.x$rectData$n >
-                                     0), ],
+          data = .x$rectData[which(.x$rectData$n > 0), ],
           size = t.size,
           fontface = "plain",
           ggplot2::aes(
@@ -7504,8 +7725,10 @@ vertical_stacked_bars <- function(data,
         ) +
         ggplot2::labs(fill = score_label) +
         ggplot2::scale_fill_manual(values = colors) +
-        ggplot2::theme(legend.position = "bottom",
-                       axis.title = ggplot2::element_text(),) +
+        ggplot2::theme(
+          legend.position = "bottom",
+          axis.title = ggplot2::element_text(),
+        ) +
         ggplot2::xlab(group_label) +
         ggplot2::ylab(NULL)
     })()
@@ -7529,12 +7752,15 @@ vertical_stacked_bars <- function(data,
 #' mtcars |> plot_likert(pri = "cyl",color.palette="Blues")
 #' mtcars |> plot_likert(pri = "carb", sec = NULL,color.palette="Magma")
 #' mtcars |> plot_likert(pri = "carb", sec = c("cyl","am"),color.palette="Viridis")
-plot_likert <- function(data,
-                        pri,
-                        sec = NULL,
-                        ter = NULL,
-                        color.palette = "viridis",
-                        ...) {
+plot_likert <- function(
+  data,
+  pri,
+  sec = NULL,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
@@ -7549,17 +7775,22 @@ plot_likert <- function(data,
     )
   })
 
-  wrap_plot_list(out, title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")))
+  wrap_plot_list(
+    out,
+    title = paste(grouped_text, get_label(data, ter))
+  )
 }
 
 
-plot_likert_single <- function(data,
-                               include = dplyr::everything(),
-                               color.palette = "viridis",
-                               ...) {
+plot_likert_single <- function(
+  data,
+  include = dplyr::everything(),
+  color.palette = "viridis",
+  ...
+) {
   data |>
     dplyr::as_tibble() |>
-    ggstats::gglikert(include = include,...) +
+    ggstats::gglikert(include = include, ...) +
     scale_fill_generate(palette = color.palette) +
     ggplot2::theme(
       # legend.position = "none",
@@ -7593,22 +7824,40 @@ plot_likert_single <- function(data,
 #'   default_parsing() |>
 #'   plot_ridge(x = "mpg", y = "cyl")
 #' mtcars |> plot_ridge(x = "mpg", y = "cyl", z = "gear")
-plot_ridge <- function(data, x, y, z = NULL, color.palette="viridis", ...) {
+plot_ridge <- function(
+  data,
+  x,
+  y,
+  z = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (!is.null(z)) {
     ds <- split(data, data[z])
   } else {
     ds <- list(data)
   }
 
-  out <- lapply(ds, \(.ds){
-    ggplot2::ggplot(.ds, ggplot2::aes(x = !!dplyr::sym(x), y = !!dplyr::sym(y), fill = !!dplyr::sym(y))) +
+  out <- lapply(ds, \(.ds) {
+    ggplot2::ggplot(
+      .ds,
+      ggplot2::aes(
+        x = !!dplyr::sym(x),
+        y = !!dplyr::sym(y),
+        fill = !!dplyr::sym(y)
+      )
+    ) +
       ggridges::geom_density_ridges() +
       ggridges::theme_ridges() +
-      scale_fill_generate(palette=color.palette) +
+      scale_fill_generate(palette = color.palette) +
       ggplot2::theme(legend.position = "none") |> rempsyc:::theme_apa()
   })
 
-  patchwork::wrap_plots(out)
+  patchwork::wrap_plots(out) +
+    patchwork::plot_annotation(
+      title = paste(grouped_text, get_label(data, ter))
+    )
 }
 
 
@@ -7651,17 +7900,37 @@ sankey_ready <- function(data, pri, sec, numbers = "count", ...) {
     dplyr::ungroup()
 
   if (numbers == "count") {
-    out <- out |> dplyr::mutate(lx = factor(paste0(
-      !!dplyr::sym(pri), "\n(n=", gx.sum, ")"
-    )), ly = factor(paste0(
-      !!dplyr::sym(sec), "\n(n=", gy.sum, ")"
-    )))
+    out <- out |>
+      dplyr::mutate(
+        lx = factor(paste0(
+          !!dplyr::sym(pri),
+          "\n(n=",
+          gx.sum,
+          ")"
+        )),
+        ly = factor(paste0(
+          !!dplyr::sym(sec),
+          "\n(n=",
+          gy.sum,
+          ")"
+        ))
+      )
   } else if (numbers == "percentage") {
-    out <- out |> dplyr::mutate(lx = factor(paste0(
-      !!dplyr::sym(pri), "\n(", round((gx.sum / sum(n)) * 100, 1), "%)"
-    )), ly = factor(paste0(
-      !!dplyr::sym(sec), "\n(", round((gy.sum / sum(n)) * 100, 1), "%)"
-    )))
+    out <- out |>
+      dplyr::mutate(
+        lx = factor(paste0(
+          !!dplyr::sym(pri),
+          "\n(",
+          round((gx.sum / sum(n)) * 100, 1),
+          "%)"
+        )),
+        ly = factor(paste0(
+          !!dplyr::sym(sec),
+          "\n(",
+          round((gy.sum / sum(n)) * 100, 1),
+          "%)"
+        ))
+      )
   }
 
   if (is.factor(data[[pri]])) {
@@ -7679,7 +7948,7 @@ sankey_ready <- function(data, pri, sec, numbers = "count", ...) {
 
 str_remove_last <- function(data, pattern = "\n") {
   strsplit(data, split = pattern) |>
-    lapply(\(.x)paste(unlist(.x[[-length(.x)]]), collapse = pattern)) |>
+    lapply(\(.x) paste(unlist(.x[[-length(.x)]]), collapse = pattern)) |>
     unlist()
 }
 
@@ -7703,18 +7972,21 @@ str_remove_last <- function(data, pattern = "\n") {
 #' mtcars |>
 #'   default_parsing() |>
 #'   plot_sankey("cyl", "gear", "vs", color.group = "pri",color.palette="inferno")
-plot_sankey <- function(data,
-                        pri,
-                        sec,
-                        ter = NULL,
-                        color.group = "pri",
-                        colors = NULL,
-                        color.palette = "viridis",
-                        default.color = "#2986cc",
-                        box.color = "#1E4B66",
-                        na.color = "grey80",
-                        missing.level = "Missing",
-                        ...) {
+plot_sankey <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.group = "pri",
+  colors = NULL,
+  color.palette = "viridis",
+  default.color = "#2986cc",
+  box.color = "#1E4B66",
+  na.color = "grey80",
+  missing.level = "Missing",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
@@ -7733,9 +8005,11 @@ plot_sankey <- function(data,
     )
   })
 
-  patchwork::wrap_plots(out)
+  patchwork::wrap_plots(out) +
+    patchwork::plot_annotation(
+      title = paste(grouped_text, get_label(data, ter))
+    )
 }
-
 
 
 #' Beautiful sankey plot
@@ -7770,49 +8044,65 @@ plot_sankey <- function(data,
 #'  # stRoke::trial |> plot_sankey_single("active", "male")
 #'  # stRoke::trial |> plot_sankey_single("diabetes", "active", color.group="sec")
 #'  # stRoke::trial |> plot_sankey_single("active", "diabetes", color.group="sec", color.palette="topo")
-plot_sankey_single <- function(data,
-                               pri,
-                               sec,
-                               color.group = c("pri", "sec"),
-                               color.palette = "viridis",
-                               colors=NULL,
-                               missing.level = "Missing",
-                               default.color = "#2986cc",
-                               box.color = "#1E4B66",
-                               na.color = "grey80",
-                               ...) {
+plot_sankey_single <- function(
+  data,
+  pri,
+  sec,
+  color.group = c("pri", "sec"),
+  color.palette = "viridis",
+  colors = NULL,
+  missing.level = "Missing",
+  default.color = "#2986cc",
+  box.color = "#1E4B66",
+  na.color = "grey80",
+  ...
+) {
   color.group <- match.arg(color.group)
 
   data_orig <- data
 
-  data[c(pri, sec)] <- with_labels(data,{
+  data[c(pri, sec)] <- with_labels(data, {
     data[c(pri, sec)] |>
       to_clean_levels() |>
-      missing_to_text_levels(missing.text=missing.level)
+      missing_to_text_levels(missing.text = missing.level)
   })
 
   ## Aggregate data
   data_aggr <- data |> sankey_ready(pri = pri, sec = sec, ...)
 
-  default.color = default.color
-  box.color = box.color
-  na.color = na.color
+  default.color <- default.color
+  box.color <- box.color
+  na.color <- na.color
 
   if (is.null(colors)) {
     if (color.group == "sec") {
-      main.colors <- color_levels_gen(data_orig[[sec]],palette=color.palette)
+      main.colors <- color_levels_gen(data_orig[[sec]], palette = color.palette)
 
       secondary.colors <- rep(default.color, length(levels(data[[pri]])))
-      label.colors <- Reduce(c, lapply(list(
-        secondary.colors, rev(main.colors)
-      ), contrast_text))
+      label.colors <- Reduce(
+        c,
+        lapply(
+          list(
+            secondary.colors,
+            rev(main.colors)
+          ),
+          contrast_text
+        )
+      )
     } else {
-      main.colors <- color_levels_gen(data_orig[[pri]],palette=color.palette)
+      main.colors <- color_levels_gen(data_orig[[pri]], palette = color.palette)
 
       secondary.colors <- rep(default.color, length(levels(data[[sec]])))
-      label.colors <- Reduce(c, lapply(list(
-        rev(main.colors), secondary.colors
-      ), contrast_text))
+      label.colors <- Reduce(
+        c,
+        lapply(
+          list(
+            rev(main.colors),
+            secondary.colors
+          ),
+          contrast_text
+        )
+      )
     }
     colors <- c(default.color, main.colors, secondary.colors)
     colors[is.na(colors)] <- na.color
@@ -7838,9 +8128,12 @@ plot_sankey_single <- function(data,
         alpha = .8,
         knot.pos = 0.4,
         curve_type = "sigmoid"
-      ) + ggalluvial::geom_stratum(ggplot2::aes(fill = !!dplyr::sym(sec)),
-                                   size = 2,
-                                   width = 1 / 3.4)
+      ) +
+      ggalluvial::geom_stratum(
+        ggplot2::aes(fill = !!dplyr::sym(sec)),
+        size = 2,
+        width = 1 / 3.4
+      )
   } else {
     p <- p +
       ggalluvial::geom_alluvium(
@@ -7852,9 +8145,12 @@ plot_sankey_single <- function(data,
         alpha = .8,
         knot.pos = 0.4,
         curve_type = "sigmoid"
-      ) + ggalluvial::geom_stratum(ggplot2::aes(fill = !!dplyr::sym(pri)),
-                                   size = 2,
-                                   width = 1 / 3.4)
+      ) +
+      ggalluvial::geom_stratum(
+        ggplot2::aes(fill = !!dplyr::sym(pri)),
+        size = 2,
+        width = 1 / 3.4
+      )
   }
 
   ## Will fail to use stat="stratum" if library is not loaded.
@@ -7888,8 +8184,8 @@ plot_sankey_single <- function(data,
 
 
 # stRoke::trial["male"] |> to_clean_levels()
-to_clean_levels <- function(data,missing.text="Missing"){
-  if (is.data.frame(data)){
+to_clean_levels <- function(data, missing.text = "Missing") {
+  if (is.data.frame(data)) {
     data |>
       lapply(all_levels_clean) |>
       dplyr::bind_cols()
@@ -7897,13 +8193,10 @@ to_clean_levels <- function(data,missing.text="Missing"){
     data |>
       all_levels_clean()
   }
-
-
-
 }
 
 # stRoke::trial["mrs_1"] |> missing_to_text_levels()
-missing_to_text_levels <- function(data,missing.text="Missing"){
+missing_to_text_levels <- function(data, missing.text = "Missing") {
   data |>
     dplyr::mutate(
       dplyr::across(dplyr::where(is.factor), \(.x) {
@@ -7912,21 +8205,24 @@ missing_to_text_levels <- function(data,missing.text="Missing"){
     )
 }
 
-all_levels_clean <- function(data){
+all_levels_clean <- function(data) {
   data |>
-    (\(.x){
+    (\(.x) {
       if (is.logical(.x)) as.factor(.x) else .x
     })() |>
-    (\(.x){
+    (\(.x) {
       if (is.factor(.x)) forcats::fct_drop(.x) else .x
     })()
 }
 
 # stRoke::trial$mrs_1 |> color_levels_gen()
-color_levels_gen <- function(data,na.color="grey80",palette="viridis"){
-  out <- generate_colors(n = length(levels(to_clean_levels(data))),palette = palette)
-  if (anyNA(data)){
-    out <- c(out,na.color)
+color_levels_gen <- function(data, na.color = "grey80", palette = "viridis") {
+  out <- generate_colors(
+    n = length(levels(to_clean_levels(data))),
+    palette = palette
+  )
+  if (anyNA(data)) {
+    out <- c(out, na.color)
   }
   out
 }
@@ -7946,7 +8242,15 @@ color_levels_gen <- function(data,na.color="grey80",palette="viridis"){
 #' @examples
 #' mtcars |> plot_scatter(pri = "mpg", sec = "wt")
 #' mtcars |> plot_scatter(pri = "mpg", sec = "wt",ter="carb")
-plot_scatter <- function(data, pri, sec, ter = NULL, color.palette="viridis", ...) {
+plot_scatter <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (is.null(ter)) {
     rempsyc::nice_scatter(
       data = data,
@@ -7963,8 +8267,8 @@ plot_scatter <- function(data, pri, sec, ter = NULL, color.palette="viridis", ..
       group = ter,
       xtitle = get_label(data, var = sec),
       ytitle = get_label(data, var = pri)
-    )+
-     scale_color_generate(palette=color.palette)
+    ) +
+      scale_color_generate(palette = color.palette)
   }
 }
 
@@ -7983,7 +8287,15 @@ plot_scatter <- function(data, pri, sec, ter = NULL, color.palette="viridis", ..
 #' @examples
 #' mtcars |> plot_violin(pri = "mpg", sec = "cyl")
 #' mtcars |> plot_violin(pri = "mpg", sec = "cyl", ter = "gear", color.palette="Blues")
-plot_violin <- function(data, pri, sec, ter = NULL, color.palette="viridis", ...) {
+plot_violin <- function(
+  data,
+  pri,
+  sec,
+  ter = NULL,
+  color.palette = "viridis",
+  grouped_text = "Grouped by",
+  ...
+) {
   if (!is.null(ter)) {
     ds <- split(data, data[ter])
   } else {
@@ -7991,7 +8303,7 @@ plot_violin <- function(data, pri, sec, ter = NULL, color.palette="viridis", ...
   }
 
   suppressWarnings({
-    out <- lapply(ds, \(.ds){
+    out <- lapply(ds, \(.ds) {
       rempsyc::nice_violin(
         data = .ds,
         group = sec,
@@ -7999,11 +8311,11 @@ plot_violin <- function(data, pri, sec, ter = NULL, color.palette="viridis", ...
         xtitle = get_label(data, var = sec),
         ytitle = get_label(data, var = pri),
         ...
-      )+
-        scale_fill_generate(palette=color.palette)
+      ) +
+        scale_fill_generate(palette = color.palette)
     })
 
-    wrap_plot_list(out, title = glue::glue(i18n$t("Grouped by {get_label(data,ter)}")))
+    wrap_plot_list(out, title = paste(grouped_text, get_label(data, ter)))
   })
   # patchwork::wrap_plots(out,guides = "collect")
 }
@@ -16230,6 +16542,28 @@ grepl_fix <- function(data, pattern, type = c("prefix", "infix", "suffix")) {
     grepl(paste0("*(", paste(pattern, collapse = "|"), ")*"), data)
   }
 }
+
+
+########
+#### Current file: /Users/au301842/FreesearchR/R//zzz.R 
+########
+
+# .onLoad <- function(libname, pkgname) {
+#   # Load translations folder
+#   i18n_path <- system.file("translations", package = "FreesearchR")
+#
+#   library(shiny.i18n)
+#
+#   suppressWarnings({
+#     ## Translation init
+#     i18n <- shiny.i18n::Translator$new(translation_csvs_path = i18n_path)
+#
+#     i18n$set_translation_language("en")
+#   })
+#
+#   # Your initialization code here
+#   packageStartupMessage("FreesearchR loaded successfully!")
+# }
 
 
 ########

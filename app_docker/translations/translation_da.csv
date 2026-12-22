@@ -169,7 +169,6 @@
 "Saving the plot. Hold on for a moment..","Gemmer grafikken. Vent et øjeblik.."
 "Select checks to plot","Vælg modeltests, der skal visualiseres"
 "Multivariable regression model checks","Tests af multivariabel regressionsmodel"
-"Grouped by {get_label(data,ter)}","Grupperet efter {get_label(data,ter)}"
 "Option to perform statistical comparisons between strata in baseline table.","Mulighed for at udføre statistiske tests mellem strata i oversigtstabellen."
 "Generating the report. Hold on for a moment..","Opretter rapporten. Vent et øjeblik.."
 "Please fill in web address and API token, then press 'Connect'.","Udfyld serveradresse og API-nøgle, og tryk så 'Fobind'."
@@ -320,3 +319,4 @@
 "There is a significant difference in data missingness in {n_nonmcar} {ifelse(n_nonmcar==1,'variable','variables')} grouped by the selected outcome/grouping variable {outcome}.","There is a significant difference in data missingness in {n_nonmcar} {ifelse(n_nonmcar==1,'variable','variables')} grouped by the selected outcome/grouping variable {outcome}."
 "Data includes {n_pairs} pairs of highly correlated variables.","Data includes {n_pairs} pairs of highly correlated variables."
 "Create variable","Opret variabel"
+"Grouped by","Grouped by"

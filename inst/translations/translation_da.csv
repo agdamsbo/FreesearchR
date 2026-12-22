@@ -169,7 +169,6 @@
 "Saving the plot. Hold on for a moment..","Gemmer grafikken. Vent et øjeblik.."
 "Select checks to plot","Vælg modeltests, der skal visualiseres"
 "Multivariable regression model checks","Tests af multivariabel regressionsmodel"
-"Grouped by {get_label(data,ter)}","Grupperet efter {get_label(data,ter)}"
 "Option to perform statistical comparisons between strata in baseline table.","Mulighed for at udføre statistiske tests mellem strata i oversigtstabellen."
 "Generating the report. Hold on for a moment..","Opretter rapporten. Vent et øjeblik.."
 "Please fill in web address and API token, then press 'Connect'.","Udfyld serveradresse og API-nøgle, og tryk så 'Fobind'."
